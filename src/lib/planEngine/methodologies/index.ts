@@ -11,6 +11,8 @@
 
 export * from "./pfitz";
 export * from "./swap";
+export * from "./swapBase";
+export * from "./strength";
 // export * from "./daniels";  // TODO: Implement
 // export * from "./polarized"; // TODO: Implement
 

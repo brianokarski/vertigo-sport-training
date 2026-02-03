@@ -8,25 +8,58 @@
  * - 5 distinct zones: Recovery, General Aerobic, Endurance, Lactate Threshold, VO2max
  * - GA and Endurance are DIFFERENT (70-81% vs 74-84%)
  * - LT runs include warmup/cooldown in TOTAL distance
- * - Strides are INSIDE total mileage
+ * - Strides are INSIDE total mileage (100m = 0.1mi)
  * 
  * See /knowledge/methodologies/PFITZ.md for full documentation.
+ * See /knowledge/methodologies/plans/PFITZ-BASE-60.md for exact plan structure.
  */
 
-import type { PlanParams, DistanceUnit } from "../types";
-import type { WorkoutBuildParams, WorkoutOutput } from "./index";
+import type { PlanParams, DistanceUnit, DayWorkout, WorkoutType, TrainingPhase, GeneratedPlan } from "../types";
+import { addDays, round1, stableHash } from "../utils";
 
 // ============================================================================
 // PFITZ ZONE DEFINITIONS (% Max HR)
+// Uses exact Pfitz percentages for Intervals.icu compatibility
 // ============================================================================
 
 export const PFITZ_ZONES = {
-  recovery: { name: "Recovery", pctMax: "<76%", intervalsFormat: "Z1 HR" },
+  recovery: { name: "Recovery", pctMax: "70-76%", intervalsFormat: "70-76% HR" },
   generalAerobic: { name: "General Aerobic", pctMax: "70-81%", intervalsFormat: "70-81% HR" },
   endurance: { name: "Endurance", pctMax: "74-84%", intervalsFormat: "74-84% HR" },
-  lactateThreshold: { name: "Lactate Threshold", pctMax: "80-91%", intervalsFormat: "Z4 HR" },
-  vo2max: { name: "VO2max", pctMax: "94-98%", intervalsFormat: "Z5 HR" },
+  lactateThreshold: { name: "Lactate Threshold", pctMax: "80-91%", intervalsFormat: "80-91% HR" },
+  vo2max: { name: "VO2max", pctMax: "94-98%", intervalsFormat: "94-98% HR" },
 } as const;
+
+// ============================================================================
+// PFITZ 60MPW BASE BUILDING PLAN STRUCTURE
+// From /knowledge/methodologies/plans/PFITZ-BASE-60.md
+// ============================================================================
+
+interface PfitzWeekTemplate {
+  week: number;
+  mon: null; // Always rest
+  tue: { type: "ga"; miles: number };
+  wed: { type: "ga"; miles: number };
+  thu: { type: "end"; miles: number };
+  fri: { type: "rest" | "rec"; miles: number } | null;
+  sat: { type: "ga" | "ga_strides" | "lt"; miles: number; strides?: number; tempoMin?: number };
+  sun: { type: "end"; miles: number };
+  total: number;
+}
+
+// Exact Pfitz 60mpw plan structure
+const PFITZ_60_TEMPLATE: PfitzWeekTemplate[] = [
+  { week: 1, mon: null, tue: { type: "ga", miles: 8 }, wed: { type: "ga", miles: 4 }, thu: { type: "end", miles: 9 }, fri: null, sat: { type: "ga", miles: 6 }, sun: { type: "end", miles: 11 }, total: 38 },
+  { week: 2, mon: null, tue: { type: "ga", miles: 8 }, wed: { type: "ga", miles: 4 }, thu: { type: "end", miles: 10 }, fri: null, sat: { type: "ga", miles: 7 }, sun: { type: "end", miles: 12 }, total: 41 },
+  { week: 3, mon: null, tue: { type: "ga", miles: 8 }, wed: { type: "ga", miles: 4 }, thu: { type: "end", miles: 10 }, fri: null, sat: { type: "ga", miles: 7 }, sun: { type: "end", miles: 12 }, total: 41 },
+  { week: 4, mon: null, tue: { type: "ga", miles: 8 }, wed: { type: "ga", miles: 4 }, thu: { type: "end", miles: 10 }, fri: { type: "rec", miles: 4 }, sat: { type: "ga_strides", miles: 7, strides: 8 }, sun: { type: "end", miles: 13 }, total: 46 },
+  { week: 5, mon: null, tue: { type: "ga", miles: 9 }, wed: { type: "ga", miles: 5 }, thu: { type: "end", miles: 11 }, fri: { type: "rec", miles: 4 }, sat: { type: "lt", miles: 7, tempoMin: 20 }, sun: { type: "end", miles: 13 }, total: 49 },
+  { week: 6, mon: null, tue: { type: "ga", miles: 9 }, wed: { type: "ga", miles: 5 }, thu: { type: "end", miles: 11 }, fri: { type: "rec", miles: 4 }, sat: { type: "ga_strides", miles: 7, strides: 8 }, sun: { type: "end", miles: 13 }, total: 49 },
+  { week: 7, mon: null, tue: { type: "ga", miles: 10 }, wed: { type: "ga", miles: 5 }, thu: { type: "end", miles: 12 }, fri: { type: "rec", miles: 4 }, sat: { type: "lt", miles: 8, tempoMin: 22 }, sun: { type: "end", miles: 14 }, total: 53 },
+  { week: 8, mon: null, tue: { type: "ga", miles: 10 }, wed: { type: "ga", miles: 6 }, thu: { type: "end", miles: 12 }, fri: { type: "rec", miles: 5 }, sat: { type: "ga_strides", miles: 9, strides: 10 }, sun: { type: "end", miles: 14 }, total: 56 },
+  { week: 9, mon: null, tue: { type: "ga", miles: 10 }, wed: { type: "ga", miles: 6 }, thu: { type: "end", miles: 12 }, fri: { type: "rec", miles: 5 }, sat: { type: "lt", miles: 9, tempoMin: 24 }, sun: { type: "end", miles: 14 }, total: 56 },
+  { week: 10, mon: null, tue: { type: "ga", miles: 11 }, wed: { type: "ga", miles: 7 }, thu: { type: "end", miles: 12 }, fri: { type: "rec", miles: 6 }, sat: { type: "ga_strides", miles: 10, strides: 10 }, sun: { type: "end", miles: 14 }, total: 60 },
+];
 
 // ============================================================================
 // HELPER FUNCTIONS
@@ -37,258 +70,308 @@ function formatDistance(dist: number, unit: DistanceUnit): string {
   return `${rounded}${unit}`;
 }
 
+function scaleDistance(baseMiles: number, scaleFactor: number): number {
+  return round1(baseMiles * scaleFactor);
+}
+
 // ============================================================================
-// WORKOUT BUILDERS
+// WORKOUT DESCRIPTION BUILDERS (Intervals.icu format with % HR)
 // ============================================================================
 
 /**
- * Recovery Run - Very easy, <76% max HR
+ * Recovery Run - Very easy, 70-76% max HR
  */
-export function pfitzRecovery(params: WorkoutBuildParams): WorkoutOutput {
-  const { planParams, distance = 4 } = params;
-  const unit = planParams.distanceUnit;
-  const dist = formatDistance(distance, unit);
-  
-  return {
-    name: `Recovery Run (${dist})`,
-    description: `Run
-- ${dist} Z1 HR
-
-Recovery: Very easy, <76% maxHR. Should feel effortless.`
-  };
+function buildRecoveryDescription(miles: number, unit: DistanceUnit): string {
+  return `Run
+- ${formatDistance(miles, unit)} ${PFITZ_ZONES.recovery.intervalsFormat}`;
 }
 
 /**
  * General Aerobic (GA) - Conversational, 70-81% max HR
- * Most common run type in Pfitz plans
  */
-export function pfitzGeneralAerobic(params: WorkoutBuildParams): WorkoutOutput {
-  const { planParams, distance = 6, notes } = params;
-  const unit = planParams.distanceUnit;
-  const dist = formatDistance(distance, unit);
-  
-  let description = `Run
-- ${dist} 70-81% HR`;
-  
-  if (notes?.length) {
-    description += `\n\n${notes.join("\n")}`;
-  }
-  
-  return {
-    name: `General Aerobic (${dist})`,
-    description
-  };
+function buildGADescription(miles: number, unit: DistanceUnit): string {
+  return `Run
+- ${formatDistance(miles, unit)} ${PFITZ_ZONES.generalAerobic.intervalsFormat}`;
 }
 
 /**
- * Endurance Run - Slightly harder than GA, 74-84% max HR
- * Used for long runs
+ * Endurance Run - Long run pace, 74-84% max HR
  */
-export function pfitzEndurance(params: WorkoutBuildParams): WorkoutOutput {
-  const { planParams, distance = 10, isTrail = false, notes } = params;
-  const unit = planParams.distanceUnit;
-  const dist = formatDistance(distance, unit);
-  
-  const runType = isTrail ? "Trail Run" : "Endurance Run";
-  
-  let description = `Run
-- ${dist} 74-84% HR`;
-  
-  const allNotes = notes || [];
-  if (isTrail) {
-    allNotes.push("Hike steep climbs as needed");
-  }
-  
-  if (allNotes.length) {
-    description += `\n\n${allNotes.join("\n")}`;
-  }
-  
-  return {
-    name: `${runType} (${dist})`,
-    description
-  };
+function buildEnduranceDescription(miles: number, unit: DistanceUnit): string {
+  return `Run
+- ${formatDistance(miles, unit)} ${PFITZ_ZONES.endurance.intervalsFormat}`;
 }
 
 /**
- * GA + Strides - Strides are INSIDE total mileage
- * 
- * Example: 7mi GA + 8x100m strides means:
- * - 6mi GA
- * - 8x0.1mi strides with recovery
- * - 0.5mi cooldown
- * - Total: ~7mi
+ * GA + Strides - GA run with strides embedded
+ * Strides are 0.1mi (100m) at LT effort (80-91% HR) with 60s recovery
+ * Strides are INCLUDED in total mileage
  */
-export function pfitzGAWithStrides(params: WorkoutBuildParams): WorkoutOutput {
-  const { planParams, distance = 7, numStrides = 8 } = params;
-  const unit = planParams.distanceUnit;
-  const totalDist = formatDistance(distance, unit);
+function buildGAStridesDescription(totalMiles: number, numStrides: number, unit: DistanceUnit): string {
+  // Strides: 0.1mi each, with 60s jog recovery between
+  const strideMiles = numStrides * 0.1;
+  const cooldownMiles = 0.5;
+  const mainMiles = round1(totalMiles - strideMiles - cooldownMiles);
   
-  // Calculate component distances (strides are INSIDE total)
-  const strideDistance = 0.1; // ~100m
-  const cooldownDist = 0.5;
-  const mainDist = distance - (numStrides * strideDistance * 0.3) - cooldownDist; // Rough estimate
-  
-  return {
-    name: `GA + Strides (${totalDist})`,
-    description: `Run
-- ${formatDistance(mainDist, unit)} 70-81% HR
+  return `Run
+- ${formatDistance(mainMiles, unit)} ${PFITZ_ZONES.generalAerobic.intervalsFormat}
 
 Strides ${numStrides}x
-- ${strideDistance}${unit} Z4 HR
-- 60s Z1 HR recovery
+- 0.1${unit} ${PFITZ_ZONES.lactateThreshold.intervalsFormat}
+- 60s ${PFITZ_ZONES.recovery.intervalsFormat} recovery
 
 Cooldown
-- ${cooldownDist}${unit} 70-81% HR
-
-Strides: Fast but controlled, good form. Total distance: ${totalDist}`
-  };
+- ${formatDistance(cooldownMiles, unit)} ${PFITZ_ZONES.generalAerobic.intervalsFormat}`;
 }
 
 /**
  * Lactate Threshold (LT/Tempo) Run
- * 
  * Total distance INCLUDES warmup + tempo + cooldown
- * Tempo portion specified in minutes, distance calculated from athlete's threshold pace
- * 
- * Example: 7mi LT w/20min tempo at 6:45/mi pace:
- * - 2mi warmup
- * - 3mi tempo (20min @ 6:45)
- * - 2mi cooldown
- * - Total: 7mi
+ * Tempo specified in minutes at LT effort (80-91% HR)
  */
-export function pfitzLactateThreshold(params: WorkoutBuildParams): WorkoutOutput {
-  const { planParams, distance = 7, tempoMinutes = 20, duration } = params;
-  const unit = planParams.distanceUnit;
-  const totalDist = formatDistance(distance, unit);
+function buildLTDescription(totalMiles: number, tempoMinutes: number, unit: DistanceUnit): string {
+  const warmupMiles = 2;
+  const cooldownMiles = round1(totalMiles - warmupMiles - 3); // Estimate ~3mi for tempo, adjust cooldown
   
-  // Use tempoMinutes or duration
-  const tempoMin = tempoMinutes || duration || 20;
-  
-  // Standard warmup/cooldown structure
-  const warmupDist = 2;
-  
-  // Estimate tempo distance based on typical threshold pace
-  // For now, use a rough estimate. In production, use athlete's actual threshold pace
-  // At ~7:00/mi pace: 20min = ~2.9mi, 22min = ~3.1mi, 24min = ~3.4mi
-  const estimatedTempoPace = 7.0; // minutes per mile (conservative estimate)
-  const tempoDist = Math.round((tempoMin / estimatedTempoPace) * 10) / 10;
-  
-  // Cooldown is remainder
-  const cooldownDist = Math.max(1, distance - warmupDist - tempoDist);
-  
-  return {
-    name: `Lactate Threshold (${totalDist} w/${tempoMin}min)`,
-    description: `Warmup
-- ${warmupDist}${unit} Z1 HR
+  return `Warmup
+- ${formatDistance(warmupMiles, unit)} ${PFITZ_ZONES.recovery.intervalsFormat}
 
 Tempo 1x
-- ${tempoDist}${unit} Z4 HR
+- ${tempoMinutes}m ${PFITZ_ZONES.lactateThreshold.intervalsFormat}
 
 Cooldown
-- ${formatDistance(cooldownDist, unit)} Z1 HR
+- ${formatDistance(Math.max(1, cooldownMiles), unit)} ${PFITZ_ZONES.recovery.intervalsFormat}`;
+}
 
-LT: ${tempoMin}min tempo within ${totalDist} total.
-Tempo pace: "Comfortably hard", 80-91% maxHR.`
-  };
+// ============================================================================
+// MAIN PFITZ BASE BUILDING GENERATOR
+// ============================================================================
+
+export interface PfitzBaseParams {
+  startDate: string; // YYYY-MM-DD
+  distanceUnit: DistanceUnit;
+  peakMileage?: number; // Default 60, can scale to 30, 45, 90, etc.
 }
 
 /**
- * VO2max Intervals
+ * Generate Pfitz Base Building plan
+ * 
+ * @param params - Plan parameters
+ * @returns Array of weeks with workouts
  */
-export function pfitzVO2maxIntervals(params: WorkoutBuildParams): WorkoutOutput {
-  const { planParams, reps = 5, workMinutes = 3, restMinutes = 2 } = params;
-  const unit = planParams.distanceUnit;
+export function generatePfitzBasePlan(params: PlanParams): GeneratedPlan {
+  const { startDate, distanceUnit } = params;
+  const peakMileage = params.peakWeeklyDistance || 60;
   
-  const warmupDist = 2;
-  const cooldownDist = 1;
+  // Calculate scale factor from 60mpw base
+  const scaleFactor = peakMileage / 60;
+  
+  const weeks: {
+    weekIndex: number;
+    weekStartDate: string;
+    targetDistance: number;
+    phase: TrainingPhase;
+    days: DayWorkout[];
+  }[] = [];
+  
+  for (let i = 0; i < PFITZ_60_TEMPLATE.length; i++) {
+    const template = PFITZ_60_TEMPLATE[i];
+    const weekStartDate = addDays(startDate, i * 7);
+    const days: DayWorkout[] = [];
+    
+    // Determine phase
+    let phase: TrainingPhase;
+    if (i < 3) phase = "base";
+    else if (i < 7) phase = "build";
+    else phase = "peak";
+    
+    // Monday - Rest
+    days.push({
+      date: addDays(weekStartDate, 0),
+      name: "Rest or Cross Train",
+      description: "Complete rest or light cross-training (cycling, swimming, yoga).",
+      workoutType: "rest",
+      distance: 0,
+    });
+    
+    // Tuesday - GA
+    const tueMiles = scaleDistance(template.tue.miles, scaleFactor);
+    days.push({
+      date: addDays(weekStartDate, 1),
+      name: `General Aerobic (${formatDistance(tueMiles, distanceUnit)})`,
+      description: buildGADescription(tueMiles, distanceUnit),
+      workoutType: "general_aerobic",
+      distance: tueMiles,
+    });
+    
+    // Wednesday - GA (shorter)
+    const wedMiles = scaleDistance(template.wed.miles, scaleFactor);
+    days.push({
+      date: addDays(weekStartDate, 2),
+      name: `General Aerobic (${formatDistance(wedMiles, distanceUnit)})`,
+      description: buildGADescription(wedMiles, distanceUnit),
+      workoutType: "general_aerobic",
+      distance: wedMiles,
+    });
+    
+    // Thursday - Endurance
+    const thuMiles = scaleDistance(template.thu.miles, scaleFactor);
+    days.push({
+      date: addDays(weekStartDate, 3),
+      name: `Endurance (${formatDistance(thuMiles, distanceUnit)})`,
+      description: buildEnduranceDescription(thuMiles, distanceUnit),
+      workoutType: "endurance",
+      distance: thuMiles,
+    });
+    
+    // Friday - Rest (weeks 1-3) or Recovery (weeks 4+)
+    if (template.fri === null) {
+      days.push({
+        date: addDays(weekStartDate, 4),
+        name: "Rest or Cross Train",
+        description: "Complete rest or light cross-training.",
+        workoutType: "rest",
+        distance: 0,
+      });
+    } else {
+      const friMiles = scaleDistance(template.fri.miles, scaleFactor);
+      days.push({
+        date: addDays(weekStartDate, 4),
+        name: `Recovery Run (${formatDistance(friMiles, distanceUnit)})`,
+        description: buildRecoveryDescription(friMiles, distanceUnit),
+        workoutType: "recovery",
+        distance: friMiles,
+      });
+    }
+    
+    // Saturday - GA, GA+Strides, or LT
+    const satMiles = scaleDistance(template.sat.miles, scaleFactor);
+    if (template.sat.type === "ga") {
+      days.push({
+        date: addDays(weekStartDate, 5),
+        name: `General Aerobic (${formatDistance(satMiles, distanceUnit)})`,
+        description: buildGADescription(satMiles, distanceUnit),
+        workoutType: "general_aerobic",
+        distance: satMiles,
+      });
+    } else if (template.sat.type === "ga_strides") {
+      const strides = template.sat.strides || 8;
+      days.push({
+        date: addDays(weekStartDate, 5),
+        name: `GA + Strides (${formatDistance(satMiles, distanceUnit)})`,
+        description: buildGAStridesDescription(satMiles, strides, distanceUnit),
+        workoutType: "speed",
+        distance: satMiles,
+      });
+    } else if (template.sat.type === "lt") {
+      const tempoMin = template.sat.tempoMin || 20;
+      days.push({
+        date: addDays(weekStartDate, 5),
+        name: `Lactate Threshold (${formatDistance(satMiles, distanceUnit)} w/${tempoMin}min)`,
+        description: buildLTDescription(satMiles, tempoMin, distanceUnit),
+        workoutType: "tempo",
+        distance: satMiles,
+      });
+    }
+    
+    // Sunday - Endurance (Long Run)
+    const sunMiles = scaleDistance(template.sun.miles, scaleFactor);
+    days.push({
+      date: addDays(weekStartDate, 6),
+      name: `Long Run (${formatDistance(sunMiles, distanceUnit)})`,
+      description: buildEnduranceDescription(sunMiles, distanceUnit),
+      workoutType: "endurance",
+      distance: sunMiles,
+    });
+    
+    weeks.push({
+      weekIndex: i + 1,
+      weekStartDate,
+      targetDistance: round1(template.total * scaleFactor),
+      phase,
+      days,
+    });
+  }
+  
+  // Add "BASE COMPLETE" milestone on the final day
+  const lastWeek = weeks[weeks.length - 1];
+  if (lastWeek) {
+    const lastDay = lastWeek.days[lastWeek.days.length - 1];
+    lastDay.name = "BASE COMPLETE";
+    lastDay.description = `BASE BUILDING COMPLETE!
+
+Congratulations — you've built a strong aerobic foundation at ${round1(params.peakWeeklyDistance || 60)}mpw.
+
+Next steps:
+- Take a recovery week (50% volume)
+- Then start your race-specific training
+- You're ready for the next phase!`;
+    lastDay.workoutType = "race";
+    lastDay.distance = 0;
+  }
   
   return {
-    name: `VO2max Intervals (${reps}x${workMinutes}min)`,
-    description: `Warmup
-- ${warmupDist}${unit} Z2 HR
-
-Intervals ${reps}x
-- ${workMinutes}m Z5 HR
-- ${restMinutes}m Z1 HR recovery
-
-Cooldown
-- ${cooldownDist}${unit} Z2 HR
-
-VO2max: 94-98% maxHR, 3K-5K race effort.`
+    id: stableHash(params),
+    params,
+    weeks,
   };
 }
 
-/**
- * Long Run (Endurance) - For Sunday long runs
- */
-export function pfitzLongRun(params: WorkoutBuildParams): WorkoutOutput {
-  const { planParams, distance = 14, isTrail = false } = params;
-  const unit = planParams.distanceUnit;
-  const dist = formatDistance(distance, unit);
-  
-  const runType = isTrail ? "Long Trail Run" : "Long Run";
-  
+// ============================================================================
+// LEGACY EXPORTS (for backwards compatibility)
+// ============================================================================
+
+export function pfitzRecovery(params: { planParams: PlanParams; distance?: number }): { name: string; description: string } {
+  const dist = params.distance || 4;
+  const unit = params.planParams.distanceUnit;
   return {
-    name: `${runType} (${dist})`,
-    description: `Run
-- ${dist} 74-84% HR
-
-Long run: Endurance pace, 74-84% maxHR.
-${isTrail ? "Hike climbs as needed. Practice fueling." : "Keep it conversational. Practice race-day fueling."}`
+    name: `Recovery Run (${formatDistance(dist, unit)})`,
+    description: buildRecoveryDescription(dist, unit),
   };
 }
 
-// ============================================================================
-// PFITZ BASE BUILDING WEEK TEMPLATES
-// ============================================================================
-
-/**
- * Get the standard Pfitz base building week structure
- * Returns workout types for each day (Mon=0 through Sun=6)
- * null = rest day
- */
-export function getPfitzBaseWeekTemplate(weekNum: number, totalWeeks: number): (string | null)[] {
-  // Standard pattern: Mon rest, Tue-Sat runs, Sun long run
-  // Week 1-3: GA and Endurance only
-  // Week 4+: Add strides
-  // Week 5+: Add LT runs
-  
-  const hasStrides = weekNum >= 4;
-  const hasLT = weekNum >= 5;
-  
-  // Alternate strides and LT on Saturdays
-  const saturdayWorkout = !hasStrides ? "general_aerobic" 
-    : hasLT && weekNum % 2 === 1 ? "lactate_threshold"
-    : "ga_strides";
-  
-  return [
-    null,                   // Monday: Rest
-    "general_aerobic",      // Tuesday: GA
-    "general_aerobic",      // Wednesday: GA (shorter)
-    "endurance",            // Thursday: Endurance
-    weekNum >= 4 ? "recovery" : null, // Friday: Recovery (added week 4+)
-    saturdayWorkout,        // Saturday: GA, Strides, or LT
-    "long_run",             // Sunday: Long Run
-  ];
+export function pfitzGeneralAerobic(params: { planParams: PlanParams; distance?: number }): { name: string; description: string } {
+  const dist = params.distance || 6;
+  const unit = params.planParams.distanceUnit;
+  return {
+    name: `General Aerobic (${formatDistance(dist, unit)})`,
+    description: buildGADescription(dist, unit),
+  };
 }
 
-// ============================================================================
-// METHODOLOGY EXPORT
-// ============================================================================
+export function pfitzEndurance(params: { planParams: PlanParams; distance?: number }): { name: string; description: string } {
+  const dist = params.distance || 10;
+  const unit = params.planParams.distanceUnit;
+  return {
+    name: `Endurance Run (${formatDistance(dist, unit)})`,
+    description: buildEnduranceDescription(dist, unit),
+  };
+}
+
+export function pfitzGAWithStrides(params: { planParams: PlanParams; distance?: number; numStrides?: number }): { name: string; description: string } {
+  const dist = params.distance || 7;
+  const strides = params.numStrides || 8;
+  const unit = params.planParams.distanceUnit;
+  return {
+    name: `GA + Strides (${formatDistance(dist, unit)})`,
+    description: buildGAStridesDescription(dist, strides, unit),
+  };
+}
+
+export function pfitzLactateThreshold(params: { planParams: PlanParams; distance?: number; tempoMinutes?: number }): { name: string; description: string } {
+  const dist = params.distance || 7;
+  const tempoMin = params.tempoMinutes || 20;
+  const unit = params.planParams.distanceUnit;
+  return {
+    name: `Lactate Threshold (${formatDistance(dist, unit)} w/${tempoMin}min)`,
+    description: buildLTDescription(dist, tempoMin, unit),
+  };
+}
 
 export const pfitzMethodology = {
   id: "pfitz",
   name: "Pfitzinger",
   intensityMode: "hr" as const,
   zones: PFITZ_ZONES,
-  workoutBuilders: {
-    recovery: pfitzRecovery,
-    general_aerobic: pfitzGeneralAerobic,
-    endurance: pfitzEndurance,
-    ga_strides: pfitzGAWithStrides,
-    lactate_threshold: pfitzLactateThreshold,
-    vo2max: pfitzVO2maxIntervals,
-    long_run: pfitzLongRun,
-  },
-  getBaseWeekTemplate: getPfitzBaseWeekTemplate,
+  generateBasePlan: generatePfitzBasePlan,
 };

@@ -19,6 +19,7 @@ export type PlanStyle =
   | "pfitz_race"        // Pfitz race-specific (HR)
   | "daniels_base"      // Daniels foundation phase (Pace)
   | "daniels_2q"        // Daniels 2Q style (Pace)
+  | "swap_base"         // SWAP 12-week base building (HR)
   | "swap_50mi";        // SWAP Int/Adv 50-mile ultra plan (HR)
 
 export interface HRZoneConfig {
@@ -69,6 +70,9 @@ export type WorkoutType =
   | "speed"
   | "trail_endurance"
   | "trail_long_run"
+  | "hill_strength"
+  | "strength"
+  | "rest"
   | "race";
 
 export interface DayWorkout {

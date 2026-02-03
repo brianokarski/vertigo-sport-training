@@ -24,6 +24,20 @@ function getPlanOptions(raceType: string, style: string, goal: "base_building" |
     ];
   }
   
+  // SWAP Base Building: always 12 weeks
+  if (style === "swap_base") {
+    return [
+      { weeks: 12, label: "12 weeks", description: "SWAP Base", phases: "4 wks base → 4 wks build → 4 wks peak" }
+    ];
+  }
+  
+  // Pfitz Base Building: always 10 weeks (from the documented plan)
+  if (style === "pfitz_base") {
+    return [
+      { weeks: 10, label: "10 weeks", description: "Pfitz 60mpw", phases: "3 wks base → 4 wks build → 3 wks peak" }
+    ];
+  }
+  
   // Base building plans - no taper, focus on progressive volume
   if (goal === "base_building") {
     if (raceType === "half_marathon" || raceType === "marathon") {
@@ -175,6 +189,8 @@ export default function Home() {
   const [longRunDay, setLongRunDay] = useState(6);
   const [restDays, setRestDays] = useState<number[]>([0]);
   const [preferTrailsOnWeekend, setPreferTrailsOnWeekend] = useState(true);
+  const [includeStrength, setIncludeStrength] = useState(false);
+  const [strengthDaysPerWeek, setStrengthDaysPerWeek] = useState<1 | 2>(1);
   
   // Update style when goal changes
   useEffect(() => {
@@ -643,6 +659,25 @@ export default function Home() {
                   <div className="text-[10px] uppercase tracking-wide opacity-60">VDOT Pace</div>
                 </button>
 
+                {/* SWAP Base Building (HR-based, base building only) */}
+                {goal === "base_building" && (raceType === "ultra_50k" || raceType === "ultra_50mi") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStyle("swap_base");
+                      setIntensityMode("hr");
+                    }}
+                    className={`px-5 py-3 text-left border transition-all ${
+                      style === "swap_base"
+                        ? "bg-neutral-900 text-white border-neutral-900"
+                        : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
+                    }`}
+                  >
+                    <div className="heading-lg text-[13px]">SWAP Base</div>
+                    <div className="text-[10px] uppercase tracking-wide opacity-60">12 wks · Trail/Vert · HR</div>
+                  </button>
+                )}
+
                 {/* SWAP 50mi Ultra (HR-based, race training only) */}
                 {goal === "race_training" && raceType === "ultra_50mi" && (
                   <button
@@ -711,6 +746,16 @@ export default function Home() {
                       Two quality sessions per week alternating I and T workouts with E recovery between. 
                       Classic Daniels structure for race preparation. 
                       Quality sessions at I Pace and T Pace with R Pace strides.
+                    </p>
+                  </div>
+                )}
+                {style === "swap_base" && (
+                  <div>
+                    <div className="heading-lg text-[14px] text-neutral-900 mb-2">SWAP Base Building</div>
+                    <p className="text-sm text-neutral-600 leading-relaxed">
+                      12-week intermediate/advanced trail base building plan. Emphasizes hills fast, strides, 
+                      progressive vert targets, and M-effort long runs. Prepares you for ultra-specific training.
+                      Uses TrailRun workouts with built-in vert progressions (500 → 2000+ ft/week).
                     </p>
                   </div>
                 )}
@@ -904,22 +949,77 @@ export default function Home() {
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => style !== "swap_50mi" && setPreferTrailsOnWeekend(!preferTrailsOnWeekend)}
-                  disabled={style === "swap_50mi"}
+                  onClick={() => style !== "swap_50mi" && style !== "swap_base" && setPreferTrailsOnWeekend(!preferTrailsOnWeekend)}
+                  disabled={style === "swap_50mi" || style === "swap_base"}
                   className={`w-10 h-5 rounded-full transition-colors ${
-                    style === "swap_50mi" 
+                    style === "swap_50mi" || style === "swap_base"
                       ? "bg-neutral-200 opacity-50 cursor-not-allowed" 
                       : preferTrailsOnWeekend ? "bg-neutral-900" : "bg-neutral-200"
                   }`}
                 >
                   <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                    style === "swap_50mi" || !preferTrailsOnWeekend ? "translate-x-0.5" : "translate-x-5"
+                    style === "swap_50mi" || style === "swap_base" || !preferTrailsOnWeekend ? "translate-x-0.5" : "translate-x-5"
                   }`} />
                 </button>
-                <span className={`text-sm ${style === "swap_50mi" ? "text-neutral-400" : "text-neutral-600"}`}>
+                <span className={`text-sm ${style === "swap_50mi" || style === "swap_base" ? "text-neutral-400" : "text-neutral-600"}`}>
                   Trail runs on weekends
-                  {style === "swap_50mi" && <span className="text-[10px] ml-2">(Built into plan)</span>}
+                  {(style === "swap_50mi" || style === "swap_base") && <span className="text-[10px] ml-2">(Built into plan)</span>}
                 </span>
+              </div>
+
+              {/* Strength Training */}
+              <div className="mt-6 p-4 bg-neutral-50 border border-neutral-200">
+                <div className="flex items-center gap-3 mb-3">
+                  <button
+                    type="button"
+                    onClick={() => setIncludeStrength(!includeStrength)}
+                    className={`w-10 h-5 rounded-full transition-colors ${
+                      includeStrength ? "bg-neutral-900" : "bg-neutral-200"
+                    }`}
+                  >
+                    <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${
+                      !includeStrength ? "translate-x-0.5" : "translate-x-5"
+                    }`} />
+                  </button>
+                  <span className="text-sm text-neutral-600">
+                    Include Strength Training
+                  </span>
+                </div>
+                
+                {includeStrength && (
+                  <div className="mt-3 pt-3 border-t border-neutral-200">
+                    <div className="flex items-center gap-4">
+                      <label className="label-uppercase">Sessions per week</label>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setStrengthDaysPerWeek(1)}
+                          className={`px-3 py-1 text-xs border ${
+                            strengthDaysPerWeek === 1
+                              ? "bg-neutral-900 text-white border-neutral-900"
+                              : "bg-white text-neutral-600 border-neutral-200"
+                          }`}
+                        >
+                          1x
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setStrengthDaysPerWeek(2)}
+                          className={`px-3 py-1 text-xs border ${
+                            strengthDaysPerWeek === 2
+                              ? "bg-neutral-900 text-white border-neutral-900"
+                              : "bg-white text-neutral-600 border-neutral-200"
+                          }`}
+                        >
+                          2x
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-neutral-500 mt-2">
+                      PT-recommended runner routine: single-leg squats, RDL, calf raises, monster walks. ~25-30 min.
+                    </p>
+                  </div>
+                )}
               </div>
             </section>
 

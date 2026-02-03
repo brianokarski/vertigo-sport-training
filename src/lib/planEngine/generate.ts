@@ -2,6 +2,8 @@ import type { DayWorkout, GeneratedPlan, PlanParams, TrainingPhase, WorkoutType 
 import { getStyleTuning } from "./styles";
 import { addDays, clamp, round1, stableHash } from "./utils";
 import { getSWAPWeekWorkouts } from "./swap50mi";
+import { generatePfitzBasePlan } from "./methodologies/pfitz";
+import { generateSwapBasePlan } from "./methodologies/swapBase";
 
 // ============================================================
 // TAPER CONFIGURATION BY RACE TYPE
@@ -272,6 +274,18 @@ ${notes.map((n) => `- ${n}`).join("\n")}`;
 // ============================================================
 
 export function generatePlan(params: PlanParams): GeneratedPlan {
+  // Route to specific methodology generators
+  
+  // Pfitz Base Building: Use the new exact generator with % HR format
+  if (params.style === "pfitz_base") {
+    return generatePfitzBasePlan(params);
+  }
+  
+  // SWAP Base Building: 12-week ultra-focused base
+  if (params.style === "swap_base") {
+    return generateSwapBasePlan(params);
+  }
+  
   // SWAP 50mi plan: completely prescriptive, bypass normal generation
   if (params.style === "swap_50mi") {
     return generateSWAP50miPlan(params);
