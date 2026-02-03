@@ -509,12 +509,17 @@ export function generateSwapBasePlan(params: PlanParams): GeneratedPlan {
     });
   }
   
-  // Add completion milestone
+  // Add celebration note to the final workout (don't replace it!)
   const lastWeek = weeks[weeks.length - 1];
   if (lastWeek) {
     const lastDay = lastWeek.days[lastWeek.days.length - 1];
-    lastDay.name = "SWAP BASE COMPLETE";
-    lastDay.description = `SWAP BASE BUILDING COMPLETE!
+    // Keep the workout but add a celebration note
+    lastDay.name = `${lastDay.name} 🎉 SWAP BASE COMPLETE`;
+    lastDay.description = `${lastDay.description}
+
+---
+
+🎉 SWAP BASE BUILDING COMPLETE!
 
 You've built a strong aerobic and trail foundation.
 
@@ -523,8 +528,7 @@ Ready for:
 - Or another race-specific block
 
 Take 3-5 easy days, then start your next phase!`;
-    lastDay.workoutType = "race";
-    lastDay.distance = 0;
+    // Keep the original workoutType and distance!
   }
   
   return {

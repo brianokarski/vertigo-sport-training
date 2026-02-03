@@ -293,12 +293,17 @@ export function generatePfitzBasePlan(params: PlanParams): GeneratedPlan {
     });
   }
   
-  // Add "BASE COMPLETE" milestone on the final day
+  // Add celebration note to the final long run (don't replace it!)
   const lastWeek = weeks[weeks.length - 1];
   if (lastWeek) {
     const lastDay = lastWeek.days[lastWeek.days.length - 1];
-    lastDay.name = "BASE COMPLETE";
-    lastDay.description = `BASE BUILDING COMPLETE!
+    // Keep the workout but add a celebration note
+    lastDay.name = `${lastDay.name} 🎉 BASE COMPLETE`;
+    lastDay.description = `${lastDay.description}
+
+---
+
+🎉 BASE BUILDING COMPLETE!
 
 Congratulations — you've built a strong aerobic foundation at ${round1(params.peakWeeklyDistance || 60)}mpw.
 
@@ -306,8 +311,7 @@ Next steps:
 - Take a recovery week (50% volume)
 - Then start your race-specific training
 - You're ready for the next phase!`;
-    lastDay.workoutType = "race";
-    lastDay.distance = 0;
+    // Keep the original workoutType and distance!
   }
   
   return {
