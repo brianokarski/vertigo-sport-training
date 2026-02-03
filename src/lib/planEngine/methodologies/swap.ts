@@ -1,4 +1,4 @@
-import type { DayWorkout, PlanParams } from "./types";
+import type { DayWorkout, PlanParams } from "../types";
 
 /**
  * SWAP 50-Mile Ultra Training Plan
