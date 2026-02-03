@@ -12,10 +12,12 @@ const ParamsSchema = z.object({
   distanceUnit: z.enum(["mi", "km"]),
   peakWeeklyDistance: z.number().min(10).max(200),
   aggressiveness: z.enum(["conservative", "moderate", "aggressive"]),
-  style: z.enum(["pfitz_base", "pfitz_race", "daniels_base", "daniels_2q", "swap_50mi"]),
+  style: z.enum(["pfitz_base", "pfitz_race", "daniels_base", "daniels_2q", "swap_base", "swap_50mi"]),
   longRunDay: z.number().int().min(0).max(6),
   restDays: z.array(z.number().int().min(0).max(6)).default([]),
   preferTrailsOnWeekend: z.boolean().default(false),
+  includeStrength: z.boolean().default(false),
+  strengthDaysPerWeek: z.union([z.literal(1), z.literal(2)]).default(1),
   intensity: z.discriminatedUnion("mode", [
     z.object({
       mode: z.literal("hr"),

@@ -315,10 +315,11 @@ export default function Home() {
     goal, raceType, raceDate: endDate, startDate, weeks: Number(weeks) || 16, distanceUnit: unit,
     peakWeeklyDistance: Number(peak) || 60, aggressiveness, style, longRunDay,
     restDays, preferTrailsOnWeekend,
+    includeStrength, strengthDaysPerWeek,
     intensity: intensityMode === "hr" 
       ? { mode: "hr" as const, easy, aerobic, endurance, tempo, fast }
       : { mode: "pace" as const, easy: paceEasy, aerobic: paceMarathon, endurance: paceThreshold, tempo: paceInterval, fast: paceRep },
-  }), [goal, raceType, endDate, startDate, weeks, unit, peak, aggressiveness, style, longRunDay, restDays, preferTrailsOnWeekend, intensityMode, easy, aerobic, endurance, tempo, fast, paceEasy, paceMarathon, paceThreshold, paceInterval, paceRep]);
+  }), [goal, raceType, endDate, startDate, weeks, unit, peak, aggressiveness, style, longRunDay, restDays, preferTrailsOnWeekend, includeStrength, strengthDaysPerWeek, intensityMode, easy, aerobic, endurance, tempo, fast, paceEasy, paceMarathon, paceThreshold, paceInterval, paceRep]);
 
 
   // Format date for display

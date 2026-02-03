@@ -16,6 +16,7 @@
 
 import type { PlanParams, DistanceUnit, DayWorkout, WorkoutType, TrainingPhase, GeneratedPlan } from "../types";
 import { addDays, round1, stableHash } from "../utils";
+import { addStrengthToWeek } from "./strength";
 
 // ============================================================================
 // SWAP INTENSITY ZONES (% Max HR)
@@ -500,12 +501,18 @@ export function generateSwapBasePlan(params: PlanParams): GeneratedPlan {
       });
     }
     
+    // Add strength training if requested
+    let finalDays = days;
+    if (params.includeStrength) {
+      finalDays = addStrengthToWeek(days, params.strengthDaysPerWeek || 1, phase);
+    }
+    
     weeks.push({
       weekIndex: weekNum,
       weekStartDate,
       targetDistance: weeklyMiles,
       phase,
-      days,
+      days: finalDays,
     });
   }
   

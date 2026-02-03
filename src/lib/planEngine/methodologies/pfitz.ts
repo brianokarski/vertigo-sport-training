@@ -16,6 +16,7 @@
 
 import type { PlanParams, DistanceUnit, DayWorkout, WorkoutType, TrainingPhase, GeneratedPlan } from "../types";
 import { addDays, round1, stableHash } from "../utils";
+import { addStrengthToWeek } from "./strength";
 
 // ============================================================================
 // PFITZ ZONE DEFINITIONS (% Max HR)
@@ -284,12 +285,18 @@ export function generatePfitzBasePlan(params: PlanParams): GeneratedPlan {
       distance: sunMiles,
     });
     
+    // Add strength training if requested
+    let finalDays = days;
+    if (params.includeStrength) {
+      finalDays = addStrengthToWeek(days, params.strengthDaysPerWeek || 1, phase);
+    }
+    
     weeks.push({
       weekIndex: i + 1,
       weekStartDate,
       targetDistance: round1(template.total * scaleFactor),
       phase,
-      days,
+      days: finalDays,
     });
   }
   

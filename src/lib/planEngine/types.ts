@@ -59,6 +59,8 @@ export interface PlanParams {
   longRunDay: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   restDays: Array<0 | 1 | 2 | 3 | 4 | 5 | 6>;
   preferTrailsOnWeekend: boolean;
+  includeStrength?: boolean;
+  strengthDaysPerWeek?: 1 | 2;
   intensity: IntensityConfig;
 }
 
