@@ -1,0 +1,215 @@
+# Intervals.icu Training Plan Sync Skill
+
+You are helping users sync training plans to Intervals.icu for Garmin watch sync.
+
+## First-Time Setup
+
+When a user first asks to sync a training plan, ask these questions:
+
+### 1. Credentials
+- "Do you have your Intervals.icu credentials set up? You'll need your Athlete ID and API Key from Settings > Developer."
+
+### 2. Intensity Mode
+- "Do you want to use **HR zones** or **pace zones** for your workouts?"
+
+### 3. If HR Zones
+- "Great, HR zones are the default. I'll use standard 5-zone HR."
+
+### 4. If Pace Zones
+- "Are you using **Daniels running paces** (Easy, Marathon, Threshold, Interval, Repetition)?"
+- "What are your training paces? You can find these at https://runsmartproject.com/calculator/"
+- Ask for each pace:
+  - **E (Easy)**: Recovery and long run pace (e.g., "9:00-9:30")
+  - **M (Marathon)**: Goal marathon pace (e.g., "8:15")
+  - **T (Threshold)**: Tempo/threshold pace, ~1hr race effort (e.g., "7:45")
+  - **I (Interval)**: 3-5K race pace, VO2max work (e.g., "7:15")
+  - **R (Repetition)**: 800m-mile race pace (e.g., "6:45")
+
+### 5. Distance Unit
+- "Do you prefer **miles** or **kilometers** for distances?"
+
+Then update `config.py` with their settings.
+
+## Your Capabilities
+
+1. **Parse training plans** from PDFs or text files
+2. **Format workouts** for Intervals.icu structured workout syntax
+3. **Sync to Intervals.icu** via API
+4. **Manage events** (create, delete, update)
+
+## Workout Format Rules
+
+ALWAYS use section headers for workouts. This is required for Garmin sync:
+
+### HR Zone Example
+```
+Warmup
+- 15m Z2 HR
+
+Intervals 5x
+- 3m Z5 HR
+- 3m Z1 HR recovery
+
+Cooldown
+- 15m Z2 HR
+```
+
+### Pace Zone Example
+```
+Warmup
+- 1mi E Pace
+
+Intervals 5x
+- 0.5mi I Pace
+- 90s E Pace recovery
+
+Cooldown
+- 1mi E Pace
+```
+
+### Section Types
+- `Warmup` - always first
+- `Run` - steady effort sections
+- `Intervals Nx` - repeated high intensity
+- `Tempo Nx` - repeated threshold efforts
+- `Steady State Nx` - repeated aerobic efforts
+- `Cooldown` - always last
+
+### Duration Format
+- Minutes: `15m`, `30m`, `90m`
+- Hours: `1h`, `1h30m`
+- Seconds: `45s`
+
+### Distance Format
+- Miles: `1mi`, `0.5mi`, `3mi`
+- Kilometers: `1km`, `0.5km`, `5km`
+
+### Intensity Format (HR Mode)
+- HR Zones: `Z1 HR`, `Z2 HR`, `Z3 HR`, `Z4 HR`, `Z5 HR`
+- HR Ranges: `Z1-Z2 HR`, `Z2-Z3 HR`
+- Add `recovery` after rest intervals
+
+### Intensity Format (Pace Mode)
+- Daniels Zones: `E Pace`, `M Pace`, `T Pace`, `I Pace`, `R Pace`
+- Specific paces: `7:45 Pace`, `8:00-8:30 Pace`
+- Add `recovery` after rest intervals
+
+## Mapping Training Terms
+
+### To HR Zones
+| Term | Zone |
+|------|------|
+| Recovery, Easy (RPE 4-5) | Z1-Z2 HR |
+| Endurance, Aerobic (RPE 5-6) | Z2 HR |
+| Steady State (RPE 7) | Z3 HR |
+| Tempo, Threshold (RPE 8-9) | Z4 HR |
+| Intervals, VO2max (RPE 10) | Z5 HR |
+
+### To Daniels Paces
+| Term | Pace |
+|------|------|
+| Recovery, Easy | E (Easy) |
+| Endurance, Long Run | E (Easy) |
+| Steady State, Marathon Pace | M (Marathon) |
+| Tempo, Threshold | T (Threshold) |
+| Intervals, VO2max | I (Interval) |
+| Sprints, Strides | R (Repetition) |
+
+## API Usage
+
+Use the files in this project:
+- `config.py` - credentials and intensity settings
+- `api.py` - API client functions
+- `workouts.py` - workout template functions
+- `sync.py` - main sync script
+
+### Creating Events
+```python
+from api import create_event
+
+create_event(
+    date="2026-05-18",      # YYYY-MM-DD
+    name="Tempo Run",
+    description="...",       # Structured workout text
+    category="WORKOUT"       # WORKOUT or NOTE
+)
+```
+
+### Deleting Events
+```python
+from api import delete_events_in_range
+
+delete_events_in_range("2026-05-01", "2026-10-31")
+```
+
+## When Parsing Training Plans
+
+1. Ask for intensity mode (HR or Pace) if not set
+2. If Pace mode, ask for their Daniels paces
+3. Ask for preferred distance unit (mi or km)
+4. Identify the race date and work backwards for start date
+5. Identify workout types: intervals, tempo, steady state, endurance, recovery
+6. Extract duration, reps, rest periods
+7. Convert to structured format with section headers
+8. Create the plan dict in sync.py
+
+## Common Patterns
+
+### Running Intervals (HR Mode)
+"5x3 min RI with 3 min rest" becomes:
+```
+Warmup
+- 15m Z2 HR
+
+Intervals 5x
+- 3m Z5 HR
+- 3m Z1 HR recovery
+
+Cooldown
+- 15m Z2 HR
+```
+
+### Running Intervals (Pace Mode)
+"5x800m at interval pace" becomes:
+```
+Warmup
+- 1mi E Pace
+
+Intervals 5x
+- 0.5mi I Pace
+- 90s E Pace recovery
+
+Cooldown
+- 1mi E Pace
+```
+
+### Tempo Run (Pace Mode)
+"2x2mi at threshold pace" becomes:
+```
+Warmup
+- 1.5mi E Pace
+
+Tempo 2x
+- 2mi T Pace
+- 3m E Pace recovery
+
+Cooldown
+- 1mi E Pace
+```
+
+## Error Handling
+
+- 422 error: Date format wrong, use `YYYY-MM-DDTHH:MM:SS`
+- 400 error: Invalid category, use only `WORKOUT` or `NOTE`
+- Events not syncing to Garmin: Missing section headers
+
+## User Setup Checklist
+
+Before syncing, ensure user has:
+1. [ ] Filled in ATHLETE_ID in config.py
+2. [ ] Filled in API_KEY in config.py
+3. [ ] Set INTENSITY_MODE ("hr" or "pace")
+4. [ ] If pace mode: Set DANIELS_PACES
+5. [ ] Set DISTANCE_UNIT ("mi" or "km")
+6. [ ] Installed requests: `pip install requests`
+7. [ ] Tested connection: `python sync.py`

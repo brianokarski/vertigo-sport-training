@@ -1,0 +1,54 @@
+EXAMPLE 4-WEEK 10K TRAINING PLAN
+=================================
+
+This is an example training plan format. Put your actual training plan 
+PDFs or text files in this folder, then ask Cursor to parse and sync them.
+
+WEEK 1 - BASE BUILDING
+----------------------
+Monday: Rest
+Tuesday: 45min easy run (RPE 5-6)
+Wednesday: 30min recovery run (RPE 4-5)
+Thursday: Intervals - 15min warmup, 5x3min hard (RPE 10) with 3min jog, 15min cooldown
+Friday: Rest
+Saturday: 60min endurance run (RPE 5-6)
+Sunday: 45min easy run (RPE 5-6)
+
+WEEK 2 - BUILD
+--------------
+Monday: Rest
+Tuesday: Tempo - 15min warmup, 3x8min tempo (RPE 8-9) with 4min jog, 15min cooldown
+Wednesday: 30min recovery (RPE 4-5)
+Thursday: Intervals - 15min warmup, 4x3min hard (RPE 10) with 3min jog, 15min cooldown
+Friday: Rest
+Saturday: 75min long run (RPE 5-6)
+Sunday: 45min easy (RPE 5-6)
+
+WEEK 3 - PEAK
+-------------
+Monday: Rest
+Tuesday: Tempo - 15min warmup, 3x10min tempo (RPE 8-9) with 5min jog, 15min cooldown
+Wednesday: 30min recovery (RPE 4-5)
+Thursday: Intervals - 15min warmup, 5x3min hard (RPE 10) with 3min jog, 15min cooldown
+Friday: Rest
+Saturday: 90min long run (RPE 5-6)
+Sunday: 30min recovery (RPE 4-5)
+
+WEEK 4 - TAPER
+--------------
+Monday: Rest
+Tuesday: 30min easy with 4x20sec strides
+Wednesday: 20min recovery (RPE 4-5)
+Thursday: 20min easy (RPE 5-6)
+Friday: Rest
+Saturday: RACE DAY - 10K!
+Sunday: Rest
+
+---
+
+HOW TO USE:
+1. Put your training plan file in this folder
+2. Open this project in Cursor
+3. Ask: "Parse the training plan in plans/my-plan.pdf and sync to Intervals.icu. 
+         My race is on [DATE]."
+4. Cursor will parse the plan, format workouts, and sync to your calendar
