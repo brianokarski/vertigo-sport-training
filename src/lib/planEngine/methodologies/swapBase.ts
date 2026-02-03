@@ -138,7 +138,7 @@ Cooldown
 }
 
 function buildIntervalSession(warmupMiles: number, reps: number, workDuration: string, restDuration: string, effort: string, unit: DistanceUnit): string {
-  let zone = SWAP_ZONES.halfMarathon.intervalsFormat;
+  let zone: string = SWAP_ZONES.halfMarathon.intervalsFormat;
   if (effort.includes("10k")) zone = SWAP_ZONES.tenK.intervalsFormat;
   if (effort.includes("50k")) zone = SWAP_ZONES.fiftyK.intervalsFormat;
   if (effort.includes("M-effort")) zone = SWAP_ZONES.mEffort.intervalsFormat;
