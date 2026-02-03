@@ -421,8 +421,9 @@ export function generatePlan(params: PlanParams): GeneratedPlan {
           : undefined);
 
       } else if (qualityDayIdx !== null && d === qualityDayIdx && !introPhase && !isTaperPhase &&
-                 params.style !== "pfitz_base" && params.style !== "daniels_base") {
+                 params.style !== "daniels_base") {
         // Quality day: intervals or tempo (only for race-specific styles, not during taper)
+        // Note: pfitz_base and swap_base are handled by their own generators above
         
         if (params.style === "daniels_2q") {
           // Daniels 2Q: Alternate I and T workouts
