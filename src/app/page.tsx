@@ -969,7 +969,7 @@ export default function Home() {
 
               {/* Strength Training */}
               <div className="mt-6 p-4 bg-neutral-50 border border-neutral-200">
-                <div className="flex items-center gap-3 mb-3">
+                <div className={`flex items-center gap-3 ${includeStrength ? "mb-3" : ""}`}>
                   <button
                     type="button"
                     onClick={() => setIncludeStrength(!includeStrength)}
@@ -987,7 +987,7 @@ export default function Home() {
                 </div>
                 
                 {includeStrength && (
-                  <div className="mt-3 pt-3 border-t border-neutral-200">
+                  <div className="pt-3 border-t border-neutral-200">
                     <div className="flex items-center gap-4">
                       <label className="label-uppercase">Sessions per week</label>
                       <div className="flex gap-2">
