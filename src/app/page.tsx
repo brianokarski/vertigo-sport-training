@@ -1409,6 +1409,13 @@ export default function Home() {
                       Congratulations — you've built a strong aerobic foundation at {peak}{unit}/week.
                     </div>
                   </div>
+                  <div className="p-4 bg-green-100 border border-green-400">
+                    <div className="heading-lg text-[15px] leading-relaxed text-green-700 text-center">
+                      CONGRATS<br />
+                      KEEP ON<br />
+                      KEEPING ON
+                    </div>
+                  </div>
                   <div className="text-right">
                     <div className="text-sm text-green-600">Next steps:</div>
                     <div className="text-xs text-green-500 mt-1">
