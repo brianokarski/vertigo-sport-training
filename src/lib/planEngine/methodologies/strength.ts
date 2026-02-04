@@ -15,23 +15,15 @@ import type { DayWorkout, WorkoutType } from "../types";
 
 export function buildStrengthWorkout(): { name: string; description: string } {
   return {
-    name: "Runner Strength",
+    name: "Strength",
     description: `Strength
 
-Warm-up
-- 5m light jog or dynamic stretches
-
 Main Set
-1. Single Leg Squats: 3 x 12 each leg @ 45 lb
-2. Single Leg RDL: 3 x 8 each leg @ 45 lb
-3. Single Leg Calf Raises: 3 x 12 each leg @ 45 lb
-4. Monster Walks: 2 x 30 sec
-5. Glute Stretches: 2 x 30 sec each side
-
-Notes
-- Focus on form over weight
-- Single-leg work corrects imbalances
-- Total time: ~25-30 minutes`,
+- SL Squats: 3x12
+- SL RDL: 3x8
+- SL Calf Raises: 3x12
+- Monster Walks: 2x30s
+- Glute Stretches: 2x30s`,
   };
 }
 
@@ -100,10 +92,13 @@ export function findBestStrengthDay(
 /**
  * Add strength training to a weekly schedule
  * 
+ * Creates SEPARATE workout entries for strength (not combined with runs).
+ * This creates distinct events in Intervals.icu with their own styling.
+ * 
  * @param weekDays - Array of workouts for the week
  * @param sessionsPerWeek - 1 or 2 strength sessions
  * @param phase - Training phase (affects volume)
- * @returns Updated array of workouts with strength added
+ * @returns Updated array of workouts with strength added as separate entries
  */
 export function addStrengthToWeek(
   weekDays: DayWorkout[],
@@ -160,28 +155,25 @@ export function addStrengthToWeek(
     }
   }
   
-  // Add strength workouts to the selected days
+  // Add strength workouts as SEPARATE entries on the selected days
   for (const dayIdx of strengthDays) {
     const existingWorkout = result[dayIdx];
     
-    if (existingWorkout.workoutType === "rest") {
-      // Replace rest day with strength
-      result[dayIdx] = {
-        ...existingWorkout,
-        name: strengthWorkout.name,
-        description: strengthWorkout.description,
-        workoutType: "strength" as WorkoutType,
-        distance: 0,
-      };
-    } else {
-      // Append strength to existing workout description
-      result[dayIdx] = {
-        ...existingWorkout,
-        name: `${existingWorkout.name} + Strength`,
-        description: `${existingWorkout.description}\n\n---\n\n${strengthWorkout.description}`,
-      };
-    }
+    // Create a separate strength workout on the same date
+    const strengthEntry: DayWorkout = {
+      date: existingWorkout.date,
+      name: strengthWorkout.name,
+      description: strengthWorkout.description,
+      workoutType: "strength" as WorkoutType,
+      distance: 0,
+    };
+    
+    // Add the strength workout to the result array
+    result.push(strengthEntry);
   }
+  
+  // Sort by date to maintain chronological order
+  result.sort((a, b) => a.date.localeCompare(b.date));
   
   return result;
 }
