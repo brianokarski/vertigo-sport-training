@@ -74,5 +74,29 @@ export class IntervalsClient {
     const res = await fetch(url, { method: "DELETE", headers: this.headers() });
     if (!res.ok) throw new Error(`deleteEvent failed (${res.status})`);
   }
+
+  async updateEvent(args: {
+    athleteId: string;
+    eventId: number;
+    tags?: string[];
+    name?: string;
+    description?: string;
+    type?: string;
+  }): Promise<IntervalsEvent> {
+    const url = `${apiBase()}/athlete/${args.athleteId}/events/${args.eventId}`;
+    const payload: Record<string, unknown> = {};
+    if (args.tags) payload.tags = args.tags;
+    if (args.name) payload.name = args.name;
+    if (args.description) payload.description = args.description;
+    if (args.type) payload.type = args.type;
+
+    const res = await fetch(url, { method: "PUT", headers: this.headers(), body: JSON.stringify(payload) });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`updateEvent failed (${res.status}): ${text}`);
+    }
+    const json = await res.json();
+    return EventSchema.parse(json);
+  }
 }
 
