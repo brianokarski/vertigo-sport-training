@@ -1268,10 +1268,11 @@ export default function Home() {
             {/* Weeks */}
             <div className="space-y-2">
               {plan.weeks.map((w: any) => {
-                // Build a map from date string to workout
-                const dateMap: Record<string, any> = {};
+                // Build a map from date string to workouts (array to support multiple per day)
+                const dateMap: Record<string, any[]> = {};
                 w.days.forEach((d: any) => {
-                  dateMap[d.date] = d;
+                  if (!dateMap[d.date]) dateMap[d.date] = [];
+                  dateMap[d.date].push(d);
                 });
 
                 // Parse weekStartDate
@@ -1293,10 +1294,10 @@ export default function Home() {
                       const slotDateISO = `${slotDate.getFullYear()}-${String(slotDate.getMonth() + 1).padStart(2, "0")}-${String(slotDate.getDate()).padStart(2, "0")}`;
                       const slotDateStr = `${String(slotDate.getMonth() + 1).padStart(2, "0")}-${String(slotDate.getDate()).padStart(2, "0")}`;
                       
-                      // Find workout by date match
-                      const workout = dateMap[slotDateISO];
+                      // Find workouts by date match (can be multiple per day)
+                      const workouts = dateMap[slotDateISO] || [];
                       
-                      if (!workout) {
+                      if (workouts.length === 0) {
                         return (
                           <div key={dayIdx} className="border border-neutral-200 bg-neutral-100 p-3 min-h-[100px]">
                             <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{slotDateStr}</div>
@@ -1305,9 +1306,13 @@ export default function Home() {
                         );
                       }
                       
+                      // Get the primary workout (first non-strength workout, or first workout)
+                      const primaryWorkout = workouts.find(w => w.workoutType !== "strength") || workouts[0];
+                      const strengthWorkout = workouts.find(w => w.workoutType === "strength");
+                      
                       // Special case: Rest or Cross Train - looks like rest day but with blue text
-                      const isRestOrCrossTrain = workout.name === "Rest or Cross Train";
-                      if (isRestOrCrossTrain) {
+                      const isRestOrCrossTrain = primaryWorkout.name === "Rest or Cross Train";
+                      if (isRestOrCrossTrain && !strengthWorkout) {
                         return (
                           <div key={dayIdx} className="border border-neutral-200 bg-neutral-100 p-3 min-h-[100px]">
                             <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{slotDateStr}</div>
@@ -1316,11 +1321,14 @@ export default function Home() {
                         );
                       }
                       
-                      const isRaceDay = slotDateISO === endDate || workout.workoutType === "race";
-                      const isBaseComplete = workout.name === "BASE COMPLETE";
+                      // Only show race day styling for RACE plans (not base building)
+                      const isRaceDay = goal === "race_training" && (slotDateISO === endDate || primaryWorkout.workoutType === "race");
+                      // Check if this is a base complete workout (name contains the celebration)
+                      const isBaseComplete = goal === "base_building" && primaryWorkout.name.includes("BASE COMPLETE");
                       
                       if (isBaseComplete) {
-                        // Base building complete celebration
+                        // Base building complete - show the final long run with celebration styling
+                        const longRunDistance = primaryWorkout.distance > 0 ? `${primaryWorkout.distance}${unit}` : "";
                         return (
                           <div
                             key={slotDateISO}
@@ -1328,14 +1336,16 @@ export default function Home() {
                           >
                             <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{slotDateStr}</div>
                             <div className="heading-lg text-[15px] leading-tight text-green-700">
-                              Base Complete
+                              🎉 Base Complete
                             </div>
+                            {longRunDistance && (
+                              <div className="text-sm text-green-600 mt-1">Long Run: {longRunDistance}</div>
+                            )}
                             {/* Message fills remaining space and centers */}
                             <div className="flex-1 flex items-center justify-center mt-2 p-2 bg-green-100 border border-green-400">
-                              <div className="heading-lg text-[15px] leading-relaxed text-green-700 text-center">
+                              <div className="heading-lg text-[12px] leading-relaxed text-green-700 text-center">
                                 CONGRATS<br />
-                                KEEP ON<br />
-                                KEEPING ON
+                                YOU DID IT
                               </div>
                             </div>
                           </div>
@@ -1343,7 +1353,7 @@ export default function Home() {
                       }
                       
                       if (isRaceDay) {
-                        const raceDistance = workout.distance > 0 ? `${workout.distance}${unit}` : "";
+                        const raceDistance = primaryWorkout.distance > 0 ? `${primaryWorkout.distance}${unit}` : "";
                         return (
                           <div
                             key={slotDateISO}
@@ -1368,23 +1378,44 @@ export default function Home() {
                         );
                       }
                       
+                      // Build display name: if strength exists, append "+ Strength" to run name
+                      const displayName = strengthWorkout 
+                        ? `${primaryWorkout.name?.replace(/\s*\(\d+\.?\d*mi\)/, "").replace(/\s*\(\d+\.?\d*km\)/, "")} + Strength`
+                        : primaryWorkout.name?.replace(/\s*\(\d+\.?\d*mi\)/, "").replace(/\s*\(\d+\.?\d*km\)/, "");
+                      
                       return (
                         <div
                           key={slotDateISO}
-                          className="border border-neutral-200 p-3 min-h-[100px]"
+                          className="border border-neutral-200 p-3 min-h-[100px] flex flex-col gap-2"
                         >
                           <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{slotDateStr}</div>
-                          <div className="heading-lg text-[15px] leading-tight text-neutral-900">
-                            {workout.name?.replace(/\s*\(\d+\.?\d*mi\)/, "").replace(/\s*\(\d+\.?\d*km\)/, "")}
+                          
+                          {/* Primary workout box */}
+                          <div className="flex-1">
+                            <div className="heading-lg text-[15px] leading-tight text-neutral-900">
+                              {displayName}
+                            </div>
+                            {primaryWorkout.distance > 0 && (
+                              <div className="heading-lg text-[15px] text-neutral-900 mt-1">{primaryWorkout.distance}{unit}</div>
+                            )}
+                            {/* Notes revealed on yellow */}
+                            {primaryWorkout.description && (
+                              <div className="mt-2 p-2 bg-amber-50 border border-amber-200">
+                                <pre className="text-[9px] text-amber-700 whitespace-pre-wrap leading-relaxed" style={{ fontFamily: 'var(--font-mono)' }}>
+                                  {primaryWorkout.description}
+                                </pre>
+                              </div>
+                            )}
                           </div>
-                          {workout.distance > 0 && (
-                            <div className="heading-lg text-[15px] text-neutral-900 mt-1">{workout.distance}{unit}</div>
-                          )}
-                          {/* Notes revealed on yellow */}
-                          {workout.description && (
-                            <div className="mt-2 p-2 bg-amber-50 border border-amber-200">
-                              <pre className="text-[9px] text-amber-700 whitespace-pre-wrap leading-relaxed" style={{ fontFamily: 'var(--font-mono)' }}>
-                                {workout.description}
+                          
+                          {/* Strength workout box (yellow, separate) */}
+                          {strengthWorkout && (
+                            <div className="p-2 bg-yellow-100 border border-yellow-400">
+                              <div className="heading-lg text-[11px] leading-tight text-yellow-800">
+                                Strength
+                              </div>
+                              <pre className="text-[8px] text-yellow-700 whitespace-pre-wrap leading-relaxed mt-1" style={{ fontFamily: 'var(--font-mono)' }}>
+                                {strengthWorkout.description?.replace("Strength\n\nMain Set\n", "").replace("Strength\n\n", "")}
                               </pre>
                             </div>
                           )}
