@@ -516,27 +516,7 @@ export function generateSwapBasePlan(params: PlanParams): GeneratedPlan {
     });
   }
   
-  // Add celebration note to the final workout (don't replace it!)
-  const lastWeek = weeks[weeks.length - 1];
-  if (lastWeek) {
-    const lastDay = lastWeek.days[lastWeek.days.length - 1];
-    // Keep the workout but add a celebration note
-    lastDay.name = `${lastDay.name} 🎉 SWAP BASE COMPLETE`;
-    lastDay.description = `${lastDay.description}
-
----
-
-🎉 SWAP BASE BUILDING COMPLETE!
-
-You've built a strong aerobic and trail foundation.
-
-Ready for:
-- SWAP 50-Mile Ultra Training
-- Or another race-specific block
-
-Take 3-5 easy days, then start your next phase!`;
-    // Keep the original workoutType and distance!
-  }
+  // Don't modify the final workout - BASE COMPLETE banner is shown in the UI
   
   return {
     id: stableHash(params),

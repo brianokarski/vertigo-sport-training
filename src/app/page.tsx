@@ -1323,34 +1323,6 @@ export default function Home() {
                       
                       // Only show race day styling for RACE plans (not base building)
                       const isRaceDay = goal === "race_training" && (slotDateISO === endDate || primaryWorkout.workoutType === "race");
-                      // Check if this is a base complete workout (name contains the celebration)
-                      const isBaseComplete = goal === "base_building" && primaryWorkout.name.includes("BASE COMPLETE");
-                      
-                      if (isBaseComplete) {
-                        // Base building complete - show the final long run with celebration styling
-                        const longRunDistance = primaryWorkout.distance > 0 ? `${primaryWorkout.distance}${unit}` : "";
-                        return (
-                          <div
-                            key={slotDateISO}
-                            className="border border-green-400 bg-green-50 p-3 min-h-[100px] h-full flex flex-col"
-                          >
-                            <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{slotDateStr}</div>
-                            <div className="heading-lg text-[15px] leading-tight text-green-700">
-                              🎉 Base Complete
-                            </div>
-                            {longRunDistance && (
-                              <div className="text-sm text-green-600 mt-1">Long Run: {longRunDistance}</div>
-                            )}
-                            {/* Message fills remaining space and centers */}
-                            <div className="flex-1 flex items-center justify-center mt-2 p-2 bg-green-100 border border-green-400">
-                              <div className="heading-lg text-[12px] leading-relaxed text-green-700 text-center">
-                                CONGRATS<br />
-                                YOU DID IT
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      }
                       
                       if (isRaceDay) {
                         const raceDistance = primaryWorkout.distance > 0 ? `${primaryWorkout.distance}${unit}` : "";
@@ -1426,6 +1398,27 @@ export default function Home() {
                 );
               })}
             </div>
+            
+            {/* BASE COMPLETE banner for base building plans */}
+            {goal === "base_building" && (
+              <div className="mt-4 p-6 bg-green-50 border border-green-400">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="heading-lg text-[18px] text-green-700">BASE COMPLETE</div>
+                    <div className="text-sm text-green-600 mt-1">
+                      Congratulations — you've built a strong aerobic foundation at {peak}{unit}/week.
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-sm text-green-600">Next steps:</div>
+                    <div className="text-xs text-green-500 mt-1">
+                      Take a recovery week (50% volume)<br />
+                      Then start your race-specific training
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Mileage Progression Chart */}
