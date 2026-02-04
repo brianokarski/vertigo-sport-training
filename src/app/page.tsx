@@ -1380,13 +1380,13 @@ export default function Home() {
                             )}
                           </div>
                           
-                          {/* Strength workout box (purple, separate) */}
+                          {/* Strength workout box (same amber/orange styling as run notes) */}
                           {strengthWorkout && (
-                            <div className="mt-2 p-2 bg-purple-50 border border-purple-200">
-                              <div className="heading-lg text-[15px] leading-tight text-purple-900">
+                            <div className="mt-2 p-2 bg-amber-50 border border-amber-200">
+                              <div className="heading-lg text-[15px] leading-tight text-neutral-900">
                                 Strength
                               </div>
-                              <pre className="text-[9px] text-purple-700 whitespace-pre-wrap leading-relaxed mt-2" style={{ fontFamily: 'var(--font-mono)' }}>
+                              <pre className="text-[9px] text-amber-700 whitespace-pre-wrap leading-relaxed mt-2" style={{ fontFamily: 'var(--font-mono)' }}>
                                 {strengthWorkout.description?.replace("Strength\n\nMain Set\n", "").replace("Strength\n\n", "")}
                               </pre>
                             </div>
