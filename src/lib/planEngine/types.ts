@@ -61,6 +61,10 @@ export interface PlanParams {
   preferTrailsOnWeekend: boolean;
   includeStrength?: boolean;
   strengthDaysPerWeek?: 1 | 2;
+  // Methodology-specific intensity inputs
+  maxHR?: number; // For Pfitz/SWAP (% of max HR)
+  lthr?: number;  // For 80/20 (% of LTHR)
+  vdot?: number;  // For Daniels (pace zones)
   intensity: IntensityConfig;
 }
 

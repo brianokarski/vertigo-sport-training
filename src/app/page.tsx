@@ -230,27 +230,66 @@ export default function Home() {
     }
   }, [raceType, style, goal]);
 
-  const [intensityMode, setIntensityMode] = useState<"hr" | "pace">("hr");
+  // Methodology-specific intensity inputs
+  // Pfitz & SWAP: Max HR based
+  const [maxHR, setMaxHR] = useState<number | string>("");
+  // 80/20: LTHR based
+  const [lthr, setLthr] = useState<number | string>("");
+  // Daniels: VDOT based
   const [vdot, setVdot] = useState<number | string>("");
-  // HR zones (user enters Z1-Z5, we derive combined zones)
-  const [z1, setZ1] = useState("");
-  const [z2, setZ2] = useState("");
-  const [z3, setZ3] = useState("");
-  const [z4, setZ4] = useState("");
-  const [z5, setZ5] = useState("");
-  // Pace zones (for Daniels)
+  // Race time calculator for VDOT
+  const [raceDistanceForVdot, setRaceDistanceForVdot] = useState("5k");
+  const [raceTimeForVdot, setRaceTimeForVdot] = useState("");
+  
+  // Pace zones (for Daniels - auto-calculated from VDOT)
   const [paceEasy, setPaceEasy] = useState("");
   const [paceMarathon, setPaceMarathon] = useState("");
   const [paceThreshold, setPaceThreshold] = useState("");
   const [paceInterval, setPaceInterval] = useState("");
   const [paceRep, setPaceRep] = useState("");
   
-  // Derive combined zones from Z1-Z5 for Pfitz
-  const easy = z1;
-  const aerobic = z2;
-  const endurance = z2 && z3 ? `${z2.split("-")[0] || z2}-${z3.split("-")[1] || z3}` : z2 || z3;
-  const tempo = z4;
-  const fast = z5;
+  // Determine which intensity system to use based on methodology
+  const getIntensitySystem = () => {
+    if (style.startsWith("pfitz_") || style.startsWith("swap_")) return "maxhr";
+    if (style.startsWith("daniels_")) return "vdot";
+    if (style.startsWith("80_20_")) return "lthr";
+    return "maxhr"; // default
+  };
+  const intensitySystem = getIntensitySystem();
+  
+  // Calculate Pfitz zones from Max HR
+  const pfitzZones = useMemo(() => {
+    const max = Number(maxHR);
+    if (!max || max < 100 || max > 220) return null;
+    return {
+      recovery: { pct: "70-76%", bpm: `${Math.round(max * 0.70)}-${Math.round(max * 0.76)}` },
+      generalAerobic: { pct: "70-81%", bpm: `${Math.round(max * 0.70)}-${Math.round(max * 0.81)}` },
+      endurance: { pct: "74-84%", bpm: `${Math.round(max * 0.74)}-${Math.round(max * 0.84)}` },
+      lactateThreshold: { pct: "80-91%", bpm: `${Math.round(max * 0.80)}-${Math.round(max * 0.91)}` },
+      vo2max: { pct: "94-98%", bpm: `${Math.round(max * 0.94)}-${Math.round(max * 0.98)}` },
+    };
+  }, [maxHR]);
+  
+  // Calculate 80/20 zones from LTHR
+  const eightyTwentyZones = useMemo(() => {
+    const lt = Number(lthr);
+    if (!lt || lt < 100 || lt > 200) return null;
+    return {
+      zone1: { pct: "<85%", bpm: `<${Math.round(lt * 0.85)}` },
+      zone2: { pct: "85-90%", bpm: `${Math.round(lt * 0.85)}-${Math.round(lt * 0.90)}` },
+      zone3: { pct: "90-94%", bpm: `${Math.round(lt * 0.90)}-${Math.round(lt * 0.94)}` },
+      zone4: { pct: "94-98%", bpm: `${Math.round(lt * 0.94)}-${Math.round(lt * 0.98)}` },
+      zone5: { pct: "98-102%", bpm: `${Math.round(lt * 0.98)}-${Math.round(lt * 1.02)}` },
+    };
+  }, [lthr]);
+  
+  // For backwards compatibility with params
+  const intensityMode = intensitySystem === "vdot" ? "pace" : "hr";
+  const easy = pfitzZones?.recovery.bpm || "";
+  const aerobic = pfitzZones?.generalAerobic.bpm || "";
+  const endurance = pfitzZones?.endurance.bpm || "";
+  const tempo = pfitzZones?.lactateThreshold.bpm || "";
+  const fast = pfitzZones?.vo2max.bpm || "";
 
   // Daniels VDOT pace calculator
   function calculatePacesFromVdot(v: number) {
@@ -301,7 +340,7 @@ export default function Home() {
 
   // Auto-calculate paces when VDOT changes
   useEffect(() => {
-    if (intensityMode === "pace" && vdot && Number(vdot) >= 30 && Number(vdot) <= 85) {
+    if (vdot && Number(vdot) >= 30 && Number(vdot) <= 85) {
       const paces = calculatePacesFromVdot(Number(vdot));
       setPaceEasy(paces.e);
       setPaceMarathon(paces.m);
@@ -309,17 +348,92 @@ export default function Home() {
       setPaceInterval(paces.i);
       setPaceRep(paces.r);
     }
-  }, [vdot, intensityMode]);
+  }, [vdot]);
+  
+  // Calculate VDOT from race time
+  function calculateVdotFromRace(distance: string, timeStr: string): number | null {
+    // Parse time string (MM:SS or HH:MM:SS)
+    const parts = timeStr.split(":").map(Number);
+    if (parts.some(isNaN)) return null;
+    
+    let totalMinutes: number;
+    if (parts.length === 2) {
+      totalMinutes = parts[0] + parts[1] / 60;
+    } else if (parts.length === 3) {
+      totalMinutes = parts[0] * 60 + parts[1] + parts[2] / 60;
+    } else {
+      return null;
+    }
+    
+    // Race distance in meters
+    const distances: Record<string, number> = {
+      "5k": 5000,
+      "10k": 10000,
+      "half": 21097.5,
+      "marathon": 42195,
+    };
+    const distanceM = distances[distance];
+    if (!distanceM) return null;
+    
+    // Simplified VDOT formula (approximation)
+    // Based on Daniels' Running Formula
+    const velocity = distanceM / totalMinutes; // meters per minute
+    
+    // This is a simplified approximation - real formula is more complex
+    // VDOT tables map time to VDOT for each distance
+    const vdotTable: Record<string, { time: number; vdot: number }[]> = {
+      "5k": [
+        { time: 30, vdot: 30 }, { time: 27, vdot: 35 }, { time: 24, vdot: 40 },
+        { time: 22, vdot: 45 }, { time: 20, vdot: 50 }, { time: 18.5, vdot: 55 },
+        { time: 17, vdot: 60 }, { time: 16, vdot: 65 }, { time: 15, vdot: 70 },
+      ],
+      "10k": [
+        { time: 62, vdot: 30 }, { time: 56, vdot: 35 }, { time: 50, vdot: 40 },
+        { time: 45, vdot: 45 }, { time: 41, vdot: 50 }, { time: 38, vdot: 55 },
+        { time: 35, vdot: 60 }, { time: 33, vdot: 65 }, { time: 31, vdot: 70 },
+      ],
+      "half": [
+        { time: 138, vdot: 30 }, { time: 123, vdot: 35 }, { time: 111, vdot: 40 },
+        { time: 100, vdot: 45 }, { time: 91, vdot: 50 }, { time: 84, vdot: 55 },
+        { time: 78, vdot: 60 }, { time: 72, vdot: 65 }, { time: 68, vdot: 70 },
+      ],
+      "marathon": [
+        { time: 295, vdot: 30 }, { time: 262, vdot: 35 }, { time: 236, vdot: 40 },
+        { time: 214, vdot: 45 }, { time: 195, vdot: 50 }, { time: 179, vdot: 55 },
+        { time: 165, vdot: 60 }, { time: 154, vdot: 65 }, { time: 144, vdot: 70 },
+      ],
+    };
+    
+    const table = vdotTable[distance];
+    if (!table) return null;
+    
+    // Find surrounding entries for interpolation
+    for (let i = 0; i < table.length - 1; i++) {
+      if (totalMinutes <= table[i].time && totalMinutes >= table[i + 1].time) {
+        const ratio = (table[i].time - totalMinutes) / (table[i].time - table[i + 1].time);
+        return Math.round(table[i].vdot + ratio * (table[i + 1].vdot - table[i].vdot));
+      }
+    }
+    
+    // Out of range
+    if (totalMinutes > table[0].time) return table[0].vdot;
+    if (totalMinutes < table[table.length - 1].time) return table[table.length - 1].vdot;
+    
+    return null;
+  }
 
   const params = useMemo(() => ({
     goal, raceType, raceDate: endDate, startDate, weeks: Number(weeks) || 16, distanceUnit: unit,
     peakWeeklyDistance: Number(peak) || 60, aggressiveness, style, longRunDay,
     restDays, preferTrailsOnWeekend,
     includeStrength, strengthDaysPerWeek,
+    maxHR: Number(maxHR) || undefined,
+    lthr: Number(lthr) || undefined,
+    vdot: Number(vdot) || undefined,
     intensity: intensityMode === "hr" 
       ? { mode: "hr" as const, easy, aerobic, endurance, tempo, fast }
       : { mode: "pace" as const, easy: paceEasy, aerobic: paceMarathon, endurance: paceThreshold, tempo: paceInterval, fast: paceRep },
-  }), [goal, raceType, endDate, startDate, weeks, unit, peak, aggressiveness, style, longRunDay, restDays, preferTrailsOnWeekend, includeStrength, strengthDaysPerWeek, intensityMode, easy, aerobic, endurance, tempo, fast, paceEasy, paceMarathon, paceThreshold, paceInterval, paceRep]);
+  }), [goal, raceType, endDate, startDate, weeks, unit, peak, aggressiveness, style, longRunDay, restDays, preferTrailsOnWeekend, includeStrength, strengthDaysPerWeek, maxHR, lthr, vdot, intensityMode, easy, aerobic, endurance, tempo, fast, paceEasy, paceMarathon, paceThreshold, paceInterval, paceRep]);
 
 
   // Format date for display
@@ -341,22 +455,21 @@ export default function Home() {
     if (!startDate) errors.raceDate = goal === "base_building" ? "Select a start date" : "Select a race date";
     if (!peak || Number(peak) < 10) errors.peak = "Enter at least 10";
     
-    // Intensity validation - use correct field names for error display
-    if (intensityMode === "hr") {
-      if (!z1) errors.z1 = "Required";
-      if (!z2) errors.z2 = "Required";
-      if (!z3) errors.z3 = "Required";
-      if (!z4) errors.z4 = "Required";
-      if (!z5) errors.z5 = "Required";
-    } else {
-      // Pace mode - need VDOT or manual paces
-      if (!vdot && (!paceEasy || !paceMarathon || !paceThreshold || !paceInterval || !paceRep)) {
-        if (!vdot) errors.vdot = "Enter VDOT or fill paces manually";
-        if (!paceEasy) errors.paceEasy = "Required";
-        if (!paceMarathon) errors.paceMarathon = "Required";
-        if (!paceThreshold) errors.paceThreshold = "Required";
-        if (!paceInterval) errors.paceInterval = "Required";
-        if (!paceRep) errors.paceRep = "Required";
+    // Intensity validation based on methodology
+    if (intensitySystem === "maxhr") {
+      // Pfitz / SWAP: require Max HR
+      if (!maxHR || Number(maxHR) < 100 || Number(maxHR) > 220) {
+        errors.maxHR = "Enter your Max HR (100-220)";
+      }
+    } else if (intensitySystem === "vdot") {
+      // Daniels: require VDOT
+      if (!vdot || Number(vdot) < 30 || Number(vdot) > 85) {
+        errors.vdot = "Enter VDOT (30-85) or calculate from race";
+      }
+    } else if (intensitySystem === "lthr") {
+      // 80/20: require LTHR
+      if (!lthr || Number(lthr) < 100 || Number(lthr) > 200) {
+        errors.lthr = "Enter your LTHR (100-200)";
       }
     }
     
@@ -1026,101 +1139,180 @@ export default function Home() {
 
             <div className="divider" />
 
-            {/* Intensity */}
+            {/* Intensity - Methodology Specific */}
             <section>
               <div className="label-uppercase mb-6">Intensity Targets</div>
               
-              <div className="flex gap-2 mb-4">
-                {[
-                  { value: "hr" as const, label: "Heart Rate" },
-                  { value: "pace" as const, label: "Pace" },
-                ].map((m) => (
-                  <button
-                    key={m.value}
-                    type="button"
-                    onClick={() => {
-                      setIntensityMode(m.value);
-                      // Clear values so placeholders show
-                      if (m.value === "hr") {
-                        setZ1(""); setZ2(""); setZ3(""); setZ4(""); setZ5("");
-                      } else {
-                        setPaceEasy(""); setPaceMarathon(""); setPaceThreshold(""); setPaceInterval(""); setPaceRep("");
-                      }
-                    }}
-                    className={`px-4 py-2 text-xs font-medium tracking-wide uppercase border transition-all ${
-                      intensityMode === m.value
-                        ? "bg-neutral-900 text-white border-neutral-900"
-                        : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mb-6 p-4 bg-neutral-50 border border-neutral-200">
-                {intensityMode === "hr" ? (
-                  <div>
-                    <div className="heading-lg text-[14px] text-neutral-900 mb-2">Train by Heart Rate Zones</div>
-                    <p className="text-sm text-neutral-600 leading-relaxed">
-                      Use your HR zones from Intervals.icu Settings. Workouts will target specific zones (Z1-Z5) 
-                      that sync to your watch. Good for: hilly terrain, hot weather, or when effort matters more than pace.
-                    </p>
+              {/* Pfitz & SWAP: Max HR based */}
+              {intensitySystem === "maxhr" && (
+                <div className="p-4 bg-neutral-50 border border-neutral-200">
+                  <div className="heading-lg text-[14px] text-neutral-900 mb-2">
+                    {style.startsWith("pfitz_") ? "Pfitzinger Heart Rate Zones" : "SWAP Heart Rate Zones"}
                   </div>
-                ) : (
-                  <div>
-                    <div className="heading-lg text-[14px] text-neutral-900 mb-2">Jack Daniels' Running Formula</div>
-                    <p className="text-sm text-neutral-600 leading-relaxed mb-4">
-                      Enter your VDOT score to auto-calculate all training paces. Find your VDOT from a recent race at{" "}
-                      <a href="https://runsmartproject.com/calculator/" target="_blank" rel="noopener noreferrer" className="underline text-neutral-900">
-                        RunSmart Calculator
-                      </a>.
-                    </p>
-                    <div className="flex items-center gap-4 flex-wrap">
-                      <label className="label-uppercase">VDOT Score</label>
-                      <div>
+                  <p className="text-sm text-neutral-600 leading-relaxed mb-4">
+                    {style.startsWith("pfitz_") 
+                      ? "Pfitzinger uses percentage of Max HR for all training zones. Enter your Max HR and zones are calculated automatically."
+                      : "SWAP uses percentage of Max HR for intensity. Enter your Max HR to calculate your training zones."}
+                  </p>
+                  
+                  <div className="flex items-center gap-4 mb-6">
+                    <label className="label-uppercase">Your Max Heart Rate</label>
+                    <div className="flex items-center gap-2">
+                      <input 
+                        type="text"
+                        inputMode="numeric"
+                        value={maxHR}
+                        onChange={(e) => { setMaxHR(e.target.value.replace(/[^0-9]/g, "")); clearError("maxHR"); }}
+                        placeholder="185"
+                        className={`w-20 border border-dashed ${fieldErrors.maxHR ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
+                      />
+                      <span className="text-sm text-neutral-600">bpm</span>
+                    </div>
+                    <span className="text-xs text-neutral-400">(Don't know? 220 - your age is a rough estimate)</span>
+                  </div>
+                  
+                  {pfitzZones && (
+                    <div className="grid grid-cols-5 gap-3">
+                      {[
+                        { label: "Recovery", pct: pfitzZones.recovery.pct, bpm: pfitzZones.recovery.bpm },
+                        { label: "Gen Aerobic", pct: pfitzZones.generalAerobic.pct, bpm: pfitzZones.generalAerobic.bpm },
+                        { label: "Endurance", pct: pfitzZones.endurance.pct, bpm: pfitzZones.endurance.bpm },
+                        { label: "Lactate Threshold", pct: pfitzZones.lactateThreshold.pct, bpm: pfitzZones.lactateThreshold.bpm },
+                        { label: "VO2max", pct: pfitzZones.vo2max.pct, bpm: pfitzZones.vo2max.bpm },
+                      ].map((z) => (
+                        <div key={z.label} className="p-3 bg-white border border-neutral-200 text-center">
+                          <div className="text-[10px] text-neutral-500 uppercase tracking-wide mb-1">{z.label}</div>
+                          <div className="heading-lg text-[14px] text-neutral-900">{z.bpm}</div>
+                          <div className="text-[10px] text-neutral-400">{z.pct}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+              
+              {/* Daniels: VDOT based */}
+              {intensitySystem === "vdot" && (
+                <div className="p-4 bg-neutral-50 border border-neutral-200">
+                  <div className="heading-lg text-[14px] text-neutral-900 mb-2">Jack Daniels' VDOT System</div>
+                  <p className="text-sm text-neutral-600 leading-relaxed mb-4">
+                    VDOT represents your current running fitness. Enter your score or calculate it from a recent race.
+                  </p>
+                  
+                  <div className="grid grid-cols-2 gap-6 mb-6">
+                    {/* Direct VDOT entry */}
+                    <div>
+                      <label className="label-uppercase block mb-2">Enter VDOT directly</label>
+                      <div className="flex items-center gap-2">
                         <input 
                           type="text"
                           inputMode="numeric"
                           value={vdot}
                           onChange={(e) => { setVdot(e.target.value.replace(/[^0-9.]/g, "")); clearError("vdot"); }}
-                          placeholder="e.g. 45"
-                          className={`w-24 border border-dashed ${fieldErrors.vdot ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900`}
+                          placeholder="45"
+                          className={`w-20 border border-dashed ${fieldErrors.vdot ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
                         />
-                        <FieldError field="vdot" />
+                        <span className="text-xs text-neutral-400">(30-85)</span>
                       </div>
-                      <span className="text-xs text-neutral-400">(30-85)</span>
+                    </div>
+                    
+                    {/* Calculate from race */}
+                    <div>
+                      <label className="label-uppercase block mb-2">Or calculate from a recent race</label>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={raceDistanceForVdot}
+                          onChange={(e) => setRaceDistanceForVdot(e.target.value)}
+                          className="border border-neutral-200 px-2 py-2 text-sm outline-none"
+                        >
+                          <option value="5k">5K</option>
+                          <option value="10k">10K</option>
+                          <option value="half">Half Marathon</option>
+                          <option value="marathon">Marathon</option>
+                        </select>
+                        <input 
+                          type="text"
+                          value={raceTimeForVdot}
+                          onChange={(e) => setRaceTimeForVdot(e.target.value)}
+                          placeholder="22:30"
+                          className="w-24 border border-dashed border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const v = calculateVdotFromRace(raceDistanceForVdot, raceTimeForVdot);
+                            if (v) setVdot(v);
+                          }}
+                          className="px-3 py-2 text-xs bg-neutral-900 text-white hover:bg-neutral-800"
+                        >
+                          Calculate
+                        </button>
+                      </div>
                     </div>
                   </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-5 gap-4">
-                {(intensityMode === "hr" ? [
-                  { label: "Z1 / Recovery", value: z1, set: setZ1, placeholder: "120-140", field: "z1" },
-                  { label: "Z2 / Aerobic", value: z2, set: setZ2, placeholder: "140-150", field: "z2" },
-                  { label: "Z3 / Tempo", value: z3, set: setZ3, placeholder: "150-160", field: "z3" },
-                  { label: "Z4 / Threshold", value: z4, set: setZ4, placeholder: "160-170", field: "z4" },
-                  { label: "Z5 / VO2max", value: z5, set: setZ5, placeholder: "170-185", field: "z5" },
-                ] : [
-                  { label: "E/L Pace", value: paceEasy, set: setPaceEasy, placeholder: "9:30/mi", field: "paceEasy" },
-                  { label: "M Pace", value: paceMarathon, set: setPaceMarathon, placeholder: "7:45/mi", field: "paceMarathon" },
-                  { label: "T Pace", value: paceThreshold, set: setPaceThreshold, placeholder: "7:00/mi", field: "paceThreshold" },
-                  { label: "I Pace", value: paceInterval, set: setPaceInterval, placeholder: "6:15/mi", field: "paceInterval" },
-                  { label: "R Pace", value: paceRep, set: setPaceRep, placeholder: "5:45/mi", field: "paceRep" },
-                ]).map((f) => (
-                  <div key={f.field}>
-                    <label className="label-uppercase block mb-2">{f.label}</label>
-                    <input 
-                      value={f.value} 
-                      onChange={(e) => { f.set(e.target.value); clearError(f.field); }} 
-                      placeholder={f.placeholder} 
-                      className={fieldErrors[f.field] ? inputErrorClass : inputClass} 
-                    />
-                    <FieldError field={f.field} />
+                  
+                  {vdot && Number(vdot) >= 30 && Number(vdot) <= 85 && (
+                    <div className="grid grid-cols-5 gap-3">
+                      {[
+                        { label: "Easy", pace: paceEasy },
+                        { label: "Marathon", pace: paceMarathon },
+                        { label: "Threshold", pace: paceThreshold },
+                        { label: "Interval", pace: paceInterval },
+                        { label: "Repetition", pace: paceRep },
+                      ].map((z) => (
+                        <div key={z.label} className="p-3 bg-white border border-neutral-200 text-center">
+                          <div className="text-[10px] text-neutral-500 uppercase tracking-wide mb-1">{z.label}</div>
+                          <div className="heading-lg text-[14px] text-neutral-900">{z.pace}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+              
+              {/* 80/20: LTHR based */}
+              {intensitySystem === "lthr" && (
+                <div className="p-4 bg-neutral-50 border border-neutral-200">
+                  <div className="heading-lg text-[14px] text-neutral-900 mb-2">80/20 Running Zones (LTHR)</div>
+                  <p className="text-sm text-neutral-600 leading-relaxed mb-4">
+                    80/20 uses Lactate Threshold Heart Rate (LTHR) as the anchor for all zones. 
+                    This is roughly the HR you could sustain for a 1-hour all-out effort, or your average HR from a 30-minute time trial.
+                  </p>
+                  
+                  <div className="flex items-center gap-4 mb-6">
+                    <label className="label-uppercase">Your LTHR</label>
+                    <div className="flex items-center gap-2">
+                      <input 
+                        type="text"
+                        inputMode="numeric"
+                        value={lthr}
+                        onChange={(e) => { setLthr(e.target.value.replace(/[^0-9]/g, "")); clearError("lthr"); }}
+                        placeholder="175"
+                        className={`w-20 border border-dashed ${fieldErrors.lthr ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
+                      />
+                      <span className="text-sm text-neutral-600">bpm</span>
+                    </div>
                   </div>
-                ))}
-              </div>
+                  
+                  {eightyTwentyZones && (
+                    <div className="grid grid-cols-5 gap-3">
+                      {[
+                        { label: "Zone 1", pct: eightyTwentyZones.zone1.pct, bpm: eightyTwentyZones.zone1.bpm },
+                        { label: "Zone 2", pct: eightyTwentyZones.zone2.pct, bpm: eightyTwentyZones.zone2.bpm },
+                        { label: "Zone 3", pct: eightyTwentyZones.zone3.pct, bpm: eightyTwentyZones.zone3.bpm },
+                        { label: "Zone 4", pct: eightyTwentyZones.zone4.pct, bpm: eightyTwentyZones.zone4.bpm },
+                        { label: "Zone 5", pct: eightyTwentyZones.zone5.pct, bpm: eightyTwentyZones.zone5.bpm },
+                      ].map((z) => (
+                        <div key={z.label} className="p-3 bg-white border border-neutral-200 text-center">
+                          <div className="text-[10px] text-neutral-500 uppercase tracking-wide mb-1">{z.label}</div>
+                          <div className="heading-lg text-[14px] text-neutral-900">{z.bpm}</div>
+                          <div className="text-[10px] text-neutral-400">{z.pct}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </section>
           </div>
 

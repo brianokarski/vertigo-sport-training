@@ -18,6 +18,9 @@ const ParamsSchema = z.object({
   preferTrailsOnWeekend: z.boolean().default(false),
   includeStrength: z.boolean().default(false),
   strengthDaysPerWeek: z.union([z.literal(1), z.literal(2)]).default(1),
+  maxHR: z.number().min(100).max(220).optional(),
+  lthr: z.number().min(100).max(200).optional(),
+  vdot: z.number().min(30).max(85).optional(),
   intensity: z.discriminatedUnion("mode", [
     z.object({
       mode: z.literal("hr"),
