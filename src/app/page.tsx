@@ -1183,12 +1183,12 @@ export default function Home() {
                         { label: "Recovery", pct: pfitzZones.recovery.pct, bpm: pfitzZones.recovery.bpm },
                         { label: "Gen Aerobic", pct: pfitzZones.generalAerobic.pct, bpm: pfitzZones.generalAerobic.bpm },
                         { label: "Endurance", pct: pfitzZones.endurance.pct, bpm: pfitzZones.endurance.bpm },
-                        { label: "Lactate Threshold", pct: pfitzZones.lactateThreshold.pct, bpm: pfitzZones.lactateThreshold.bpm },
+                        { label: "LT", pct: pfitzZones.lactateThreshold.pct, bpm: pfitzZones.lactateThreshold.bpm },
                         { label: "VO2max", pct: pfitzZones.vo2max.pct, bpm: pfitzZones.vo2max.bpm },
                       ].map((z) => (
-                        <div key={z.label} className="p-3 bg-white border border-neutral-200 text-center">
-                          <div className="text-[10px] text-neutral-500 uppercase tracking-wide mb-1">{z.label}</div>
-                          <div className="heading-lg text-[14px] text-neutral-900">{z.bpm}</div>
+                        <div key={z.label} className="p-3 bg-white border border-neutral-200 text-center flex flex-col">
+                          <div className="text-[10px] text-neutral-500 uppercase tracking-wide h-4 flex items-center justify-center">{z.label}</div>
+                          <div className="heading-lg text-[14px] text-neutral-900 mt-1">{z.bpm}</div>
                           <div className="text-[10px] text-neutral-400">{z.pct}</div>
                         </div>
                       ))}
