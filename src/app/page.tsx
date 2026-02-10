@@ -1157,7 +1157,7 @@ export default function Home() {
                   </div>
                   <p className="text-sm text-neutral-600 leading-relaxed mb-4">
                     {style.startsWith("pfitz_") 
-                      ? "Pfitzinger uses percentage of Max HR for all training zones. Enter your Max HR and zones are calculated automatically."
+                      ? "Pfitzinger uses % of Max HR for all training zones. Enter your Max HR and zones are auto-calculated."
                       : "SWAP uses percentage of Max HR for intensity. Enter your Max HR to calculate your training zones."}
                   </p>
                   
