@@ -744,7 +744,6 @@ export default function Home() {
                   type="button"
                   onClick={() => {
                     setStyle(goal === "base_building" ? "pfitz_base" : "pfitz_race");
-                    setIntensityMode("hr");
                   }}
                   className={`px-5 py-3 text-left border transition-all ${
                     style.startsWith("pfitz")
@@ -761,7 +760,6 @@ export default function Home() {
                   type="button"
                   onClick={() => {
                     setStyle(goal === "base_building" ? "daniels_base" : "daniels_2q");
-                    setIntensityMode("pace");
                   }}
                   className={`px-5 py-3 text-left border transition-all ${
                     style.startsWith("daniels")
@@ -779,7 +777,6 @@ export default function Home() {
                     type="button"
                     onClick={() => {
                       setStyle("swap_base");
-                      setIntensityMode("hr");
                     }}
                     className={`px-5 py-3 text-left border transition-all ${
                       style === "swap_base"
@@ -798,7 +795,6 @@ export default function Home() {
                     type="button"
                     onClick={() => {
                       setStyle("swap_50mi");
-                      setIntensityMode("hr");
                     }}
                     className={`px-5 py-3 text-left border transition-all ${
                       style === "swap_50mi"
