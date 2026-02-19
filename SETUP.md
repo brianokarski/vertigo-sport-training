@@ -1,4 +1,4 @@
-# DreamLab Setup Guide
+# DreamLab — Setup Guide
 
 ## Quick Start on New Machine
 
@@ -14,16 +14,15 @@ npm install
 ```
 
 ### 3. Set Up Environment Variables
-Create a `.env.local` file in the root directory with:
+Create a `.env.local` file in the root directory:
 
 ```env
 ENCRYPTION_KEY=your_encryption_key_here
 INTERVALS_OAUTH_AUTHORIZE_URL=https://intervals.icu/oauth/authorize
 ```
 
-**Important:** Get the actual `ENCRYPTION_KEY` value from Vercel dashboard:
+**Get the actual `ENCRYPTION_KEY` from Vercel:**
 - Go to: https://vercel.com/brian-okarskis-projects/vertigo-sport-training/settings/environment-variables
-- Copy the `ENCRYPTION_KEY` value
 
 ### 4. Run Development Server
 ```bash
@@ -33,7 +32,7 @@ npm run dev
 App will be available at: http://localhost:3000
 
 ### 5. Deploy to Vercel
-The main branch auto-deploys to Vercel.
+The `main` branch auto-deploys to Vercel on push.
 
 ```bash
 git add .
@@ -45,12 +44,19 @@ Live URL: https://vertigo-sport-training.vercel.app
 
 ---
 
-## Git Configuration
-Make sure your git config matches your GitHub account:
+## Git Configuration (CRITICAL)
 
 ```bash
-git config --global user.name "Your Name"
+git config --global user.name "Brian Okarski"
 git config --global user.email "studio@brianokarski.com"
+```
+
+**The email MUST match the GitHub account email (`studio@brianokarski.com`) or Vercel won't auto-deploy.**
+
+Authentication is handled via GitHub CLI (`gh`). If prompted:
+```bash
+gh auth login
+# Choose: GitHub.com → HTTPS → Login with a web browser
 ```
 
 ---
@@ -58,104 +64,189 @@ git config --global user.email "studio@brianokarski.com"
 ## Project Structure
 
 ```
-intervals-plan-web-app/
+vertigo-sport-training/
 ├── src/
 │   ├── app/
-│   │   ├── page.tsx              # Main UI component
+│   │   ├── page.tsx                    # Main UI — plan generator form + calendar
+│   │   ├── layout.tsx
+│   │   ├── globals.css
+│   │   ├── knowledge/
+│   │   │   └── page.tsx                # Wiki page — /knowledge route
 │   │   └── api/
-│   │       ├── plan/generate/    # Plan generation API
-│   │       └── intervals/sync/   # Intervals.icu sync API
+│   │       ├── plan/generate/          # POST: generate plan from params
+│   │       └── intervals/sync/         # POST: push plan to Intervals.icu
 │   └── lib/
-│       └── planEngine/
-│           ├── generate.ts       # Main plan generation logic (Pfitz, Daniels)
-│           ├── swap50mi.ts       # SWAP 50mi ultra plan
-│           └── types.ts          # TypeScript types
-├── public/                       # Static assets
-└── package.json
+│       ├── intervals/
+│       │   └── client.ts               # Intervals.icu API client
+│       ├── planEngine/
+│       │   ├── generate.ts             # Main orchestrator (dispatches to methodology generators)
+│       │   ├── types.ts                # TypeScript types: PlanParams, WorkoutType, etc.
+│       │   ├── styles.ts               # Style/label utilities
+│       │   ├── utils.ts                # Date helpers, mileage math
+│       │   ├── swap50mi.ts             # SWAP 50mi ultra plan (legacy generator)
+│       │   └── methodologies/
+│       │       ├── pfitz.ts            # Pfitz Base Building 60mpw generator
+│       │       ├── swapBase.ts         # SWAP Base Building 12-week generator
+│       │       ├── strength.ts         # Strength training add-on module
+│       │       ├── daniels.ts          # Daniels (stub/partial)
+│       │       ├── polarized.ts        # 80/20 polarized (stub)
+│       │       └── swap.ts             # SWAP race plan (stub)
+│       ├── http/                       # HTTP utilities
+│       └── storage/                    # Local storage helpers
+├── knowledge/                          # AI knowledge base (see below)
+├── public/
+│   └── images/
+│       ├── 1.jpg                       # Hero background — main page
+│       ├── 2.jpg                       # Hero background — knowledge page
+│       └── vertigo-sport-logo.png
+├── data/                               # Local SQLite DB (gitignored)
+├── SETUP.md                            # This file
+├── DEV_NOTES.md                        # Session history + state
+├── README.md
+└── .env.local                          # Not in repo — create manually
 ```
+
+---
+
+## Knowledge Base Structure
+
+```
+knowledge/
+├── README.md                           # Architecture overview
+├── AGENT_INSTRUCTIONS.md               # Instructions for AI agents
+├── methodologies/
+│   ├── PFITZ.md                        # Pfitzinger methodology
+│   ├── SWAP.md                         # SWAP Ultra methodology
+│   ├── DANIELS.md                      # Jack Daniels VDOT methodology
+│   ├── 80-20.md                        # 80/20 Polarized methodology
+│   └── plans/
+│       ├── PFITZ-BASE-60.md            # Exact 10-week 60mpw Pfitz plan
+│       └── SWAP-BASE-12.md             # Exact 12-week SWAP base plan
+├── strength-training/
+│   └── RUNNERS.md                      # PT-recommended single-leg routine
+├── intervals-syntax/
+│   └── SYNTAX.md                       # Intervals.icu workout format rules
+├── athlete-profiles/                   # GITIGNORED — personal data
+│   └── brian-okarski.md                # HR zones, paces, Max HR, LTHR
+└── roadmap/
+    └── DREAMLAB-2.0.md                 # Feature roadmap (Update 1, 2, 3...)
+```
+
+**Note:** `knowledge/athlete-profiles/` is gitignored. You'll need to recreate `brian-okarski.md` locally from memory or Intervals.icu:
+- Max HR: 185 bpm
+- Threshold HR (LTHR): 175 bpm
+- Threshold Pace: 6:45/mi
 
 ---
 
 ## Key Technologies
 
-- **Framework:** Next.js 16 (App Router)
+- **Framework:** Next.js (App Router)
 - **Styling:** Tailwind CSS
 - **Validation:** Zod
-- **Deployment:** Vercel
+- **Deployment:** Vercel (auto-deploy from `main`)
 - **Version Control:** GitHub
 
 ---
 
-## Available Training Methodologies
+## Current Live Features (as of Feb 2026)
 
-1. **Pfitzinger (Heart Rate Based)**
-   - pfitz_base: Base building
-   - pfitz_race: Race-specific plans (5K, 10K, Half Marathon, Marathon)
+### Plan Generator (`/`)
+- Goal selection: Base Building vs Race Training
+- Race type: 5K, 10K, Half, Marathon, Ultra 50mi, Ultra 50k
+- Methodology selection (with conditional intensity inputs):
+  - **Pfitz** → inputs Max HR → calculates % HR zones
+  - **Daniels** → inputs VDOT
+  - **80/20** → inputs LTHR
+  - **SWAP** → inputs Max HR (same as Pfitz)
+- Plan duration options change per methodology/plan
+- "Include Strength Training" toggle with days/week selector
+- Calendar view with multiple workouts per day
+- Mileage progression chart
+- BASE COMPLETE banner at end of base plans
+- Intervals.icu sync (enter athlete ID + API key)
 
-2. **Daniels (VDOT/Pace Based)**
-   - daniels_base: Foundation phase
-   - daniels_2q: 2Q Quality phase
+### Knowledge Wiki (`/knowledge`)
+- Shows all methodologies with completion %
+- Intervals.icu syntax guide
+- Strength training protocol
+- Same design system as main page
+- Background image: `public/images/2.jpg`
 
-3. **SWAP 50mi Ultra**
-   - swap_50mi: Prescriptive 12-week 50-mile ultra plan
-   - Only available for "Race Training" + "Ultra 50mi" selection
-   - Uses RPE converted to HR zones
+---
+
+## Live Plan Generators
+
+| Plan | Style Key | File | Status |
+|------|-----------|------|--------|
+| Pfitz Base 60mpw | `pfitz_base` | `methodologies/pfitz.ts` | ✅ Live |
+| SWAP Base 12-week | `swap_base` | `methodologies/swapBase.ts` | ✅ Live |
+| SWAP 50mi Ultra | `swap_50mi` | `swap50mi.ts` | ✅ Live |
+| Pfitz Race Plans | `pfitz_race` | `methodologies/pfitz.ts` | 🔄 Partial |
+| Daniels | `daniels_base` | `methodologies/daniels.ts` | 📅 Stub |
+| 80/20 Polarized | `polarized` | `methodologies/polarized.ts` | 📅 Stub |
+
+---
+
+## Intervals.icu Integration
+
+**Athlete info (Brian):**
+- Athlete ID: `i424446`
+- API Key: stored in `.env.local` or entered in UI
+
+**Key rules for Intervals.icu workout syntax:**
+- Use `HR` suffix for heart rate zones: `Z1 HR`, `70-81% HR`
+- `m` = **minutes** (not meters). For meters, convert: `100m → 0.1mi`
+- Valid section headers: `Warmup`, `Run`, `Tempo Nx`, `Strides Nx`, `Intervals Nx`, `Cooldown`
+- No parentheses in step definitions
+- Activity type: `Run` only (TrailRun caused API errors — use `(Trail)` in name instead)
 
 ---
 
 ## Troubleshooting
 
-### Vercel not deploying latest commit
-- Check git email matches GitHub: `studio@brianokarski.com`
-- Force redeploy from Vercel dashboard if needed
+### Vercel not deploying
+- Check git email: `git config user.email` → must be `studio@brianokarski.com`
+- Force redeploy: https://vercel.com/brian-okarskis-projects/vertigo-sport-training/deployments
 
 ### "Failed to generate plan" error
-- Check browser console for validation errors
-- Verify all required fields are filled
-- Check API route logs in Vercel
+- Check browser console for Zod validation errors
+- Verify all required intensity inputs are filled per methodology
 
 ### Port 3000 already in use
 ```bash
-# Find and kill process on port 3000
 lsof -ti:3000 | xargs kill -9
-# Then restart dev server
 npm run dev
 ```
 
----
-
-## Current State (2026-01-25)
-
-### ✅ Completed Features
-- Goal selection (Base Building vs Race Training)
-- Race type selection (5K, 10K, Half, Marathon, Ultra 50mi)
-- Three training methodologies (Pfitz HR, Daniels VDOT, SWAP)
-- Race date-first planning with auto-calculated start dates
-- Dynamic plan duration options (12, 18, 24 weeks)
-- Training phase visualization (Base, Build, Peak, Taper, Race)
-- Mileage chart with phase brackets
-- Calendar view with detailed workouts
-- Intervals.icu sync
-- Download as .ics calendar file
-- SWAP 50mi prescriptive ultra plan with:
-  - Rest days (grey boxes)
-  - Rest or Cross Train days (grey boxes with blue text)
-  - Hill strength workouts
-  - Race simulation in Week 8
-
-### 🚧 In Progress / Not Started
-- PDF export (planned but not implemented)
-- Strava integration (deferred)
-- Editable plan features (TODOs exist but not started)
-- 80/20 Fitzgerald method (placeholder only)
-
-### Known Issues
-None currently!
+### TypeScript build errors on push
+Run locally first:
+```bash
+npm run build
+```
+Fix any errors before pushing — Vercel will fail if TypeScript errors exist.
 
 ---
 
-## Contact & Resources
+## New Machine Testing Checklist
 
+- [ ] Clone repo, `npm install`
+- [ ] Create `.env.local` with `ENCRYPTION_KEY` from Vercel
+- [ ] Run `npm run dev`, verify http://localhost:3000
+- [ ] Generate Pfitz Base plan, verify calendar renders correctly
+- [ ] Generate SWAP Base plan, verify vert targets in descriptions
+- [ ] Toggle "Include Strength Training", verify amber boxes appear on calendar
+- [ ] Verify BASE COMPLETE banner appears at bottom of base plans
+- [ ] Check `/knowledge` page loads correctly with 2.jpg background
+- [ ] Run `npm run build` and confirm zero TypeScript errors
+- [ ] Make a small change, push to `main`, confirm Vercel deploys
+
+---
+
+## Deployment Info
+
+- **Platform:** Vercel
+- **Branch:** `main` auto-deploys to production
+- **Live URL:** https://vertigo-sport-training.vercel.app
+- **Vercel Dashboard:** https://vercel.com/brian-okarskis-projects/vertigo-sport-training
 - **GitHub Repo:** https://github.com/brianokarski/vertigo-sport-training
-- **Live Site:** https://vertigo-sport-training.vercel.app
-- **Vercel Project:** https://vercel.com/brian-okarskis-projects/vertigo-sport-training

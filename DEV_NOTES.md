@@ -1,216 +1,231 @@
-# Developer Notes - Current Session Summary
+# Developer Notes — Session History & Current State
 
-**Last Updated:** 2026-01-25  
-**Current Git Commit:** 1b7e85d (Style Rest or Cross Train days as grey boxes with blue text)
-
----
-
-## Recent Changes (This Session)
-
-### SWAP 50mi Plan Polish
-1. **Rest Days:** Removed explicit "Rest Day" workout objects - now render as grey boxes automatically
-2. **Rest or Cross Train:** Styled as grey boxes with blue (#0000ff) text to distinguish from pure rest days
-3. **Text Cleanup:** Removed all exclamation marks from SWAP descriptions
-4. **Naming:** 
-   - Changed "Mtn Legs" → "Hill Strength"
-   - Changed "Supercompensation Workout" (was "Supercomp Workout")
-5. **Removed:** Post-Race Recovery day from Week 12
-6. **Week 8:** Race simulation labeled as "20-Mile Race Simulation" (not "RACE DAY")
-
-### UI/UX Improvements Earlier in Session
-- Goal-first approach (Base Building vs Race Training)
-- Race type as button grid (not dropdown)
-- Methodology helper ("Not Sure?" section)
-- SWAP plan UI controls (disabled/greyed when prescriptive)
-- Chart phase brackets with proper alignment
-- Taper visualization improvements
-- "DreamLab" branding
-- Vertigo Sport logo in header
+**Last Updated:** February 19, 2026
+**Last Git Commit:** `722cb3d` — Shorten Pfitz description
 
 ---
 
-## Code Organization
+## Current State Summary
 
-### Main Files Modified Recently
+Everything is functional and deployed. The app generates Pfitz Base (60mpw), SWAP Base (12-week), and SWAP 50mi Ultra plans. The knowledge wiki page is live at `/knowledge`. Strength training can be added as an overlay to any plan.
 
-**`src/lib/planEngine/swap50mi.ts`**
-- Generates the 12-week SWAP 50mi ultra plan
-- All explicit Rest Day entries removed (return empty arrays for those days)
-- "Rest or Cross Train" entries kept as recovery workouts
-- Uses aggressiveness to scale mileage within ranges
+### ✅ Working
+- Pfitz Base 60mpw — correct `% HR` zones, exact structure, strides in total mileage, LT warmup+tempo+cooldown=total
+- SWAP Base 12-week — vert targets, Hill Fast/Repeat labels, M-effort long runs, TrailRun shown as `(Trail)` in name
+- Strength training toggle — creates separate calendar entries styled in amber/orange
+- BASE COMPLETE banner — full-width at bottom of calendar (not replacing last run)
+- Multiple workouts per day render correctly on calendar
+- Knowledge wiki page (`/knowledge`) with footer + `2.jpg` background
+- Methodology-specific intensity inputs (Max HR for Pfitz/SWAP, VDOT for Daniels, LTHR for 80/20)
+- Intervals.icu sync working (Run type only — TrailRun rejected by API)
+- SWAP 50mi Ultra plan (legacy, still works)
+- Vercel auto-deploys from `main`
 
-**`src/app/page.tsx`** 
-- Main UI component
-- Added special rendering for "Rest or Cross Train" (grey bg, blue text)
-- Goal selection, race type buttons, methodology helper
-- Calendar rendering logic at lines ~1180-1270
-
-**`src/lib/planEngine/generate.ts`**
-- Main plan generation for Pfitz and Daniels
-- Calls `generateSwap50miPlan` when `style === "swap_50mi"`
-- Taper logic, phase assignment, base building vs race training
-
-**`src/lib/planEngine/types.ts`**
-- TypeScript types
-- `PlanStyle` includes "swap_50mi"
-- `PlanParams` has `goal` field
-
-**`src/app/api/plan/generate/route.ts`**
-- Zod schema validation
-- Includes "swap_50mi" in style enum
+### 🔄 Stubs / Not Implemented
+- Daniels VDOT generator (stub only)
+- 80/20 Polarized generator (stub only)
+- SWAP race plans (placeholder button, greyed out)
+- Pfitz race plans (partial)
+- Athlete profile/settings page
+- Saved plans dashboard
+- PDF export
 
 ---
 
-## Environment Setup
+## Session Log — Feb 2026 (Major Work Done)
 
-### Required Environment Variables
-```
-ENCRYPTION_KEY=<get from Vercel>
-INTERVALS_OAUTH_AUTHORIZE_URL=https://intervals.icu/oauth/authorize
-```
+### Knowledge Base Created
+Built a structured `knowledge/` directory as the single source of truth for all training methodology logic:
+- `PFITZ.md`, `SWAP.md`, `DANIELS.md`, `80-20.md` — methodology docs
+- `PFITZ-BASE-60.md`, `SWAP-BASE-12.md` — exact plan templates
+- `SYNTAX.md` — Intervals.icu workout format rules
+- `RUNNERS.md` — strength training protocol
+- `brian-okarski.md` (gitignored) — personal athlete data
+- `AGENT_INSTRUCTIONS.md` — step-by-step guide for AI agents
 
-### Git Configuration (IMPORTANT!)
-```bash
-git config --global user.email "studio@brianokarski.com"
-git config --global user.name "Brian Okarski"
-```
-**Note:** Email MUST match GitHub account for Vercel auto-deploy to work!
+### Plan Generators Refactored
+- Created `src/lib/planEngine/methodologies/` directory
+- `pfitz.ts` — implements exact Pfitz 60mpw using `% HR` format
+- `swapBase.ts` — implements 12-week SWAP Base with vert targets
+- `strength.ts` — `addStrengthToWeek()` and `buildStrengthWorkout()`
+- `generate.ts` updated to dispatch to dedicated generators
+
+### UI Overhaul
+- Conditional intensity inputs per methodology
+- "Include Strength Training" toggle + days/week selector
+- Multiple workouts per day on calendar
+- BASE COMPLETE banner (full-width, bottom of calendar)
+- Strength entries styled like run notes (amber/orange boxes)
+- Knowledge wiki page at `/knowledge`
+- Footer + background image on knowledge page
+- SWAP Ultra 50k/50mi greyed-out "coming soon" button
+
+### Intervals.icu Scripting (Personal Account)
+Several temporary `.mjs` scripts were used to build Brian's personal training calendar:
+- `delete-workouts.mjs` — deleted all events 2026-02-09 to 2026-12-31
+- `delete-rest-days.mjs` — deleted Rest Day NOTE events May-Oct
+- `create-pfitz-base.mjs` — created Pfitz 60mpw on calendar (Feb 10–Apr 19)
+- `create-swap-base.mjs` — created SWAP Base on calendar (Apr 21–Jul 12)
+- `tag-pfitz-workouts.mjs` — added tags (`recovery`, `ga`, `gaspeed`, `endurance`, `LT`)
+These scripts are no longer needed but may still exist in root — can safely delete.
 
 ---
 
-## TODOs (From Previous Session - NOT Started)
+## Critical Bugs Fixed This Session
 
-These were created for a plan editing feature but NOT implemented:
+### Intervals.icu Syntax Issues
+1. **`Z1 (0-147bpm)`** was rejected by Intervals.icu parser as power zones → Fixed to `Z1 HR`
+2. **`100m` (meters)** not supported → All strides converted to `0.1mi`
+3. **`TrailRun` activity type** rejected by API → Use `Run` + `(Trail)` in workout name
+4. **`m` = minutes not meters** — a key source of confusion. `5m` = 5 minutes in Intervals.icu syntax
+5. **Parentheses in step definitions** cause parse errors → Never use `(text)` in workout step lines
 
-```json
-[
-  {"id":"editable-state","content":"Add editablePlan state and modification tracking to page.tsx","status":"pending"},
-  {"id":"week-editor-ui","content":"Create WeekEditor component with day swap/edit interface","status":"pending"},
-  {"id":"training-rules","content":"Implement training rule validators in rebalance.ts","status":"pending"},
-  {"id":"rebalance-algo","content":"Build suggestion engine for common scenarios (swap, conflict, unavailable)","status":"pending"},
-  {"id":"visual-indicators","content":"Add Edit Week buttons, modification badges, and diff view to calendar","status":"pending"}
-]
-```
+### TypeScript Build Errors (Vercel)
+1. Redundant `style !== "pfitz_base"` check after early return in `generate.ts` → Removed
+2. Stale `setIntensityMode` calls in `page.tsx` after refactor → Removed
+3. Narrow type inference in `swapBase.ts` for `zone` variable → Changed to `let zone: string`
 
-**Status:** These are ideas for future features (editable workouts, smart rebalancing). NOT in progress.
+### Plan Logic Bugs
+1. Date mutation bug — `new Date()` was being mutated across weeks → Fixed to create new Date per day
+2. Pfitz LT cooldown was wrong (assumed 10:00/mi pace) → Recalculated using 6:45/mi threshold pace
+3. Last week mileage counter showed 30 but bar showed 23 → BASE COMPLETE was replacing final run → Moved banner to bottom of calendar, kept final run intact
+
+### UI Bugs
+1. Strength training box alignment was off → Fixed with conditional `mb-3`
+2. Strength training was purple → Changed to amber/orange to match run notes styling
+3. CONGRATS KEEP ON KEEPING ON message was removed accidentally → Re-added in BASE COMPLETE banner
 
 ---
 
-## Important Design Decisions
+## Architecture: How Plan Generation Works
 
-### Calendar Day Rendering Logic
-1. **No workout object** → Grey box, "Rest" in black
-2. **"Rest or Cross Train" workout** → Grey box, "Rest or Cross Train" in blue (#0000ff)
-3. **"BASE COMPLETE" workout** → Green box with celebration message
-4. **Race Day** → Red box with "GOOD LUCK / HAVE FUN / DON'T DIE"
-5. **Regular workout** → White box with workout details
-
-### SWAP 50mi Prescriptive Behavior
-- Forces 12-week duration
-- Disables: Rest Days selection, Long Run Day, Trail preference, Peak MPW input
-- Shows explanatory notes for disabled fields
-- Uses aggressiveness to scale within flexible mileage ranges
-
-### Race Day Message (Hard Rule)
-All plans use consistent race day message:
 ```
-GOOD LUCK
-HAVE FUN
-DON'T DIE
-```
-No emojis, no variations.
-
-### Filename Format
-Downloads formatted as:
-```
-VERTIGO-SPORT-Training-Plan-{RaceType}-{Weeks}wks-YYYY-MM-DD_to_YYYY-MM-DD.ics
+User selects: style + duration + start date + maxHR (or VDOT/LTHR) + strength toggle
+  ↓
+page.tsx generates params → POST /api/plan/generate
+  ↓
+route.ts validates with Zod → calls generate(params)
+  ↓
+generate.ts dispatches:
+  pfitz_base  → generatePfitzBasePlan(params)
+  swap_base   → generateSwapBasePlan(params)
+  swap_50mi   → generateSwap50miPlan(params)
+  (others)    → generic Pfitz/Daniels generator
+  ↓
+Generator builds: Week[] → Day[] → DayWorkout[]
+Each DayWorkout has: { name, description, type, miles? }
+  ↓
+page.tsx renders calendar — multiple DayWorkouts per day supported
+Strength workouts appear as separate amber boxes below run
 ```
 
 ---
 
-## Testing Checklist for New Machine
+## Intensity Format Reference
 
-- [ ] Clone repo and run `npm install`
-- [ ] Set up `.env.local` with environment variables
-- [ ] Run `npm run dev` and access http://localhost:3000
-- [ ] Test Base Building plan generation (Pfitz)
-- [ ] Test Race Training plan generation (Daniels)
-- [ ] Test SWAP 50mi plan (must select Race Training + Ultra 50mi)
-- [ ] Verify Rest days show as grey boxes
-- [ ] Verify Rest or Cross Train shows in blue
-- [ ] Check chart phase brackets align correctly
-- [ ] Test .ics download
-- [ ] Test Intervals.icu sync (requires valid credentials)
-- [ ] Make a small change and push to verify Vercel auto-deploy
+### Pfitz (`% Max HR`)
+| Zone | Pfitz Label | % Max HR | Intervals.icu Format |
+|------|-------------|----------|----------------------|
+| Recovery | Recovery | 70-76% | `70-76% HR` |
+| General Aerobic | GA | 70-81% | `70-81% HR` |
+| Endurance | Endurance | 74-84% | `74-84% HR` |
+| Lactate Threshold | LT | 80-91% | `80-91% HR` |
+| VO2max | VO2max | 95-100% | `95-100% HR` |
+
+### SWAP (`% Max HR` from RPE)
+- Easy: `70-76% HR`
+- Moderate: `76-84% HR`
+- Hard/Hills Fast: `84-92% HR`
+- M-effort: `80-88% HR`
+
+### Intervals.icu Syntax Rules
+- HR suffix required: `Z1 HR`, `70-81% HR`, `80% LTHR`
+- Duration: `5m`, `30s`, `1h30m` (`m` = minutes)
+- Distance: `8mi`, `0.1mi`, `5km`
+- Section headers: `Warmup`, `Run`, `Tempo Nx`, `Strides Nx`, `Intervals Nx`, `Cooldown`
+- No parentheses in step lines
+- Activity type: `Run` (TrailRun is invalid for API)
 
 ---
 
-## Next Potential Features (Not Started)
+## Roadmap Summary
 
-1. **PDF Export** - Mentioned but not implemented
-2. **80/20 Fitzgerald Method** - Placeholder exists, no logic
-3. **Editable Plans** - TODOs exist for week editing/rebalancing
-4. **Strava Integration** - Discussed but deferred
-5. **More Race Types** - Could add 50K, 100K, 100mi
-6. **Custom Plans** - User-defined durations and phases
+| Update | Status | Trigger |
+|--------|--------|---------|
+| Update 1: Wiki Page | ✅ DONE | Built Feb 2026 |
+| Update 2: Live Generators | ✅ DONE | Pfitz + SWAP Base live |
+| Update 3: Athlete Profiles & Saved Plans | 📅 Next | Say "build the profile system" |
+
+**Update 3 Details** (from `knowledge/roadmap/DREAMLAB-2.0.md`):
+- Settings page at `/settings`
+- Store Max HR, LTHR, Threshold Pace, Intervals.icu credentials
+- Storage: localStorage first, then SQLite
+- Parameterized generators (any peak mileage, any duration)
+- Saved plans dashboard (view/edit/duplicate/sync/export)
 
 ---
 
-## Deployment Info
+## Files to Review First on New Machine
 
-- **Platform:** Vercel
-- **Branch:** `main` auto-deploys to production
-- **Live URL:** https://vertigo-sport-training.vercel.app
-- **Preview URLs:** Generated for all commits
-
-### Force Vercel Redeploy
-If needed, can redeploy from: https://vercel.com/brian-okarskis-projects/vertigo-sport-training/deployments
+1. `SETUP.md` — Clone, install, env vars
+2. `DEV_NOTES.md` — This file
+3. `knowledge/AGENT_INSTRUCTIONS.md` — How to generate plans correctly
+4. `knowledge/roadmap/DREAMLAB-2.0.md` — What's planned next
+5. `src/app/page.tsx` — Main UI (large file, ~1500+ lines)
+6. `src/lib/planEngine/generate.ts` — Orchestrator
+7. `src/lib/planEngine/methodologies/pfitz.ts` — Pfitz generator
+8. `src/lib/planEngine/methodologies/swapBase.ts` — SWAP Base generator
 
 ---
 
 ## Common Commands
 
 ```bash
-# Development
+# Dev
 npm run dev
 
-# Build (test production build locally)
+# Build check (run before push to catch TS errors)
 npm run build
 
-# Git workflow
+# Git
 git add -A
 git commit -m "Your message"
 git push origin main
 
-# Kill dev server if stuck
+# Kill stuck dev server
 lsof -ti:3000 | xargs kill -9
+
+# Delete temp scripts from root (safe to run)
+rm -f create-pfitz-base.mjs fix-pfitz-dates.mjs fix-pfitz-workouts.mjs
+rm -f fix-lt-runs.mjs fix-lt-syntax.mjs fix-pfitz-final.mjs
+rm -f create-swap-base.mjs delete-workouts.mjs delete-rest-days.mjs
+rm -f tag-pfitz-workouts.mjs
 ```
 
 ---
 
-## Files to Review First on New Machine
+## Athlete Context (Brian Okarski)
 
-1. `SETUP.md` - Setup instructions (this file's companion)
-2. `src/app/page.tsx` - Main UI (1500+ lines)
-3. `src/lib/planEngine/generate.ts` - Core logic
-4. `src/lib/planEngine/swap50mi.ts` - SWAP plan
-5. `.env.local` - Create this with environment variables
-
----
-
-## Known Working State
-
-Everything is functional and deployed as of commit `1b7e85d`:
-- ✅ All plan types generate correctly
-- ✅ Calendar renders properly
-- ✅ Chart shows phases with brackets
-- ✅ Downloads work
-- ✅ Intervals.icu sync works
-- ✅ SWAP 50mi plan displays correctly with grey/blue rest days
-- ✅ No linter errors
-- ✅ No TypeScript errors
-- ✅ Vercel deployment successful
+- **Intervals.icu Athlete ID:** `i424446`
+- **Max HR:** 185 bpm
+- **Threshold HR (LTHR):** 175 bpm
+- **Threshold Pace:** 6:45/mi
+- **Current Block:** Pfitz Base 60mpw (Feb 10 – Apr 19, 2026)
+- **Next Block:** SWAP Base 12-week (Apr 21 – Jul 12, 2026)
+- **Goal Race:** Saddles 50 (50-mile ultra, October 3, 2026)
+- **Weight Goal:** 165 lbs → 145-150 lbs over 10 weeks
+- **Calorie target:** TDEE 1,900 + run calories burned (varies daily by mileage)
 
 ---
 
-**Ready to continue on new machine! Just clone, install, and run.**
+## Design System Notes
+
+The app uses a custom design system via Tailwind. Key CSS classes:
+- `heading-lg` — large bold heading
+- `label-uppercase` — small uppercase label
+- Calendar cells: white background, `border border-neutral-200`
+- Rest days: `bg-neutral-50 border-neutral-200` text in neutral-400
+- Strength workouts: `bg-amber-50 border-amber-200 text-amber-700`
+- BASE COMPLETE: full-width dark banner with centered white text
+- The footer on both pages uses the same dark bottom bar with Vertigo Sport branding
+- Background images: `1.jpg` (main), `2.jpg` (knowledge page)
