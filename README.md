@@ -1,5 +1,7 @@
 # DreamLab — AI-Powered Training Plan Generator
 
+![DreamLab Preview](preview.jpeg)
+
 **Live site:** [vertigo-sport-training.vercel.app](https://vertigo-sport-training.vercel.app)
 
 A web app that generates structured running training plans based on proven coaching methodologies, then syncs them directly to [Intervals.icu](https://intervals.icu) as structured workouts.
