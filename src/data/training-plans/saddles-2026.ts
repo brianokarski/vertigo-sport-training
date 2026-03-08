@@ -14,7 +14,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     distance: '50 mi',
     elevation: '6,100 ft',
   },
-  startDate: '2026-05-11',
+  startDate: '2026-05-04',
   weeks: [
     // ──────────────────────────────────────────────
     // PHASE 1: EXTENDED ENDURANCE (Weeks 1-4)
@@ -23,7 +23,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     // ──────────────────────────────────────────────
     {
       weekNumber: 1,
-      dateRange: 'May 11 – May 17',
+      dateRange: 'May 4 – May 10',
       phase: 'Extended Endurance',
       targetMiles: 30,
       workouts: [
@@ -38,7 +38,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 2,
-      dateRange: 'May 18 – May 24',
+      dateRange: 'May 11 – May 17',
       phase: 'Extended Endurance',
       targetMiles: 34,
       workouts: [
@@ -53,7 +53,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 3,
-      dateRange: 'May 25 – May 31',
+      dateRange: 'May 18 – May 24',
       phase: 'Extended Endurance',
       targetMiles: 38,
       workouts: [
@@ -68,7 +68,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 4,
-      dateRange: 'Jun 1 – Jun 7',
+      dateRange: 'May 25 – May 31',
       phase: 'Extended Endurance',
       targetMiles: 42,
       workouts: [
@@ -89,7 +89,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     // ──────────────────────────────────────────────
     {
       weekNumber: 5,
-      dateRange: 'Jun 8 – Jun 14',
+      dateRange: 'Jun 1 – Jun 7',
       phase: 'Endurance',
       targetMiles: 47,
       workouts: [
@@ -104,7 +104,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 6,
-      dateRange: 'Jun 15 – Jun 21',
+      dateRange: 'Jun 8 – Jun 14',
       phase: 'Endurance',
       targetMiles: 51,
       workouts: [
@@ -119,7 +119,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 7,
-      dateRange: 'Jun 22 – Jun 28',
+      dateRange: 'Jun 15 – Jun 21',
       phase: 'Endurance',
       targetMiles: 55,
       workouts: [
@@ -134,7 +134,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 8,
-      dateRange: 'Jun 29 – Jul 5',
+      dateRange: 'Jun 22 – Jun 28',
       phase: 'Endurance',
       targetMiles: 58,
       workouts: [
@@ -149,7 +149,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 9,
-      dateRange: 'Jul 6 – Jul 12',
+      dateRange: 'Jun 29 – Jul 5',
       phase: 'Endurance',
       targetMiles: 61,
       workouts: [
@@ -164,7 +164,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 10,
-      dateRange: 'Jul 13 – Jul 19',
+      dateRange: 'Jul 6 – Jul 12',
       phase: 'Endurance',
       targetMiles: 52,
       workouts: [
@@ -185,7 +185,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     // ──────────────────────────────────────────────
     {
       weekNumber: 11,
-      dateRange: 'Jul 20 – Jul 26',
+      dateRange: 'Jul 13 – Jul 19',
       phase: 'LT + Endurance',
       targetMiles: 62,
       workouts: [
@@ -200,7 +200,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 12,
-      dateRange: 'Jul 27 – Aug 2',
+      dateRange: 'Jul 20 – Jul 26',
       phase: 'LT + Endurance',
       targetMiles: 66,
       workouts: [
@@ -215,7 +215,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 13,
-      dateRange: 'Aug 3 – Aug 9',
+      dateRange: 'Jul 27 – Aug 2',
       phase: 'LT + Endurance',
       targetMiles: 60,
       workouts: [
@@ -230,7 +230,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 14,
-      dateRange: 'Aug 10 – Aug 16',
+      dateRange: 'Aug 3 – Aug 9',
       phase: 'LT + Endurance',
       targetMiles: 58,
       workouts: [
@@ -245,7 +245,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 15,
-      dateRange: 'Aug 17 – Aug 23',
+      dateRange: 'Aug 10 – Aug 16',
       phase: 'LT + Endurance',
       targetMiles: 66,
       workouts: [
@@ -260,7 +260,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 16,
-      dateRange: 'Aug 24 – Aug 30',
+      dateRange: 'Aug 17 – Aug 23',
       phase: 'LT + Endurance',
       targetMiles: 55,
       workouts: [
@@ -281,7 +281,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     // ──────────────────────────────────────────────
     {
       weekNumber: 17,
-      dateRange: 'Aug 31 – Sep 6',
+      dateRange: 'Aug 24 – Aug 30',
       phase: 'Race Prep',
       targetMiles: 60,
       workouts: [
@@ -296,7 +296,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 18,
-      dateRange: 'Sep 7 – Sep 13',
+      dateRange: 'Aug 31 – Sep 6',
       phase: 'Race Prep',
       targetMiles: 62,
       workouts: [
@@ -311,7 +311,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 19,
-      dateRange: 'Sep 14 – Sep 20',
+      dateRange: 'Sep 7 – Sep 13',
       phase: 'Race Prep',
       targetMiles: 58,
       workouts: [
@@ -326,7 +326,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 20,
-      dateRange: 'Sep 21 – Sep 27',
+      dateRange: 'Sep 14 – Sep 20',
       phase: 'Race Prep',
       targetMiles: 55,
       workouts: [
@@ -347,7 +347,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     // ──────────────────────────────────────────────
     {
       weekNumber: 21,
-      dateRange: 'Sep 28 – Oct 4',
+      dateRange: 'Sep 21 – Sep 27',
       phase: 'Taper',
       targetMiles: 40,
       workouts: [
@@ -362,7 +362,7 @@ export const SADDLES_2026_PLAN: TrainingPlan = {
     },
     {
       weekNumber: 22,
-      dateRange: 'Oct 5 – Oct 11',
+      dateRange: 'Sep 28 – Oct 4',
       phase: 'Taper',
       targetMiles: 18,
       workouts: [
