@@ -223,10 +223,13 @@ export default function TrainingPlanPage() {
       <main className="max-w-5xl mx-auto px-6 py-12">
         {/* Hero */}
         <div className="py-8 mb-8">
-          <div className="label-uppercase mb-4">{plan.race.name} — {plan.race.date.replace('2026-', '').replace('-', '/')}</div>
+          <div className="label-uppercase mb-4">{plan.athlete} — {plan.race.name} Plan</div>
           <h1 className="heading-xl text-5xl md:text-7xl lg:text-8xl mb-6">
             {plan.name}
           </h1>
+          <div className="text-sm text-neutral-500 mb-6" style={{ fontFamily: 'var(--font-mono)' }}>
+            {plan.weeks[0]?.dateRange.split(' – ')[0]} – {plan.weeks[plan.weeks.length - 1]?.dateRange.split(' – ')[1]}
+          </div>
           <div className="flex flex-wrap gap-6 text-center">
             <div>
               <div className="heading-lg text-2xl">{plan.race.distance}</div>

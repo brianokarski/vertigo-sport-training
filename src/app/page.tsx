@@ -597,12 +597,20 @@ export default function Home() {
             <span className="inline-block w-4"></span>
             <span style={{ fontFamily: "'Van Dijk', serif", fontWeight: 400, fontStyle: "italic" }}>sport</span>
           </div>
-          <Link 
-            href="/knowledge"
-            className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
-          >
-            Knowledge Base
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/2026-training-plan"
+              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
+            >
+              Sample Plan
+            </Link>
+            <Link
+              href="/knowledge"
+              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
+            >
+              Knowledge Base
+            </Link>
+          </div>
         </div>
       </header>
 
