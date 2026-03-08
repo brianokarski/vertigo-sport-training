@@ -26,10 +26,11 @@ const methodologies: Methodology[] = [
     name: "Pfitzinger",
     subtitle: "HR-Based Training",
     intensityType: "Heart Rate Zones",
-    completionPercent: 85,
+    completionPercent: 90,
     description: "From \"Faster Road Racing\" and \"Advanced Marathoning\". Emphasizes aerobic development through General Aerobic, Endurance, and Lactate Threshold runs. Uses 5 HR zones based on % of Max HR.",
     plans: [
       { name: "Base Building 60mpw (10 weeks)", status: "live", description: "Progressive aerobic base with LT introduction" },
+      { name: "22/66 Ultra Race Plan (Saddles 50)", status: "live", description: "22-week Pfitz 18/66 adapted for 50mi ultra with trail vert" },
       { name: "Base Building 30-90mpw (scalable)", status: "planned", description: "Formula-based scaling for any peak mileage" },
       { name: "Base Building 6-16 weeks (variable)", status: "planned", description: "Flexible duration options" },
       { name: "Marathon Race Plan", status: "planned" },

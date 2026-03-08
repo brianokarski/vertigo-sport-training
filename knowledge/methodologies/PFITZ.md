@@ -2,7 +2,7 @@
 
 **Source**: Pete Pfitzinger - "Faster Road Racing", "Advanced Marathoning"
 **Primary Metric**: Heart Rate (% of Max HR)
-**Plans Available**: Base Building (30-60mpw), 5K-Half Marathon, Marathon
+**Plans Available**: Base Building (30-60mpw), 22/66 Ultra (Saddles 50), 5K-Half Marathon, Marathon
 
 ## Philosophy
 

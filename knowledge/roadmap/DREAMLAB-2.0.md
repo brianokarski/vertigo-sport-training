@@ -1,6 +1,6 @@
 # DreamLab Roadmap
 
-**Last Updated**: February 2026
+**Last Updated**: March 2026
 
 ---
 
@@ -23,7 +23,8 @@ Create a public-facing page that shows the **entire structure** of DreamLab's tr
    - Pfitz Base Building (60mpw) — ✅ Complete
    - SWAP Base Building (12 weeks) — ✅ Complete
    - SWAP 50mi Ultra — 🔄 In Progress
-   - Pfitz Race Plans — 📅 Planned
+   - Pfitz 22/66 Ultra (Saddles 50) — ✅ Complete
+   - Pfitz Race Plans (Marathon/HM/10K) — 📅 Planned
    - Daniels VDOT — 📅 Planned
    - 80/20 Polarized — 📅 Planned
 
@@ -48,6 +49,7 @@ Create a public-facing page that shows the **entire structure** of DreamLab's tr
 │                                                                 │
 │ ┌─────────────────────────────────────────────────────────────┐ │
 │ │ 🏃 Pfitzinger (HR-Based)                         [90%] ████ │ │
+│ │ ✅ 22/66 Ultra Race Plan (Saddles 50) — Live               │ │
 │ │                                                             │ │
 │ │ Base Building Plans                                         │ │
 │ │   ✅ 60mpw (10 weeks) — Live                                │ │
@@ -288,5 +290,6 @@ Pfitz Base → SWAP Base → SWAP 50mi → Taper
 |---------|------|---------|
 | 1.0 | Jan 2026 | Initial webapp with basic plan generation |
 | 1.1 | Feb 2026 | Knowledge base structure, Pfitz/SWAP documented |
+| 1.2 | Mar 2026 | Training plan page (/2026-training-plan), Pfitz 22/66 Saddles 50 plan, custom domain (vertigorunning.com) |
 | 2.0 | TBD | Wiki page, updated generators |
 | 3.0 | TBD | Athlete profiles, saved plans |
