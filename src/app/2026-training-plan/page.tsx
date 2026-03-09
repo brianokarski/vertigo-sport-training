@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PFITZ_BASE_60_PLAN } from "@/data/training-plans/pfitz-base-60";
 import { SADDLES_2026_PLAN } from "@/data/training-plans/saddles-2026";
-import type { Week, Workout, Phase, WorkoutType } from "@/data/training-plans/types";
+import type { Week, Workout, Phase, WorkoutType, TrainingPlan } from "@/data/training-plans/types";
 
 // ── Workout type colors ──
 const workoutColors: Record<WorkoutType, { bg: string; text: string; border: string }> = {
@@ -41,25 +42,34 @@ const workoutLabels: Record<WorkoutType, string> = {
 };
 
 // ── Phase colors ──
-const phaseColors: Record<Phase, { bg: string; text: string; border: string }> = {
-  'Extended Endurance': { bg: 'bg-sky-100',    text: 'text-sky-800',    border: 'border-sky-300' },
-  'Endurance':          { bg: 'bg-green-100',  text: 'text-green-800',  border: 'border-green-300' },
-  'LT + Endurance':     { bg: 'bg-amber-100',  text: 'text-amber-800',  border: 'border-amber-300' },
-  'Race Prep':          { bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-300' },
-  'Taper':              { bg: 'bg-purple-100', text: 'text-purple-800', border: 'border-purple-300' },
-  'Base':               { bg: 'bg-sky-100',    text: 'text-sky-800',    border: 'border-sky-300' },
-  'Build':              { bg: 'bg-amber-100',  text: 'text-amber-800',  border: 'border-amber-300' },
-  'Peak':               { bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-300' },
+const phaseColors: Record<string, { bg: string; text: string; border: string }> = {
+  'Base':                { bg: 'bg-sky-100',    text: 'text-sky-800',    border: 'border-sky-300' },
+  'Build':               { bg: 'bg-amber-100',  text: 'text-amber-800',  border: 'border-amber-300' },
+  'Peak':                { bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-300' },
+  'Extended Endurance':  { bg: 'bg-sky-100',    text: 'text-sky-800',    border: 'border-sky-300' },
+  'Endurance':           { bg: 'bg-green-100',  text: 'text-green-800',  border: 'border-green-300' },
+  'LT + Endurance':      { bg: 'bg-amber-100',  text: 'text-amber-800',  border: 'border-amber-300' },
+  'Race Prep':           { bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-300' },
+  'Taper':               { bg: 'bg-purple-100', text: 'text-purple-800', border: 'border-purple-300' },
 };
 
-// ── Phase timeline ──
-const phases: { phase: Phase; weeks: string }[] = [
-  { phase: 'Extended Endurance', weeks: '1–4' },
-  { phase: 'Endurance', weeks: '5–10' },
-  { phase: 'LT + Endurance', weeks: '11–16' },
-  { phase: 'Race Prep', weeks: '17–20' },
-  { phase: 'Taper', weeks: '21–22' },
-];
+// ── Current week helper ──
+function getCurrentWeekIndex(allWeeks: { dateRange: string; year: number }[]): number | null {
+  const today = new Date();
+
+  for (let i = 0; i < allWeeks.length; i++) {
+    const { dateRange, year } = allWeeks[i];
+    const [startStr, endStr] = dateRange.split(' – ');
+    const startDate = new Date(`${startStr}, ${year}`);
+    const endDate = new Date(`${endStr}, ${year}`);
+    endDate.setHours(23, 59, 59, 999);
+
+    if (today >= startDate && today <= endDate) {
+      return i;
+    }
+  }
+  return null;
+}
 
 function WorkoutBadge({ type }: { type: WorkoutType }) {
   const c = workoutColors[type];
@@ -116,22 +126,32 @@ function WorkoutRow({ workout }: { workout: Workout }) {
   );
 }
 
-function WeekCard({ week }: { week: Week }) {
-  const [open, setOpen] = useState(false);
-  const pc = phaseColors[week.phase];
+function WeekCard({ week, isCurrent, isPast, scrollRef }: { week: Week; isCurrent: boolean; isPast: boolean; scrollRef?: React.RefObject<HTMLDivElement | null> }) {
+  const [open, setOpen] = useState(isCurrent);
+  const pc = phaseColors[week.phase] ?? { bg: 'bg-neutral-100', text: 'text-neutral-800', border: 'border-neutral-300' };
   const runDays = week.workouts.filter(w => w.type !== 'rest');
   const trailRun = week.workouts.find(w => w.trail);
 
   return (
-    <div className="border border-neutral-200 hover:border-neutral-400 transition-colors">
+    <div
+      ref={isCurrent ? scrollRef : undefined}
+      className={`border transition-colors scroll-mt-24 ${
+      isCurrent
+        ? 'border-neutral-900 ring-2 ring-neutral-900'
+        : isPast
+          ? 'border-neutral-200 bg-neutral-50/50'
+          : 'border-neutral-200 hover:border-neutral-400'
+    }`}>
       {/* Collapsed header */}
       <button
         onClick={() => setOpen(!open)}
         className="w-full text-left p-4 md:p-5 flex items-center gap-4 cursor-pointer"
       >
         {/* Week number */}
-        <div className="shrink-0 w-10 h-10 flex items-center justify-center border border-neutral-200">
-          <span className="heading-lg text-lg">{week.weekNumber}</span>
+        <div className={`shrink-0 w-10 h-10 flex items-center justify-center border ${
+          isCurrent ? 'border-neutral-900 bg-neutral-900' : 'border-neutral-200'
+        }`}>
+          <span className={`heading-lg text-lg ${isCurrent ? 'text-white' : ''}`}>{week.weekNumber}</span>
         </div>
 
         {/* Info */}
@@ -144,6 +164,17 @@ function WeekCard({ week }: { week: Week }) {
             <span className="text-[12px] text-neutral-400" style={{ fontFamily: 'var(--font-mono)' }}>
               {week.dateRange}
             </span>
+            {isCurrent && (
+              <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-medium tracking-wide bg-neutral-900 text-white"
+                style={{ fontFamily: 'var(--font-mono)' }}>
+                CURRENT WEEK
+              </span>
+            )}
+            {isPast && (
+              <span className="text-[10px] text-neutral-400" style={{ fontFamily: 'var(--font-mono)' }}>
+                ✓
+              </span>
+            )}
           </div>
           {/* Quick summary on desktop */}
           <div className="hidden md:flex items-center gap-3 mt-1.5">
@@ -193,8 +224,37 @@ function WeekCard({ week }: { week: Week }) {
   );
 }
 
-export default function TrainingPlanPage() {
-  const plan = SADDLES_2026_PLAN;
+// ── Progress bar ──
+function ProgressBar({ currentIndex, totalWeeks }: { currentIndex: number | null; totalWeeks: number }) {
+  const completedWeeks = currentIndex !== null ? currentIndex : 0;
+  const pct = Math.round((completedWeeks / totalWeeks) * 100);
+
+  return (
+    <div className="mb-10">
+      <div className="flex items-center justify-between mb-2">
+        <div className="label-uppercase">Progress</div>
+        <div className="text-[12px] text-neutral-500" style={{ fontFamily: 'var(--font-mono)' }}>
+          {completedWeeks}/{totalWeeks} weeks completed ({pct}%)
+        </div>
+      </div>
+      <div className="h-2 bg-neutral-100 w-full">
+        <div
+          className="h-2 bg-neutral-900 transition-all duration-500"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ── Plan section ──
+function PlanSection({ plan, label, globalOffset, currentGlobalIndex, scrollRef }: {
+  plan: TrainingPlan;
+  label: string;
+  globalOffset: number;
+  currentGlobalIndex: number | null;
+  scrollRef?: React.RefObject<HTMLDivElement | null>;
+}) {
   const totalMiles = plan.weeks.reduce((sum, w) => sum + w.targetMiles, 0);
   const peakMiles = Math.max(...plan.weeks.map(w => w.targetMiles));
   const peakVert = Math.max(
@@ -203,6 +263,122 @@ export default function TrainingPlanPage() {
       return trail?.trail?.vertTarget ?? 0;
     })
   );
+
+  // Build phase timeline from the plan's actual phases
+  const phaseGroups: { phase: string; startWk: number; endWk: number }[] = [];
+  for (const week of plan.weeks) {
+    const last = phaseGroups[phaseGroups.length - 1];
+    if (last && last.phase === week.phase) {
+      last.endWk = week.weekNumber;
+    } else {
+      phaseGroups.push({ phase: week.phase, startWk: week.weekNumber, endWk: week.weekNumber });
+    }
+  }
+
+  return (
+    <div className="mb-16">
+      {/* Section header */}
+      <div className="mb-8">
+        <div className="label-uppercase mb-2">{label}</div>
+        <h2 className="heading-xl text-3xl md:text-4xl mb-3">{plan.name}</h2>
+        <div className="text-sm text-neutral-500 mb-4" style={{ fontFamily: 'var(--font-mono)' }}>
+          {plan.weeks[0]?.dateRange.split(' – ')[0]} – {plan.weeks[plan.weeks.length - 1]?.dateRange.split(' – ')[1]}
+          {plan.race && ` • ${plan.race.name} (${plan.race.distance})`}
+        </div>
+        <div className="flex flex-wrap gap-6 text-center">
+          <div>
+            <div className="heading-lg text-xl">{plan.weeks.length}</div>
+            <div className="label-uppercase">Weeks</div>
+          </div>
+          <div className="h-8 w-px bg-neutral-200" />
+          <div>
+            <div className="heading-lg text-xl">{totalMiles.toLocaleString()}</div>
+            <div className="label-uppercase">Miles</div>
+          </div>
+          <div className="h-8 w-px bg-neutral-200" />
+          <div>
+            <div className="heading-lg text-xl">{peakMiles}</div>
+            <div className="label-uppercase">Peak MPW</div>
+          </div>
+          {peakVert > 0 && (
+            <>
+              <div className="h-8 w-px bg-neutral-200" />
+              <div>
+                <div className="heading-lg text-xl text-lime-700">{peakVert.toLocaleString()}</div>
+                <div className="label-uppercase">Peak Vert</div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Phase Timeline */}
+      <div className="mb-6">
+        <div className="flex gap-1">
+          {phaseGroups.map(({ phase, startWk, endWk }) => {
+            const pc = phaseColors[phase] ?? { bg: 'bg-neutral-100', text: 'text-neutral-800', border: 'border-neutral-300' };
+            const span = endWk - startWk + 1;
+            return (
+              <div
+                key={`${phase}-${startWk}`}
+                className={`${pc.bg} ${pc.text} border ${pc.border} px-3 py-2 text-center`}
+                style={{ flex: span }}
+              >
+                <div className="text-[10px] font-medium tracking-wide uppercase truncate" style={{ fontFamily: 'var(--font-mono)' }}>
+                  {phase}
+                </div>
+                <div className="text-[10px] opacity-60" style={{ fontFamily: 'var(--font-mono)' }}>
+                  Wk {startWk === endWk ? startWk : `${startWk}–${endWk}`}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Week Cards */}
+      <div className="space-y-2">
+        {plan.weeks.map((week, i) => {
+          const globalIndex = globalOffset + i;
+          return (
+            <WeekCard
+              key={week.weekNumber}
+              week={week}
+              isCurrent={currentGlobalIndex === globalIndex}
+              isPast={currentGlobalIndex !== null && globalIndex < currentGlobalIndex}
+              scrollRef={currentGlobalIndex === globalIndex ? scrollRef : undefined}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export default function BaseBuildingPage() {
+  const basePlan = PFITZ_BASE_60_PLAN;
+  const racePlan = SADDLES_2026_PLAN;
+  const currentWeekRef = useRef<HTMLDivElement>(null);
+
+  const totalWeeks = basePlan.weeks.length + racePlan.weeks.length;
+  const totalMiles = basePlan.weeks.reduce((sum, w) => sum + w.targetMiles, 0)
+    + racePlan.weeks.reduce((sum, w) => sum + w.targetMiles, 0);
+
+  // Build combined week list for current-week detection
+  const allWeeks = [
+    ...basePlan.weeks.map(w => ({ dateRange: w.dateRange, year: parseInt(basePlan.startDate.split('-')[0]) })),
+    ...racePlan.weeks.map(w => ({ dateRange: w.dateRange, year: parseInt(racePlan.startDate.split('-')[0]) })),
+  ];
+  const currentGlobalIndex = getCurrentWeekIndex(allWeeks);
+
+  // Auto-scroll to current week on mount
+  useEffect(() => {
+    if (currentWeekRef.current) {
+      setTimeout(() => {
+        currentWeekRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+  }, []);
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
@@ -226,26 +402,16 @@ export default function TrainingPlanPage() {
       <main className="max-w-5xl mx-auto px-6 py-12">
         {/* Hero */}
         <div className="py-8 mb-8">
-          <div className="label-uppercase mb-4">{plan.athlete} — {plan.race?.name} Plan</div>
-          <h1 className="heading-xl text-5xl md:text-7xl lg:text-8xl mb-6">
-            {plan.name}
+          <div className="label-uppercase mb-4">{basePlan.athlete} — Saddles 50 Training</div>
+          <h1 className="heading-xl text-4xl md:text-6xl lg:text-7xl mb-6">
+            Base → Race
           </h1>
           <div className="text-sm text-neutral-500 mb-6" style={{ fontFamily: 'var(--font-mono)' }}>
-            {plan.weeks[0]?.dateRange.split(' – ')[0]} – {plan.weeks[plan.weeks.length - 1]?.dateRange.split(' – ')[1]}
+            {basePlan.weeks[0]?.dateRange.split(' – ')[0]} – {racePlan.weeks[racePlan.weeks.length - 1]?.dateRange.split(' – ')[1]}, 2026
           </div>
           <div className="flex flex-wrap gap-6 text-center">
             <div>
-              <div className="heading-lg text-2xl">{plan.race?.distance}</div>
-              <div className="label-uppercase">Distance</div>
-            </div>
-            <div className="h-10 w-px bg-neutral-200" />
-            <div>
-              <div className="heading-lg text-2xl">{plan.race?.elevation}</div>
-              <div className="label-uppercase">Elevation</div>
-            </div>
-            <div className="h-10 w-px bg-neutral-200" />
-            <div>
-              <div className="heading-lg text-2xl">{plan.weeks.length}</div>
+              <div className="heading-lg text-2xl">{totalWeeks}</div>
               <div className="label-uppercase">Weeks</div>
             </div>
             <div className="h-10 w-px bg-neutral-200" />
@@ -255,51 +421,41 @@ export default function TrainingPlanPage() {
             </div>
             <div className="h-10 w-px bg-neutral-200" />
             <div>
-              <div className="heading-lg text-2xl">{peakMiles}</div>
-              <div className="label-uppercase">Peak MPW</div>
+              <div className="heading-lg text-2xl">50 mi</div>
+              <div className="label-uppercase">Race</div>
             </div>
             <div className="h-10 w-px bg-neutral-200" />
             <div>
-              <div className="heading-lg text-2xl text-lime-700">{peakVert.toLocaleString()}</div>
-              <div className="label-uppercase">Peak Vert</div>
+              <div className="heading-lg text-2xl">Oct 3</div>
+              <div className="label-uppercase">Race Day</div>
             </div>
           </div>
         </div>
 
         <div className="divider mb-8" />
 
-        {/* Phase Timeline */}
-        <div className="mb-10">
-          <div className="label-uppercase mb-3">Training Phases</div>
-          <div className="flex gap-1">
-            {phases.map(({ phase, weeks }) => {
-              const pc = phaseColors[phase];
-              const [start, end] = weeks.split('–').map(Number);
-              const span = end - start + 1;
-              return (
-                <div
-                  key={phase}
-                  className={`${pc.bg} ${pc.text} border ${pc.border} px-3 py-2 text-center`}
-                  style={{ flex: span }}
-                >
-                  <div className="text-[10px] font-medium tracking-wide uppercase truncate" style={{ fontFamily: 'var(--font-mono)' }}>
-                    {phase}
-                  </div>
-                  <div className="text-[10px] opacity-60" style={{ fontFamily: 'var(--font-mono)' }}>
-                    Wk {weeks}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {/* Overall Progress */}
+        <ProgressBar currentIndex={currentGlobalIndex} totalWeeks={totalWeeks} />
 
-        {/* Week Cards */}
-        <div className="space-y-2">
-          {plan.weeks.map(week => (
-            <WeekCard key={week.weekNumber} week={week} />
-          ))}
-        </div>
+        {/* Plan 1: Base Building */}
+        <PlanSection
+          plan={basePlan}
+          label="Phase 1 — Base Building"
+          globalOffset={0}
+          currentGlobalIndex={currentGlobalIndex}
+          scrollRef={currentWeekRef}
+        />
+
+        <div className="divider mb-16" />
+
+        {/* Plan 2: Race Training */}
+        <PlanSection
+          plan={racePlan}
+          label="Phase 2 — Race Training"
+          globalOffset={basePlan.weeks.length}
+          currentGlobalIndex={currentGlobalIndex}
+          scrollRef={currentWeekRef}
+        />
       </main>
 
       {/* Footer */}
