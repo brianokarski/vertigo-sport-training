@@ -47,6 +47,9 @@ const phaseColors: Record<Phase, { bg: string; text: string; border: string }> =
   'LT + Endurance':     { bg: 'bg-amber-100',  text: 'text-amber-800',  border: 'border-amber-300' },
   'Race Prep':          { bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-300' },
   'Taper':              { bg: 'bg-purple-100', text: 'text-purple-800', border: 'border-purple-300' },
+  'Base':               { bg: 'bg-sky-100',    text: 'text-sky-800',    border: 'border-sky-300' },
+  'Build':              { bg: 'bg-amber-100',  text: 'text-amber-800',  border: 'border-amber-300' },
+  'Peak':               { bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-300' },
 };
 
 // ── Phase timeline ──
@@ -223,7 +226,7 @@ export default function TrainingPlanPage() {
       <main className="max-w-5xl mx-auto px-6 py-12">
         {/* Hero */}
         <div className="py-8 mb-8">
-          <div className="label-uppercase mb-4">{plan.athlete} — {plan.race.name} Plan</div>
+          <div className="label-uppercase mb-4">{plan.athlete} — {plan.race?.name} Plan</div>
           <h1 className="heading-xl text-5xl md:text-7xl lg:text-8xl mb-6">
             {plan.name}
           </h1>
@@ -232,12 +235,12 @@ export default function TrainingPlanPage() {
           </div>
           <div className="flex flex-wrap gap-6 text-center">
             <div>
-              <div className="heading-lg text-2xl">{plan.race.distance}</div>
+              <div className="heading-lg text-2xl">{plan.race?.distance}</div>
               <div className="label-uppercase">Distance</div>
             </div>
             <div className="h-10 w-px bg-neutral-200" />
             <div>
-              <div className="heading-lg text-2xl">{plan.race.elevation}</div>
+              <div className="heading-lg text-2xl">{plan.race?.elevation}</div>
               <div className="label-uppercase">Elevation</div>
             </div>
             <div className="h-10 w-px bg-neutral-200" />

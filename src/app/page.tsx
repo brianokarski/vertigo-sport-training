@@ -599,10 +599,16 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-3">
             <Link
+              href="/base-building"
+              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
+            >
+              Base Building
+            </Link>
+            <Link
               href="/2026-training-plan"
               className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
             >
-              Sample Plan
+              Saddles 50
             </Link>
             <Link
               href="/knowledge"
@@ -626,9 +632,9 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-          {/* Left: Form */}
-          <div className="lg:col-span-7 space-y-12">
+        <div className="max-w-2xl mx-auto">
+          {/* Form */}
+          <div className="space-y-12">
             {/* Goal */}
             <section>
               <div className="label-uppercase mb-6">Define Goal</div>
@@ -1328,11 +1334,9 @@ export default function Home() {
                 </div>
               )}
             </section>
-          </div>
 
-          {/* Right: Actions */}
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-8 space-y-6">
+            {/* Generate */}
+            <div className="pt-4">
               <button
                 type="button"
                 onClick={generatePreview}
@@ -1343,13 +1347,13 @@ export default function Home() {
               </button>
 
               {error && (
-                <div className="py-3 px-4 bg-red-50 text-red-700 text-sm">
+                <div className="mt-4 py-3 px-4 bg-red-50 text-red-700 text-sm">
                   {error}
                 </div>
               )}
 
               {plan && (
-                <div className="text-xs text-neutral-500" style={{ fontFamily: 'var(--font-mono)' }}>
+                <div className="mt-2 text-xs text-neutral-500" style={{ fontFamily: 'var(--font-mono)' }}>
                   {plan.weeks?.length} weeks • {plan.id?.slice(0, 8)}
                 </div>
               )}

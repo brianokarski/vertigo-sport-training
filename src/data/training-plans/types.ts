@@ -35,6 +35,9 @@ export type Phase =
   | 'LT + Endurance'
   | 'Race Prep'
   | 'Taper'
+  | 'Base'
+  | 'Build'
+  | 'Peak'
 
 export type Week = {
   weekNumber: number
@@ -54,7 +57,7 @@ export type Race = {
 export type TrainingPlan = {
   name: string
   athlete: string
-  race: Race
+  race?: Race
   startDate: string
   weeks: Week[]
 }
