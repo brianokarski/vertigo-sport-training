@@ -158,7 +158,7 @@ export function registerCoachTools(server: McpServer): void {
     "get_methodology",
     {
       description: "Full markdown of a methodology doc by name (e.g. 'PFITZ', 'PFITZ-BASE-60').",
-      inputSchema: { name: z.string() },
+      inputSchema: { name: z.string().regex(/^[\w\-]+$/, "alphanumeric, hyphen, underscore only") },
     },
     async (args) => text(await docs.getMethodology(args))
   );
@@ -183,7 +183,7 @@ export function registerCoachTools(server: McpServer): void {
 
   server.registerTool(
     "get_skill",
-    { description: "Full markdown of a skill by name.", inputSchema: { name: z.string() } },
+    { description: "Full markdown of a skill by name.", inputSchema: { name: z.string().regex(/^[\w\-]+$/, "alphanumeric, hyphen, underscore only") } },
     async (args) => text(await docs.getSkill(args))
   );
 
@@ -248,7 +248,7 @@ export function registerCoachTools(server: McpServer): void {
             description: z.string(),
             time_local: z.string().regex(/^\d{2}:\d{2}:\d{2}$/).optional(),
           })
-        ),
+        ).min(1, "must include at least one workout").max(14, "at most 14 workouts per week (2/day)"),
       },
       annotations: { destructiveHint: true },
     },

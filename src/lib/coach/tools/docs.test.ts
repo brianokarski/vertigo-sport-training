@@ -86,4 +86,14 @@ describe("docs tools", () => {
     expect(result).toBe("# Intervals syntax");
     expect(fsMock.readFile).toHaveBeenCalledWith("/k/intervals-syntax/SYNTAX.md", "utf-8");
   });
+
+  it("getMethodology rejects path-traversal name", async () => {
+    const tools = makeDocsTools({ dbx: fakeDropbox(null), knowledgeRoot: "/k" });
+    await expect(tools.getMethodology({ name: "../../etc/passwd" })).rejects.toThrow(/invalid methodology name/);
+  });
+
+  it("getSkill rejects path-traversal name", async () => {
+    const tools = makeDocsTools({ dbx: fakeDropbox(null), knowledgeRoot: "/k" });
+    await expect(tools.getSkill({ name: "../../etc/passwd" })).rejects.toThrow(/invalid skill name/);
+  });
 });

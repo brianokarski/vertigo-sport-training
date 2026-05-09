@@ -2,6 +2,8 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import type { CoachDropbox } from "../dropbox";
 
+const SAFE_NAME = /^[\w\-]+$/;
+
 type Deps = {
   dbx: CoachDropbox;
   knowledgeRoot: string;
@@ -41,6 +43,7 @@ export function makeDocsTools({ dbx, knowledgeRoot }: Deps) {
     },
 
     async getMethodology({ name }: { name: string }): Promise<string> {
+      if (!SAFE_NAME.test(name)) throw new Error(`invalid methodology name: ${name}`);
       const direct = path.join(knowledgeRoot, "methodologies", `${name}.md`);
       try {
         return await readFile(direct, "utf-8");
@@ -75,6 +78,7 @@ export function makeDocsTools({ dbx, knowledgeRoot }: Deps) {
     },
 
     async getSkill({ name }: { name: string }): Promise<string> {
+      if (!SAFE_NAME.test(name)) throw new Error(`invalid skill name: ${name}`);
       return await readFile(path.join(knowledgeRoot, "skills", `${name}.md`), "utf-8");
     },
   };

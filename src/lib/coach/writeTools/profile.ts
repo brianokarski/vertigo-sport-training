@@ -70,17 +70,23 @@ export function makeProfileWriteTools({ dbx, now = () => new Date() }: Deps) {
           nextContent = replaceMarkdownSection(current, args.section, args.new_content);
         }
         await dbx.upload(profilePath, nextContent);
+        const auditArgs: Record<string, unknown> = args.full_markdown !== undefined
+          ? { mode: "full", chars: args.full_markdown.length }
+          : { mode: "section", section: args.section };
         await writeAuditEntry(
           dbx,
-          audit("propose_update_athlete_profile", args as unknown as Record<string, unknown>, "ok"),
+          audit("propose_update_athlete_profile", auditArgs, "ok"),
           now()
         );
         return { backup_suffix: ts, mode: args.full_markdown ? "full" : "section" };
       } catch (err: unknown) {
         const msg = (err as Error).message ?? String(err);
+        const auditArgs: Record<string, unknown> = args.full_markdown !== undefined
+          ? { mode: "full", chars: args.full_markdown.length }
+          : { mode: "section", section: (args as { section?: string }).section };
         await writeAuditEntry(
           dbx,
-          audit("propose_update_athlete_profile", args as unknown as Record<string, unknown>, "error", msg),
+          audit("propose_update_athlete_profile", auditArgs, "error", msg),
           now()
         );
         throw err;
