@@ -60,12 +60,12 @@ vertigo-sport-training (Next.js / Vercel) — EXTENDED
         ├── writeTools/calendar.ts
         ├── writeTools/profile.ts
         ├── writeTools/notes.ts
+        ├── dropbox.ts           ← shared Dropbox client wrapper
         └── auditLog.ts
-  knowledge/                     ← REUSE + extend
-    ├── athlete-profiles/brian-okarski.md   (existing — tool-loaded, not in project knowledge)
+  knowledge/                     ← REUSE + extend (BUNDLED with deploy, read-only at runtime)
     ├── methodologies/                       (existing)
     ├── strength-training/RUNNERS.md         (existing)
-    ├── intervals-syntax/SYNTAX.md           (existing — used when writing workouts)
+    ├── intervals-syntax/SYNTAX.md           (existing)
     ├── persona/coach.md                     ← NEW
     └── skills/                              ← NEW
         ├── daily-readiness-action.md
@@ -75,21 +75,35 @@ vertigo-sport-training (Next.js / Vercel) — EXTENDED
         ├── workout-debrief.md
         ├── training-load-analysis.md
         └── plan-reconciliation.md
-  data/
-    ├── app.db                   (existing)
-    ├── coach-changes.jsonl      ← NEW (audit log of confirmed writes)
-    └── session-notes/           ← NEW (per-day journal markdown)
                     │
         ┌───────────┴───────────┐
         ▼                       ▼
   intervals.icu API       Dropbox API
-  (read + write)          /Coach/lifting/*.csv
-                          (Stronglifts CSV exports)
+  (read + write)          /Coach/profile.md          ← athlete profile (read+write)
+                          /Coach/lifting/*.csv        ← Stronglifts exports (read)
+                          /Coach/data/coach-changes.jsonl  ← audit log (append)
+                          /Coach/data/session-notes/{date}.md  ← session journals (append)
 ```
+
+### Storage layout (immutable repo content vs. mutable Dropbox state)
+
+Vercel functions cannot write to the deployed bundle, and `knowledge/athlete-profiles/` is gitignored — meaning the profile isn't even available at runtime if it lives in the repo. The architecture splits storage accordingly:
+
+**Bundled with the deployment (read-only at runtime, edited via PRs to the repo):**
+- `knowledge/methodologies/`, `knowledge/strength-training/`, `knowledge/intervals-syntax/` — existing
+- `knowledge/persona/coach.md`, `knowledge/skills/*.md` — new, authored as part of v1
+
+**Dropbox `/Coach/` (read-write at runtime via Dropbox API):**
+- `/Coach/profile.md` — athlete profile (mutable via `propose_update_athlete_profile`)
+- `/Coach/lifting/*.csv` — Stronglifts CSV exports (read by `get_recent_lifts`)
+- `/Coach/data/coach-changes.jsonl` — audit log of confirmed writes
+- `/Coach/data/session-notes/{date}.md` — per-day session journals
+
+The local repo's existing `knowledge/athlete-profiles/brian-okarski.md` is treated as the **initial seed** — copied to Dropbox at setup time, after which Dropbox is the source of truth. The local file remains for development reference.
 
 ### Profile sync (no manual sync)
 
-The athlete profile is **not** uploaded to Claude Project knowledge. The persona instructs the consultant to call `get_athlete_profile()` at the start of every conversation. This eliminates stale-copy risk that would otherwise require re-uploading after every consultant-driven profile edit.
+The athlete profile is **not** uploaded to Claude Project knowledge. The persona instructs the consultant to call `get_athlete_profile()` at the start of every conversation, which reads from Dropbox. This eliminates stale-copy risk that would otherwise require re-uploading after every consultant-driven profile edit.
 
 Project knowledge holds only `persona/coach.md` and `skills/*.md`, which change rarely. When they do change, the user re-uploads to the Project deliberately.
 
@@ -108,7 +122,7 @@ Each `propose_*` tool is annotated `destructiveHint: true` in MCP metadata so Cl
 
 ### Audit log
 
-`data/coach-changes.jsonl` — one JSON line per confirmed write:
+`/Coach/data/coach-changes.jsonl` (Dropbox) — one JSON line per confirmed write:
 
 ```json
 {"ts":"2026-05-09T18:23:11Z","tool":"propose_update_workout","args":{...},"result":"ok","conversation_excerpt":"swap tomorrow's LT for GA"}
@@ -140,16 +154,16 @@ Rotates to monthly files at ~10MB.
 | `get_pr_history` | `exercise: string` | `{1rm_estimated_history, all_time_max, current_working_weight}` |
 | `get_program_summary` | none | `{program_name, current_week, last_session_date, missed_sessions_30d}` |
 
-**Knowledge / docs — `coach/tools/docs.ts`** (reads `knowledge/` filesystem)
+**Knowledge / docs — `coach/tools/docs.ts`** (reads bundled `knowledge/` files via fs + Dropbox profile)
 
-| Tool | Returns |
-|---|---|
-| `get_athlete_profile` | full markdown of `knowledge/athlete-profiles/brian-okarski.md` |
-| `list_methodologies` | `{name, summary}[]` from `knowledge/methodologies/` |
-| `get_methodology(name)` | markdown of e.g. `PFITZ.md`, `PFITZ-BASE-60.md` |
-| `get_runner_strength_protocol` | markdown of `knowledge/strength-training/RUNNERS.md` |
-| `get_intervals_syntax` | markdown of `knowledge/intervals-syntax/SYNTAX.md` |
-| `get_skill(name)` | markdown of a skill (Phase 2 use; in Phase 1 skills are in project knowledge) |
+| Tool | Returns | Source |
+|---|---|---|
+| `get_athlete_profile` | full markdown of athlete profile | Dropbox `/Coach/profile.md` |
+| `list_methodologies` | `{name, summary}[]` | bundled `knowledge/methodologies/` |
+| `get_methodology(name)` | markdown of e.g. `PFITZ.md`, `PFITZ-BASE-60.md` | bundled |
+| `get_runner_strength_protocol` | markdown of `RUNNERS.md` | bundled |
+| `get_intervals_syntax` | markdown of `SYNTAX.md` | bundled |
+| `get_skill(name)` | markdown of a skill (Phase 2 use; Phase 1 skills are in project knowledge) | bundled |
 
 ### Write tools (confirmation-gated by persona; `destructiveHint: true`)
 
@@ -166,13 +180,13 @@ Rotates to monthly files at ~10MB.
 
 | Tool | Args | Effect |
 |---|---|---|
-| `propose_update_athlete_profile` | `{section, new_content}` OR `{full_markdown}` | Patches `knowledge/athlete-profiles/brian-okarski.md`. Section-level edits preferred. Commits to git with descriptive message. |
+| `propose_update_athlete_profile` | `{section, new_content}` OR `{full_markdown}` | Patches Dropbox `/Coach/profile.md`. Section-level edits preferred. Previous version is preserved as `/Coach/profile.{ts}.md` for rollback. |
 
 **Notes — `coach/writeTools/notes.ts`**
 
 | Tool | Args | Effect |
 |---|---|---|
-| `append_session_note` | `{date, text, tags?}` | Appends to `data/session-notes/{date}.md`. NOT confirmation-gated — this is the consultant's own journal. |
+| `append_session_note` | `{date, text, tags?}` | Appends to Dropbox `/Coach/data/session-notes/{date}.md`. NOT confirmation-gated — this is the consultant's own journal. |
 
 ## Persona
 
@@ -264,8 +278,8 @@ Methodology and strength-training docs already exist; no new authoring required.
 3. **Write tools (with audit)** — implement calendar + profile + notes write tools with `destructiveHint` annotations. Manually test confirmation flow end-to-end.
 4. **Skills + persona** — author the 7 skill files + persona.md. Commit to repo.
 5. **Claude Project setup** — create "Coach" project in Claude.ai, upload persona + skills to project knowledge, add MCP connector pointing at deployed `/api/mcp`.
-6. **Stronglifts CSV pipeline** — pick Dropbox folder (`~/Dropbox/Coach/lifting/`), set up Dropbox API token in Vercel env, drop a current CSV export.
-7. **First conversation** — run `plan-reconciliation` skill. Output: updated profile committed to repo + 1–2 weeks of revised planned workouts on intervals.icu.
+6. **Dropbox setup** — create `/Coach/`, `/Coach/lifting/`, `/Coach/data/`, `/Coach/data/session-notes/` via Dropbox web. Seed `/Coach/profile.md` from `knowledge/athlete-profiles/brian-okarski.md`. Drop a current Stronglifts CSV in `/Coach/lifting/`. Generate Dropbox OAuth credentials and add to Vercel env.
+7. **First conversation** — run `plan-reconciliation` skill. Output: updated `/Coach/profile.md` (Dropbox) + 1–2 weeks of revised planned workouts on intervals.icu.
 
 Estimated effort: ~½ day of focused work for build (steps 1–4) + ~½ hour for setup (5–6) + ~30-min first session (step 7).
 
@@ -275,8 +289,9 @@ Vercel env vars:
 
 - `INTERVALS_API_KEY` (existing)
 - `INTERVALS_ATHLETE_ID = i424446` (existing)
-- `DROPBOX_API_TOKEN` (new — generated from Dropbox app console)
-- `DROPBOX_LIFTING_FOLDER = /Coach/lifting` (new)
+- `DROPBOX_REFRESH_TOKEN` (new — long-lived OAuth refresh token from Dropbox app console; runtime exchanges for short-lived access token)
+- `DROPBOX_APP_KEY` and `DROPBOX_APP_SECRET` (new — OAuth client credentials)
+- `DROPBOX_COACH_ROOT = /Coach` (new — base folder; tool code derives `/Coach/profile.md`, `/Coach/lifting/`, `/Coach/data/`)
 - `MCP_SHARED_SECRET` (new — random string for Connector auth; exact auth mechanism — shared secret header vs. OAuth — finalized in implementation plan based on current Claude.ai Connector requirements)
 
 ## Risks and Mitigations
