@@ -7,13 +7,31 @@ import { getCoachEnv } from "@/lib/coach/env";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+function presentedSecret(req: Request): string {
+  // Accept either `Authorization: Bearer <secret>` (curl/programmatic) or
+  // `?mcp_secret=<secret>` query param (Claude.ai connector — its UI only
+  // exposes OAuth fields, no custom-header field, so the secret has to ride
+  // in the URL).
+  const headerAuth = req.headers.get("authorization") ?? "";
+  if (headerAuth.startsWith("Bearer ")) {
+    return headerAuth.slice("Bearer ".length);
+  }
+  const url = new URL(req.url);
+  return url.searchParams.get("mcp_secret") ?? "";
+}
+
 async function authedHandler(req: Request): Promise<Response> {
   const env = getCoachEnv();
-  const auth = req.headers.get("authorization") ?? "";
-  const expected = `Bearer ${env.mcpSharedSecret}`;
-  const authBuf = Buffer.from(auth);
-  const expectedBuf = Buffer.from(expected);
-  const isValid = authBuf.length === expectedBuf.length && timingSafeEqual(authBuf, expectedBuf);
+  const presented = presentedSecret(req);
+  if (!presented) {
+    return new Response("Unauthorized: missing mcp_secret query param or Authorization header", {
+      status: 401,
+    });
+  }
+  const presentedBuf = Buffer.from(presented);
+  const expectedBuf = Buffer.from(env.mcpSharedSecret);
+  const isValid =
+    presentedBuf.length === expectedBuf.length && timingSafeEqual(presentedBuf, expectedBuf);
   if (!isValid) {
     return new Response("Unauthorized", { status: 401 });
   }
