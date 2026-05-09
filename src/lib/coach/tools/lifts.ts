@@ -1,4 +1,4 @@
-import Papa from "papaparse";
+import * as Papa from "papaparse";
 import type { CoachDropbox } from "../dropbox";
 
 type Deps = {
