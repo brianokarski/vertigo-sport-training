@@ -1,0 +1,144 @@
+import type { IntervalsClient } from "../../intervals/client";
+import type { CoachDropbox } from "../dropbox";
+import { writeAuditEntry, type AuditEntry } from "../auditLog";
+
+type Deps = {
+  client: IntervalsClient;
+  dbx: CoachDropbox;
+  athleteId: string;
+  defaultWorkoutTimeLocal?: string; // HH:mm:ss, default "08:00:00"
+  now?: () => Date;
+};
+
+function audit(tool: string, args: Record<string, unknown>, result: "ok" | "error", err?: string): AuditEntry {
+  return {
+    ts: new Date().toISOString(),
+    tool,
+    args,
+    result,
+    error: err,
+  };
+}
+
+function isoLocal(date: string, time: string): string {
+  return `${date}T${time}`;
+}
+
+export function makeCalendarWriteTools({
+  client,
+  dbx,
+  athleteId,
+  defaultWorkoutTimeLocal = "08:00:00",
+  now = () => new Date(),
+}: Deps) {
+  return {
+    async propose_create_workout(args: {
+      date: string;
+      name: string;
+      type?: string;
+      description: string;
+      time_local?: string;
+      tags?: string[];
+    }) {
+      try {
+        const created = await client.createEvent({
+          athleteId,
+          startDateLocal: isoLocal(args.date, args.time_local ?? defaultWorkoutTimeLocal),
+          name: args.name,
+          description: args.description,
+          type: args.type ?? "Run",
+        });
+        if (args.tags && args.tags.length > 0) {
+          await client.updateEvent({ athleteId, eventId: created.id, tags: args.tags });
+        }
+        await writeAuditEntry(dbx, audit("propose_create_workout", args as unknown as Record<string, unknown>, "ok"), now());
+        return { created: { id: created.id, date: args.date, name: args.name } };
+      } catch (err: unknown) {
+        const msg = (err as Error).message ?? String(err);
+        await writeAuditEntry(dbx, audit("propose_create_workout", args as unknown as Record<string, unknown>, "error", msg), now());
+        throw err;
+      }
+    },
+
+    async propose_update_workout(args: {
+      event_id: number;
+      fields_to_change: { name?: string; description?: string; type?: string; tags?: string[] };
+    }) {
+      try {
+        const updated = await client.updateEvent({
+          athleteId,
+          eventId: args.event_id,
+          ...args.fields_to_change,
+        });
+        await writeAuditEntry(dbx, audit("propose_update_workout", args as unknown as Record<string, unknown>, "ok"), now());
+        return { updated: { id: updated.id } };
+      } catch (err: unknown) {
+        const msg = (err as Error).message ?? String(err);
+        await writeAuditEntry(dbx, audit("propose_update_workout", args as unknown as Record<string, unknown>, "error", msg), now());
+        throw err;
+      }
+    },
+
+    async propose_delete_workout(args: { event_id: number }) {
+      try {
+        await client.deleteEvent({ athleteId, eventId: args.event_id });
+        await writeAuditEntry(dbx, audit("propose_delete_workout", args as unknown as Record<string, unknown>, "ok"), now());
+        return { deleted_event_id: args.event_id };
+      } catch (err: unknown) {
+        const msg = (err as Error).message ?? String(err);
+        await writeAuditEntry(dbx, audit("propose_delete_workout", args as unknown as Record<string, unknown>, "error", msg), now());
+        throw err;
+      }
+    },
+
+    async propose_replace_week(args: {
+      week_start_date: string;
+      workouts: { date: string; name: string; type?: string; description: string; time_local?: string }[];
+    }) {
+      const weekEnd = new Date(args.week_start_date);
+      weekEnd.setUTCDate(weekEnd.getUTCDate() + 6);
+      const weekEndStr = weekEnd.toISOString().slice(0, 10);
+      try {
+        const existing = await client.getEvents({
+          athleteId,
+          oldest: args.week_start_date,
+          newest: weekEndStr,
+        });
+        for (const e of existing) {
+          await client.deleteEvent({ athleteId, eventId: e.id });
+        }
+        let created = 0;
+        for (const w of args.workouts) {
+          await client.createEvent({
+            athleteId,
+            startDateLocal: isoLocal(w.date, w.time_local ?? defaultWorkoutTimeLocal),
+            name: w.name,
+            description: w.description,
+            type: w.type ?? "Run",
+          });
+          created++;
+        }
+        await writeAuditEntry(
+          dbx,
+          audit(
+            "propose_replace_week",
+            { week_start_date: args.week_start_date, workouts_count: args.workouts.length } as Record<string, unknown>,
+            "ok"
+          ),
+          now()
+        );
+        return { deleted: existing.length, created };
+      } catch (err: unknown) {
+        const msg = (err as Error).message ?? String(err);
+        await writeAuditEntry(
+          dbx,
+          audit("propose_replace_week", { week_start_date: args.week_start_date } as Record<string, unknown>, "error", msg),
+          now()
+        );
+        throw err;
+      }
+    },
+  };
+}
+
+export type CalendarWriteTools = ReturnType<typeof makeCalendarWriteTools>;
