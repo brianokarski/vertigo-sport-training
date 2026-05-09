@@ -11,7 +11,7 @@ describe("intervals tools", () => {
     const client = fakeClient({
       getActivities: vi.fn().mockResolvedValue([
         {
-          id: 1001,
+          id: "1001",
           start_date_local: "2026-05-08T08:00:00",
           name: "Easy 6mi",
           type: "Run",
@@ -35,7 +35,7 @@ describe("intervals tools", () => {
     const result = await tools.getRecentActivities({ days: 14 });
     expect(result).toHaveLength(1);
     const act = result[0];
-    expect(act.id).toBe(1001);
+    expect(act.id).toBe("1001");
     expect(act.title).toBe("Easy 6mi");
     expect(act.duration_min).toBeCloseTo(45, 0);
     expect(act.distance_km).toBeCloseTo(9.66, 1);

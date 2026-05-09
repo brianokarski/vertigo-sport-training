@@ -17,7 +17,7 @@ function shiftDays(d: Date, deltaDays: number): Date {
 }
 
 export type CoachActivity = {
-  id: number;
+  id: string;
   date: string;
   type: string | null | undefined;
   title: string | null | undefined;

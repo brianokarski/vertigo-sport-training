@@ -42,7 +42,7 @@ describe("IntervalsClient", () => {
     const client = new IntervalsClient("k");
     const result = await client.getActivities({ athleteId: "i1", oldest: "2026-05-01", newest: "2026-05-10" });
     expect(result).toHaveLength(1);
-    expect(result[0].id).toBe(1001);
+    expect(result[0].id).toBe("1001");
     expect(result[0].name).toBe("Easy 6mi");
     expect(result[0].rpe).toBe(4);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -65,7 +65,7 @@ describe("IntervalsClient", () => {
     );
     const client = new IntervalsClient("k");
     const result = await client.getActivity({ activityId: "1001" });
-    expect(result.id).toBe(1001);
+    expect(result.id).toBe("1001");
     expect(result.icu_hr_zone_times).toEqual([600, 1500, 600, 0, 0, 0, 0]);
   });
 

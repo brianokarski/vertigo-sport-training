@@ -14,7 +14,7 @@ const EventSchema = z.object({
 export type IntervalsEvent = z.infer<typeof EventSchema>;
 
 const ActivitySchema = z.object({
-  id: z.number(),
+  id: z.union([z.string(), z.number()]).transform((v) => String(v)),
   start_date_local: z.string(),
   name: z.string().optional().nullable(),
   type: z.string().optional().nullable(),
