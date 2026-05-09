@@ -39,6 +39,7 @@ export function makeCalendarWriteTools({
       description: string;
       time_local?: string;
       tags?: string[];
+      color?: string;
     }) {
       try {
         const created = await client.createEvent({
@@ -47,6 +48,7 @@ export function makeCalendarWriteTools({
           name: args.name,
           description: args.description,
           type: args.type ?? "Run",
+          color: args.color,
         });
         if (args.tags && args.tags.length > 0) {
           await client.updateEvent({ athleteId, eventId: created.id, tags: args.tags });
@@ -62,7 +64,7 @@ export function makeCalendarWriteTools({
 
     async propose_update_workout(args: {
       event_id: number;
-      fields_to_change: { name?: string; description?: string; type?: string; tags?: string[] };
+      fields_to_change: { name?: string; description?: string; type?: string; tags?: string[]; color?: string };
     }) {
       try {
         const updated = await client.updateEvent({
@@ -93,7 +95,7 @@ export function makeCalendarWriteTools({
 
     async propose_replace_week(args: {
       week_start_date: string;
-      workouts: { date: string; name: string; type?: string; description: string; time_local?: string }[];
+      workouts: { date: string; name: string; type?: string; description: string; time_local?: string; color?: string }[];
     }) {
       const weekEnd = new Date(args.week_start_date);
       weekEnd.setUTCDate(weekEnd.getUTCDate() + 6);
@@ -115,6 +117,7 @@ export function makeCalendarWriteTools({
             name: w.name,
             description: w.description,
             type: w.type ?? "Run",
+            color: w.color,
           });
           created++;
         }

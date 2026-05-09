@@ -200,6 +200,7 @@ export function registerCoachTools(server: McpServer): void {
         description: z.string(),
         time_local: z.string().regex(/^\d{2}:\d{2}:\d{2}$/).optional(),
         tags: z.array(z.string()).optional(),
+        color: z.string().optional().describe("Hex (e.g. '#FFA500') or CSS color name. Sets the calendar event color in intervals.icu."),
       },
       annotations: { destructiveHint: true },
     },
@@ -217,6 +218,7 @@ export function registerCoachTools(server: McpServer): void {
           description: z.string().optional(),
           type: z.string().optional(),
           tags: z.array(z.string()).optional(),
+          color: z.string().optional().describe("Hex (e.g. '#FFA500') or CSS color name."),
         }),
       },
       annotations: { destructiveHint: true },
@@ -247,6 +249,7 @@ export function registerCoachTools(server: McpServer): void {
             type: z.string().optional(),
             description: z.string(),
             time_local: z.string().regex(/^\d{2}:\d{2}:\d{2}$/).optional(),
+            color: z.string().optional(),
           })
         ).min(1, "must include at least one workout").max(14, "at most 14 workouts per week (2/day)"),
       },

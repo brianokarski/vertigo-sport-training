@@ -106,6 +106,7 @@ export class IntervalsClient {
     category?: "WORKOUT" | "NOTE";
     showOnCtlLine?: boolean;
     externalId?: string;
+    color?: string; // hex like "#FFA500" or named css colors
   }): Promise<IntervalsEvent> {
     const url = `${apiBase()}/athlete/${args.athleteId}/events`;
     const payload: Record<string, unknown> = {
@@ -117,6 +118,7 @@ export class IntervalsClient {
       show_on_ctl_line: args.showOnCtlLine ?? true,
     };
     if (args.externalId) payload.external_id = args.externalId;
+    if (args.color) payload.color = args.color;
 
     const res = await fetch(url, { method: "POST", headers: this.headers(), body: JSON.stringify(payload) });
     if (!res.ok) {
@@ -140,6 +142,7 @@ export class IntervalsClient {
     name?: string;
     description?: string;
     type?: string;
+    color?: string;
   }): Promise<IntervalsEvent> {
     const url = `${apiBase()}/athlete/${args.athleteId}/events/${args.eventId}`;
     const payload: Record<string, unknown> = {};
@@ -147,6 +150,7 @@ export class IntervalsClient {
     if (args.name) payload.name = args.name;
     if (args.description) payload.description = args.description;
     if (args.type) payload.type = args.type;
+    if (args.color) payload.color = args.color;
 
     const res = await fetch(url, { method: "PUT", headers: this.headers(), body: JSON.stringify(payload) });
     if (!res.ok) {
