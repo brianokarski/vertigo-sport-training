@@ -3,12 +3,12 @@ import { z } from "zod";
 const EventSchema = z.object({
   id: z.number(),
   start_date_local: z.string(),
-  name: z.string().optional(),
+  name: z.string().nullable().optional(),
   description: z.string().nullable().optional(),
-  category: z.string().optional(),
-  type: z.string().optional(),
+  category: z.string().nullable().optional(),
+  type: z.string().nullable().optional(),
   external_id: z.string().nullable().optional(),
-  show_on_ctl_line: z.boolean().optional(),
+  show_on_ctl_line: z.boolean().nullable().optional(),
 });
 
 export type IntervalsEvent = z.infer<typeof EventSchema>;
