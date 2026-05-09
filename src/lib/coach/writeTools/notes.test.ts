@@ -1,11 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
 import { makeNotesWriteTools } from "./notes";
+import type { CoachDropbox } from "../dropbox";
 
 const fakeDbx = () =>
   ({
     coachRoot: "/Coach",
     append: vi.fn().mockResolvedValue(undefined),
-  }) as never;
+  }) as unknown as CoachDropbox;
 
 describe("notes write tools", () => {
   it("append_session_note writes timestamped entry to per-day file", async () => {

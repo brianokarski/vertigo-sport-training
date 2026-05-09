@@ -267,19 +267,18 @@ export function registerCoachTools(server: McpServer): void {
       annotations: { destructiveHint: true },
     },
     async (args) => {
-      if (args.full_markdown !== undefined) {
-        return text(
-          JSON.stringify(await profile.propose_update_athlete_profile({ full_markdown: args.full_markdown }))
-        );
+      const hasFull = args.full_markdown !== undefined;
+      const hasSection = args.section !== undefined && args.new_content !== undefined;
+      if (!hasFull && !hasSection) {
+        throw new Error("propose_update_athlete_profile requires either {section, new_content} or {full_markdown}");
       }
-      if (args.section !== undefined && args.new_content !== undefined) {
-        return text(
-          JSON.stringify(
-            await profile.propose_update_athlete_profile({ section: args.section, new_content: args.new_content })
-          )
-        );
+      if (hasFull && hasSection) {
+        throw new Error("propose_update_athlete_profile cannot accept both {section, new_content} and {full_markdown}; pick one");
       }
-      throw new Error("propose_update_athlete_profile requires either {section, new_content} or {full_markdown}");
+      if (hasFull) {
+        return text(JSON.stringify(await profile.propose_update_athlete_profile({ full_markdown: args.full_markdown! })));
+      }
+      return text(JSON.stringify(await profile.propose_update_athlete_profile({ section: args.section!, new_content: args.new_content! })));
     }
   );
 

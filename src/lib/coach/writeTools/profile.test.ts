@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { makeProfileWriteTools, replaceMarkdownSection } from "./profile";
+import type { CoachDropbox } from "../dropbox";
 
 describe("replaceMarkdownSection", () => {
   it("replaces content under a heading with same level (## section)", () => {
@@ -26,7 +27,7 @@ describe("profile write tools", () => {
       download: vi.fn().mockResolvedValue("# Profile\n\n## Current state\n\nold state\n"),
       upload: vi.fn().mockResolvedValue(undefined),
       append: vi.fn().mockResolvedValue(undefined),
-    }) as never;
+    }) as unknown as CoachDropbox;
 
   it("propose_update_athlete_profile section path patches and backs up", async () => {
     const dbx = fakeDbx();
