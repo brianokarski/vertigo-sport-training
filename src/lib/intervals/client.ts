@@ -181,6 +181,30 @@ export class IntervalsClient {
     return { ...parsed, rpe: parsed.icu_rpe ?? null };
   }
 
+  async updateActivity(args: {
+    activityId: string;
+    name?: string;
+    description?: string;
+    type?: string;
+    color?: string;
+  }): Promise<IntervalsActivity> {
+    const url = `${apiBase()}/activity/${args.activityId}`;
+    const payload: Record<string, unknown> = {};
+    if (args.name !== undefined) payload.name = args.name;
+    if (args.description !== undefined) payload.description = args.description;
+    if (args.type !== undefined) payload.type = args.type;
+    if (args.color !== undefined) payload.color = args.color;
+
+    const res = await fetch(url, { method: "PUT", headers: this.headers(), body: JSON.stringify(payload) });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`updateActivity failed (${res.status}): ${text}`);
+    }
+    const json = await res.json();
+    const parsed = ActivitySchema.parse(json);
+    return { ...parsed, rpe: parsed.icu_rpe ?? null };
+  }
+
   async getWellness(args: { athleteId: string; oldest: string; newest: string }): Promise<IntervalsWellness[]> {
     const url = new URL(`${apiBase()}/athlete/${args.athleteId}/wellness`);
     url.searchParams.set("oldest", args.oldest);

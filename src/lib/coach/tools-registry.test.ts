@@ -29,6 +29,7 @@ describe("tools-registry", () => {
         "propose_replace_week",
         "propose_update_athlete_profile",
         "append_session_note",
+        "propose_update_activity",
       ])
     );
   });

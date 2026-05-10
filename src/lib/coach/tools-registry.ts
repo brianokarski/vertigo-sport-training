@@ -35,6 +35,7 @@ export const ALL_TOOL_NAMES = [
   "propose_replace_week",
   "propose_update_athlete_profile",
   "append_session_note",
+  "propose_update_activity",
 ] as const;
 
 export function listAllToolNames(): string[] {
@@ -296,5 +297,23 @@ export function registerCoachTools(server: McpServer): void {
       },
     },
     async (args) => text(JSON.stringify(await notes.append_session_note(args)))
+  );
+
+  server.registerTool(
+    "propose_update_activity",
+    {
+      description: "Edit a completed activity on intervals.icu (name/description/type/color). Changes push back to Strava if configured. REQUIRES explicit user confirmation in chat first.",
+      inputSchema: {
+        activity_id: z.string(),
+        fields_to_change: z.object({
+          name: z.string().optional(),
+          description: z.string().optional(),
+          type: z.string().optional(),
+          color: z.string().optional().describe("Hex (e.g. '#FFA500') or CSS color name."),
+        }),
+      },
+      annotations: { destructiveHint: true },
+    },
+    async (args) => text(JSON.stringify(await calendar.propose_update_activity(args)))
   );
 }

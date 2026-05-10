@@ -127,4 +127,66 @@ describe("IntervalsClient", () => {
     const client = new IntervalsClient("k");
     await expect(client.getActivities({ athleteId: "i1", oldest: "2026-05-01", newest: "2026-05-10" })).rejects.toThrow(/401/);
   });
+
+  it("updateActivity sends PUT to /activity/{id} with only provided fields", async () => {
+    fetchMock.mockResolvedValue(
+      okJson({
+        id: "2001",
+        start_date_local: "2026-05-08T08:00:00",
+        name: "Sunday Long 12mi",
+        type: "Run",
+        moving_time: 5400,
+        distance: 19312,
+        icu_rpe: null,
+      })
+    );
+    const client = new IntervalsClient("k");
+    const result = await client.updateActivity({ activityId: "2001", name: "Sunday Long 12mi" });
+
+    expect(result.id).toBe("2001");
+    expect(result.name).toBe("Sunday Long 12mi");
+    expect(result.rpe).toBeNull();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, opts] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch(/\/activity\/2001$/);
+    expect(url).not.toContain("/athlete/");
+    expect(opts.method).toBe("PUT");
+    const body = JSON.parse(opts.body as string);
+    expect(body).toEqual({ name: "Sunday Long 12mi" });
+    expect(body).not.toHaveProperty("description");
+    expect(body).not.toHaveProperty("type");
+    expect(body).not.toHaveProperty("color");
+  });
+
+  it("updateActivity sends all provided fields", async () => {
+    fetchMock.mockResolvedValue(
+      okJson({
+        id: "2002",
+        start_date_local: "2026-05-09T07:00:00",
+        name: "Renamed",
+        type: "VirtualRun",
+        description: "Updated desc",
+        icu_rpe: 5,
+      })
+    );
+    const client = new IntervalsClient("k");
+    await client.updateActivity({
+      activityId: "2002",
+      name: "Renamed",
+      description: "Updated desc",
+      type: "VirtualRun",
+      color: "#FFA500",
+    });
+
+    const [, opts] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(opts.body as string);
+    expect(body).toEqual({ name: "Renamed", description: "Updated desc", type: "VirtualRun", color: "#FFA500" });
+  });
+
+  it("updateActivity throws on HTTP error", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 403, text: async () => "Forbidden" } as Response);
+    const client = new IntervalsClient("k");
+    await expect(client.updateActivity({ activityId: "9999", name: "fail" })).rejects.toThrow(/updateActivity failed \(403\)/);
+  });
 });

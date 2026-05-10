@@ -93,6 +93,24 @@ export function makeCalendarWriteTools({
       }
     },
 
+    async propose_update_activity(args: {
+      activity_id: string;
+      fields_to_change: { name?: string; description?: string; type?: string; color?: string };
+    }) {
+      try {
+        const updated = await client.updateActivity({
+          activityId: args.activity_id,
+          ...args.fields_to_change,
+        });
+        await writeAuditEntry(dbx, audit("propose_update_activity", args as unknown as Record<string, unknown>, "ok"), now());
+        return { updated: { id: updated.id } };
+      } catch (err: unknown) {
+        const msg = (err as Error).message ?? String(err);
+        await writeAuditEntry(dbx, audit("propose_update_activity", args as unknown as Record<string, unknown>, "error", msg), now());
+        throw err;
+      }
+    },
+
     async propose_replace_week(args: {
       week_start_date: string;
       workouts: { date: string; name: string; type?: string; description: string; time_local?: string; color?: string }[];

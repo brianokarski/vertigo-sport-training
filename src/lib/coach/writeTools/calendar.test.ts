@@ -56,6 +56,30 @@ describe("calendar write tools", () => {
     expect(dbx.append).toHaveBeenCalledTimes(1);
   });
 
+  it("propose_update_activity updates activity and writes audit entry", async () => {
+    const updateActivity = vi.fn().mockResolvedValue({
+      id: "2001",
+      start_date_local: "2026-05-08T08:00:00",
+      name: "Sunday Long 12mi",
+      type: "Run",
+      rpe: null,
+    });
+    const client = fakeClient({ updateActivity });
+    const dbx = fakeDbx();
+    const tools = makeCalendarWriteTools({ client, dbx, athleteId: "i1" });
+    const result = await tools.propose_update_activity({
+      activity_id: "2001",
+      fields_to_change: { name: "Sunday Long 12mi", description: "12 miles easy" },
+    });
+    expect(result.updated.id).toBe("2001");
+    expect(updateActivity).toHaveBeenCalledWith({
+      activityId: "2001",
+      name: "Sunday Long 12mi",
+      description: "12 miles easy",
+    });
+    expect(dbx.append).toHaveBeenCalledTimes(1);
+  });
+
   it("propose_delete_workout deletes event and writes audit entry", async () => {
     const deleteEvent = vi.fn().mockResolvedValue(undefined);
     const client = fakeClient({ deleteEvent });
