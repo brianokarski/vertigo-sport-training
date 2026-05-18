@@ -36,6 +36,7 @@ export const ALL_TOOL_NAMES = [
   "propose_update_athlete_profile",
   "append_session_note",
   "propose_update_activity",
+  "create_note",
 ] as const;
 
 export function listAllToolNames(): string[] {
@@ -58,7 +59,7 @@ export function registerCoachTools(server: McpServer): void {
   const docs = makeDocsTools({ dbx, knowledgeRoot: knowledgeRoot() });
   const calendar = makeCalendarWriteTools({ client: intervalsClient, dbx, athleteId: env.intervalsAthleteId });
   const profile = makeProfileWriteTools({ dbx });
-  const notes = makeNotesWriteTools({ dbx });
+  const notes = makeNotesWriteTools({ dbx, client: intervalsClient, athleteId: env.intervalsAthleteId });
 
   // ===== Read tools =====
 
@@ -297,6 +298,19 @@ export function registerCoachTools(server: McpServer): void {
       },
     },
     async (args) => text(JSON.stringify(await notes.append_session_note(args)))
+  );
+
+  server.registerTool(
+    "create_note",
+    {
+      description: "Create a free-text note on the intervals.icu calendar. NOT confirmation-gated — write freely.",
+      inputSchema: {
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        name: z.string(),
+        description: z.string(),
+      },
+    },
+    async (args) => text(JSON.stringify(await notes.create_note(args)))
   );
 
   server.registerTool(

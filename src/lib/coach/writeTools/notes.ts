@@ -1,12 +1,27 @@
+import type { IntervalsClient } from "../../intervals/client";
 import type { CoachDropbox } from "../dropbox";
 
 type Deps = {
   dbx: CoachDropbox;
+  client: IntervalsClient;
+  athleteId: string;
   now?: () => Date;
 };
 
-export function makeNotesWriteTools({ dbx, now = () => new Date() }: Deps) {
+export function makeNotesWriteTools({ dbx, client, athleteId, now = () => new Date() }: Deps) {
   return {
+    async create_note(args: { date: string; name: string; description: string }) {
+      const event = await client.createEvent({
+        athleteId,
+        startDateLocal: `${args.date}T00:00:00`,
+        name: args.name,
+        description: args.description,
+        category: "NOTE",
+        showOnCtlLine: false,
+      });
+      return { id: event.id, date: args.date, name: args.name };
+    },
+
     async append_session_note(args: { date: string; text: string; tags?: string[] }) {
       const at = now();
       const hh = String(at.getUTCHours()).padStart(2, "0");
