@@ -163,6 +163,7 @@ export class CronometerClient {
       headers: { "User-Agent": "cronometer-mcp/1.0" },
     });
     if (!resp.ok) throw new Error(`Login page fetch failed: ${resp.status}`);
+    this.extractCookies(resp.headers); // capture any session cookies set on the login page
     const html = await resp.text();
     const match = html.match(/name="anticsrf"\s+value="([^"]+)"/);
     if (!match) throw new Error("Could not find anti-CSRF token on login page");
@@ -226,12 +227,13 @@ export class CronometerClient {
       `com.cronometer.shared.rpc.CronometerService|authenticate|` +
       `java.lang.Integer/3438268394|1|2|3|4|1|5|5|-300|`;
 
-    const resp = await this.rawGwtPost(body);
+    const resp = await this.rawGwtPost(body); // rawGwtPost already calls extractCookies
     const text = await resp.text();
     const match = text.match(/OK\[(\d+),/);
     if (!match) throw new Error(`GWT authenticate failed to extract user ID. Response: ${text.slice(0, 200)}`);
     this.userId = match[1];
 
+    // Refresh nonce from cookies after GWT auth
     const newNonce = this.cookies["sesnonce"];
     if (newNonce) this.nonce = newNonce;
   }
