@@ -177,6 +177,7 @@ export class CronometerClient {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         "User-Agent": "cronometer-mcp/1.0",
+        Cookie: this.cookieHeader(), // must include session cookie from login page GET
       },
       body: body.toString(),
     });
