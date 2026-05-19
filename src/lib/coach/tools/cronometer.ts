@@ -1,3 +1,4 @@
+import Papa from "papaparse";
 import { CronometerClient } from "../../cronometer/client";
 import type { CoachDropbox } from "../dropbox";
 
@@ -91,7 +92,19 @@ export function makeCronometerTools({ client }: Deps) {
     async get_food_log(args: { start_date?: string; end_date?: string }) {
       const start = parseDate(args.start_date) ?? daysAgo(7);
       const end = parseDate(args.end_date);
-      const rows = await client.getFoodLog(start, end);
+      const raw = await client.exportRaw("servings", start, end);
+
+      // Cronometer CSV has repeated header rows between meal sections — strip them.
+      const lines = raw.split("\n");
+      const headerLine = lines[0] ?? "";
+      const dedupedLines = lines.filter((line, idx) => idx === 0 || line.trim() !== headerLine.trim());
+      const dedupedCsv = dedupedLines.join("\n");
+
+      const result = Papa.parse<Record<string, string>>(dedupedCsv, {
+        header: true,
+        skipEmptyLines: true,
+      });
+      const rows = result.data;
       const formatted = formatServings(rows);
 
       const byDate: Record<string, typeof formatted> = {};
@@ -105,6 +118,8 @@ export function makeCronometerTools({ client }: Deps) {
           end: args.end_date ?? new Date().toISOString().slice(0, 10),
         },
         total_entries: formatted.length,
+        raw_line_count: lines.length,
+        parsed_row_count: rows.length,
         days: Object.fromEntries(
           Object.entries(byDate).map(([d, entries]) => [
             d,
