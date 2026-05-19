@@ -8,6 +8,8 @@ const EnvSchema = z.object({
   DROPBOX_APP_SECRET: z.string().min(1),
   DROPBOX_COACH_ROOT: z.string().default("/Coach"),
   MCP_SHARED_SECRET: z.string().min(1),
+  CRONOMETER_USERNAME: z.string().optional(),
+  CRONOMETER_PASSWORD: z.string().optional(),
 });
 
 export type CoachEnv = {
@@ -18,6 +20,8 @@ export type CoachEnv = {
   dropboxAppSecret: string;
   coachRoot: string;
   mcpSharedSecret: string;
+  cronometerUsername?: string;
+  cronometerPassword?: string;
 };
 
 export function getCoachEnv(): CoachEnv {
@@ -35,5 +39,7 @@ export function getCoachEnv(): CoachEnv {
     dropboxAppSecret: e.DROPBOX_APP_SECRET,
     coachRoot: e.DROPBOX_COACH_ROOT,
     mcpSharedSecret: e.MCP_SHARED_SECRET,
+    cronometerUsername: e.CRONOMETER_USERNAME,
+    cronometerPassword: e.CRONOMETER_PASSWORD,
   };
 }

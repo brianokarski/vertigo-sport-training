@@ -10,6 +10,7 @@ import { makeDocsTools } from "./tools/docs";
 import { makeCalendarWriteTools } from "./writeTools/calendar";
 import { makeProfileWriteTools } from "./writeTools/profile";
 import { makeNotesWriteTools } from "./writeTools/notes";
+import { makeCronometerTools, makeCronometerClient } from "./tools/cronometer";
 
 export const ALL_TOOL_NAMES = [
   "get_recent_activities",
@@ -37,6 +38,12 @@ export const ALL_TOOL_NAMES = [
   "append_session_note",
   "propose_update_activity",
   "create_note",
+  "get_food_log",
+  "get_daily_nutrition",
+  "get_micronutrients",
+  "search_foods",
+  "add_food_entry",
+  "remove_food_entry",
 ] as const;
 
 export function listAllToolNames(): string[] {
@@ -60,6 +67,17 @@ export function registerCoachTools(server: McpServer): void {
   const calendar = makeCalendarWriteTools({ client: intervalsClient, dbx, athleteId: env.intervalsAthleteId });
   const profile = makeProfileWriteTools({ dbx });
   const notes = makeNotesWriteTools({ dbx, client: intervalsClient, athleteId: env.intervalsAthleteId });
+
+  const crono = env.cronometerUsername && env.cronometerPassword
+    ? makeCronometerTools({
+        client: makeCronometerClient({
+          username: env.cronometerUsername,
+          password: env.cronometerPassword,
+          dbx,
+          coachRoot: env.coachRoot,
+        }),
+      })
+    : null;
 
   // ===== Read tools =====
 
@@ -312,6 +330,83 @@ export function registerCoachTools(server: McpServer): void {
     },
     async (args) => text(JSON.stringify(await notes.create_note(args)))
   );
+
+  // ===== Cronometer nutrition tools (only registered when creds are set) =====
+
+  if (crono) {
+    server.registerTool(
+      "get_food_log",
+      {
+        description: "Detailed food log from Cronometer: every food entry with macros and micros. Defaults to today.",
+        inputSchema: {
+          start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+          end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        },
+      },
+      async (args) => text(JSON.stringify(await crono.get_food_log(args)))
+    );
+
+    server.registerTool(
+      "get_daily_nutrition",
+      {
+        description: "Daily macro totals from Cronometer (calories, protein, carbs, fat, fiber). Defaults to last 7 days.",
+        inputSchema: {
+          start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+          end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        },
+      },
+      async (args) => text(JSON.stringify(await crono.get_daily_nutrition(args)))
+    );
+
+    server.registerTool(
+      "get_micronutrients",
+      {
+        description: "Detailed micronutrient breakdown from Cronometer (vitamins, minerals) with period averages. Defaults to last 7 days.",
+        inputSchema: {
+          start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+          end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        },
+      },
+      async (args) => text(JSON.stringify(await crono.get_micronutrients(args)))
+    );
+
+    server.registerTool(
+      "search_foods",
+      {
+        description: "Search Cronometer's food database. Returns food_id, food_source_id, and measure info needed for add_food_entry.",
+        inputSchema: { query: z.string() },
+      },
+      async (args) => text(JSON.stringify(await crono.search_foods(args)))
+    );
+
+    server.registerTool(
+      "add_food_entry",
+      {
+        description: "Add a food entry to the Cronometer diary. Use search_foods first to get food_id and food_source_id.",
+        inputSchema: {
+          food_id: z.number().int(),
+          food_source_id: z.number().int(),
+          weight_grams: z.number(),
+          date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+          measure_id: z.number().int().optional().describe("Pass 0 or omit to use universal gram-based measure."),
+          quantity: z.number().optional(),
+          diary_group: z.enum(["Breakfast", "Lunch", "Dinner", "Snacks"]).optional(),
+        },
+        annotations: { destructiveHint: true },
+      },
+      async (args) => text(JSON.stringify(await crono.add_food_entry(args)))
+    );
+
+    server.registerTool(
+      "remove_food_entry",
+      {
+        description: "Remove a food entry from the Cronometer diary by serving_id (returned by add_food_entry).",
+        inputSchema: { serving_id: z.string() },
+        annotations: { destructiveHint: true },
+      },
+      async (args) => text(JSON.stringify(await crono.remove_food_entry(args)))
+    );
+  }
 
   server.registerTool(
     "propose_update_activity",
