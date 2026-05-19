@@ -337,7 +337,7 @@ export function registerCoachTools(server: McpServer): void {
     server.registerTool(
       "get_food_log",
       {
-        description: "Detailed food log from Cronometer: every food entry with macros and micros. Defaults to today.",
+        description: "Detailed food log from Cronometer: every food entry with macros and micros. Defaults to last 7 days.",
         inputSchema: {
           start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
           end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),

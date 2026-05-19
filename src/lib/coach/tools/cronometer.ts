@@ -89,7 +89,7 @@ const DIARY_GROUP_MAP: Record<string, number> = {
 export function makeCronometerTools({ client }: Deps) {
   return {
     async get_food_log(args: { start_date?: string; end_date?: string }) {
-      const start = parseDate(args.start_date);
+      const start = parseDate(args.start_date) ?? daysAgo(7);
       const end = parseDate(args.end_date);
       const rows = await client.getFoodLog(start, end);
       const formatted = formatServings(rows);
