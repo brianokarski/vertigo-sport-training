@@ -38,6 +38,7 @@ export const ALL_TOOL_NAMES = [
   "append_session_note",
   "propose_update_activity",
   "create_note",
+  "delete_note",
   "get_food_log",
   "get_daily_nutrition",
   "get_micronutrients",
@@ -329,6 +330,18 @@ export function registerCoachTools(server: McpServer): void {
       },
     },
     async (args) => text(JSON.stringify(await notes.create_note(args)))
+  );
+
+  server.registerTool(
+    "delete_note",
+    {
+      description: "Delete a note (or any calendar event) from intervals.icu by event ID. NOT confirmation-gated.",
+      inputSchema: {
+        event_id: z.number().int(),
+      },
+      annotations: { destructiveHint: true },
+    },
+    async (args) => text(JSON.stringify(await notes.delete_note(args)))
   );
 
   // ===== Cronometer nutrition tools (only registered when creds are set) =====

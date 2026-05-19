@@ -22,6 +22,11 @@ export function makeNotesWriteTools({ dbx, client, athleteId, now = () => new Da
       return { id: event.id, date: args.date, name: args.name };
     },
 
+    async delete_note(args: { event_id: number }) {
+      await client.deleteEvent({ athleteId, eventId: args.event_id });
+      return { event_id: args.event_id, deleted: true };
+    },
+
     async append_session_note(args: { date: string; text: string; tags?: string[] }) {
       const at = now();
       const hh = String(at.getUTCHours()).padStart(2, "0");

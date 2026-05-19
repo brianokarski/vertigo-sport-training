@@ -12,6 +12,7 @@ const fakeDbx = () =>
 const fakeClient = () =>
   ({
     createEvent: vi.fn().mockResolvedValue({ id: 42, start_date_local: "2026-05-09T00:00:00", name: "Test Note" }),
+    deleteEvent: vi.fn().mockResolvedValue(undefined),
   }) as unknown as IntervalsClient;
 
 describe("notes write tools", () => {
@@ -48,5 +49,14 @@ describe("notes write tools", () => {
       showOnCtlLine: false,
     }));
     expect(result).toEqual({ id: 42, date: "2026-05-18", name: "LT1 Test" });
+  });
+
+  it("delete_note calls deleteEvent on the intervals client", async () => {
+    const dbx = fakeDbx();
+    const client = fakeClient();
+    const tools = makeNotesWriteTools({ dbx, client, athleteId: "i1234" });
+    const result = await tools.delete_note({ event_id: 42 });
+    expect(client.deleteEvent).toHaveBeenCalledWith({ athleteId: "i1234", eventId: 42 });
+    expect(result).toEqual({ event_id: 42, deleted: true });
   });
 });
