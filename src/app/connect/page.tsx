@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { SiteNav } from "@/components/site/SiteNav";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 type ConnectResult = {
   url: string;
@@ -53,8 +54,6 @@ const inputClass =
   "w-full border border-dashed border-neutral-300 bg-transparent px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900 placeholder:text-neutral-400";
 const inputErrorClass =
   "w-full border border-dashed border-red-400 bg-red-50 px-3 py-2 text-sm outline-none transition-colors focus:border-red-600 placeholder:text-neutral-400";
-const navButtonClass =
-  "heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all";
 
 function StepNumber({ n }: { n: string }) {
   return (
@@ -109,36 +108,19 @@ export default function ConnectPage() {
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
-      {/* Header */}
-      <header className="py-6 px-6 border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link href="/" className="text-[22px] tracking-tight text-neutral-900 hover:opacity-70 transition-opacity">
-            <span className="heading-lg">VERTIGO</span>
-            <span className="inline-block w-4"></span>
-            <span style={{ fontFamily: "'Van Dijk', serif", fontWeight: 400, fontStyle: "italic" }}>sport</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/knowledge" className={navButtonClass}>
-              Knowledge Base
-            </Link>
-            <Link href="/" className={navButtonClass}>
-              ← Back to Generator
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteNav />
 
-      <main className="max-w-7xl mx-auto px-6 py-12">
+      <main className="max-w-7xl mx-auto px-5 md:px-6 py-8 md:py-12">
         {/* Hero */}
-        <div className="py-12 mb-12 text-center">
+        <div className="py-8 mb-8 md:py-12 md:mb-12 text-center">
           <h1 className="heading-xl text-4xl md:text-5xl lg:text-6xl mb-4">Connect Claude</h1>
-          <p className="text-neutral-500 text-lg max-w-3xl mx-auto">
-            Plug your Intervals.icu into Claude.<br />
+          <p className="text-neutral-500 text-base md:text-lg max-w-3xl mx-auto">
+            Plug your Intervals.icu into Claude.<br className="hidden md:block" />{" "}
             A coach that reads your training and builds workouts on your calendar.
           </p>
         </div>
 
-        <div className="max-w-2xl mx-auto space-y-12">
+        <div className="max-w-2xl mx-auto space-y-10 md:space-y-12">
           {/* Step 1 */}
           <section>
             <div className="flex items-center mb-6">
@@ -158,7 +140,7 @@ export default function ConnectPage() {
               }}
               onKeyDown={(e) => e.key === "Enter" && generate()}
               placeholder="Paste API key"
-              className={error ? inputErrorClass : inputClass}
+              className={`${error ? inputErrorClass : inputClass} h-11 md:h-auto text-[16px] md:text-sm`}
               style={{ fontFamily: "var(--font-mono)" }}
             />
             <p className="text-[10px] text-neutral-400 mt-1">
@@ -185,23 +167,23 @@ export default function ConnectPage() {
             {result && (
               <div className="mt-6 border border-green-200">
                 <div className="p-4 border-b border-green-100 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
-                    <span className="text-sm font-medium">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="shrink-0 w-1.5 h-1.5 bg-green-500 rounded-full" />
+                    <span className="min-w-0 truncate text-sm font-medium">
                       Connected as {result.athleteName ?? result.athleteId}
                     </span>
                   </div>
                   <span
-                    className="inline-flex items-center px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide border bg-green-100 text-green-700 border-green-300"
+                    className="inline-flex shrink-0 whitespace-nowrap items-center px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide border bg-green-100 text-green-700 border-green-300"
                   >
                     {result.toolCount} tools
                   </span>
                 </div>
                 <div className="p-4 bg-neutral-50">
                   <div className="label-uppercase mb-2">Your Connector URL</div>
-                  <div className="flex items-stretch gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch gap-2">
                     <code
-                      className="flex-1 min-w-0 px-3 py-2 text-[11px] bg-white border border-neutral-200 text-neutral-600 truncate"
+                      className="block flex-1 min-w-0 px-3 py-2 text-[11px] bg-white border border-neutral-200 text-neutral-600 break-all sm:truncate sm:break-normal"
                       style={{ fontFamily: "var(--font-mono)" }}
                       title={result.url}
                     >
@@ -210,7 +192,7 @@ export default function ConnectPage() {
                     <button
                       type="button"
                       onClick={copy}
-                      className="heading-lg h-auto px-4 text-[12px] border border-neutral-200 bg-white hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
+                      className="heading-lg h-11 sm:h-auto shrink-0 px-4 text-[12px] border border-neutral-200 bg-white hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
                     >
                       {copied ? "Copied ✓" : "Copy"}
                     </button>
@@ -270,15 +252,15 @@ export default function ConnectPage() {
         <section className="mb-16">
           <h2 className="heading-lg text-2xl mb-2">What Your Coach Can Do</h2>
           <p className="text-neutral-500 mb-8">Live access to your intervals.icu, plus the DreamLab knowledge base.</p>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-4 md:gap-6">
             {capabilities.map((c) => (
               <div key={c.title} className="flex flex-col border border-neutral-200 hover:border-neutral-400 transition-colors">
-                <div className="p-6 border-b border-neutral-100">
+                <div className="p-5 md:p-6 border-b border-neutral-100">
                   <div className="label-uppercase mb-2">{c.status}</div>
                   <h3 className="heading-lg text-lg mb-2">{c.title}</h3>
                   <p className="text-sm text-neutral-600 leading-relaxed">{c.description}</p>
                 </div>
-                <div className="flex-1 p-6 bg-neutral-50 flex flex-wrap content-start gap-2">
+                <div className="flex-1 p-5 md:p-6 bg-neutral-50 flex flex-wrap content-start gap-2">
                   {c.items.map((item) => (
                     <span
                       key={item}
@@ -300,22 +282,22 @@ export default function ConnectPage() {
         <section>
           <h2 className="heading-lg text-2xl mb-2">Your Key, Your Data</h2>
           <p className="text-neutral-500 mb-8">How the connection works.</p>
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="border border-neutral-200 p-6">
+          <div className="grid md:grid-cols-3 gap-4 md:gap-6">
+            <div className="border border-neutral-200 p-5 md:p-6">
               <div className="heading-lg text-lg mb-3">Nothing stored</div>
               <p className="text-sm text-neutral-600">
                 Your API key is encrypted into your link and never saved on our server. Each request goes straight to
                 intervals.icu.
               </p>
             </div>
-            <div className="border border-neutral-200 p-6">
+            <div className="border border-neutral-200 p-5 md:p-6">
               <div className="heading-lg text-lg mb-3">Asks before writing</div>
               <p className="text-sm text-neutral-600">
                 Workout and activity changes are proposed in chat first. Wellness logs and notes are written when you
                 report them.
               </p>
             </div>
-            <div className="border border-neutral-200 p-6">
+            <div className="border border-neutral-200 p-5 md:p-6">
               <div className="heading-lg text-lg mb-3">Revoke anytime</div>
               <p className="text-sm text-neutral-600">
                 Regenerate your API key in intervals.icu and the old link stops working. Then make a new one here.
@@ -326,21 +308,11 @@ export default function ConnectPage() {
       </main>
 
       {/* Footer with Brand Banner */}
-      <footer className="relative mt-24 h-[400px] w-full overflow-hidden">
+      <div className="relative mt-16 md:mt-24 h-[280px] md:h-[400px] w-full overflow-hidden">
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/1.jpg')" }} />
-        <div className="relative h-full flex flex-col justify-between py-10">
-          <div className="text-center">
-            <div className="text-[22px] tracking-tight text-white">
-              <span className="heading-lg">VERTIGO</span>
-              <span className="inline-block w-4"></span>
-              <span style={{ fontFamily: "'Van Dijk', serif", fontWeight: 400, fontStyle: "italic" }}>sport</span>
-            </div>
-          </div>
-          <div className="text-center pb-2">
-            <p className="heading-lg text-[12px] text-white">P.OSITIVE M.ENTAL A.TTITUDE</p>
-          </div>
-        </div>
-      </footer>
+      </div>
+
+      <SiteFooter />
     </div>
   );
 }

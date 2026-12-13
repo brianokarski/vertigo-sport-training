@@ -37,12 +37,12 @@ export function DatePicker({ value, onChange, placeholder = "Select date", hasEr
     }
   }, [open]);
 
-  // Update view when value changes externally
-  useEffect(() => {
-    if (value) {
-      setViewDate(new Date(value + "T12:00:00"));
-    }
-  }, [value]);
+  // Update view when value changes externally (adjust state during render)
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
+    if (value) setViewDate(new Date(value + "T12:00:00"));
+  }
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
@@ -115,7 +115,7 @@ export function DatePicker({ value, onChange, placeholder = "Select date", hasEr
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className={`w-full text-left border border-dashed px-3 py-2 text-sm outline-none transition-colors ${
+        className={`w-full h-10 text-left border border-dashed px-3 py-2 text-sm outline-none transition-colors ${
           hasError 
             ? "border-red-400 bg-red-50" 
             : "border-neutral-300 bg-transparent hover:border-neutral-400 focus:border-neutral-900"

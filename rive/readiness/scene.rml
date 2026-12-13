@@ -1,0 +1,256 @@
+<Rive version="1" kind="fragment">
+    <!--
+      Readiness card (motion spec 02, "Numbers settle"). 379 x 275.
+      Host (src/components/home/RiveReadiness.tsx) writes the Readiness view model:
+        sleep, hrv, rhr, form   the four readouts as display strings; the host counts them up from zero
+        play                    true once the card scrolls into view: the fitness line draws left to right,
+                                fatigue follows, and the Go pill blinks once.
+    -->
+    <Artboard defaultStateMachineId="0:7" styleId="0:5" viewModelId="0:90" viewModelInstanceId="0:91" width="379" height="275" name="Readiness" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <!-- Header -->
+        <Text x="20.5" y="20" sizingValue="autoWidth" wrapValue="noWrap" name="Eyebrow">
+            <TextStylePaint fontSize="9" lineHeight="12" letterSpacing="0.9" fontAssetId="0:301" name="Eyebrow Style" id="0:20">
+                <Fill name="Fill"><SolidColor colorValue="FF737373" name="Muted"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:20" text="TODAY · READINESS" name="Run"/>
+        </Text>
+
+        <!-- Go pill: blinks once on play -->
+        <Node x="318.5" y="16.5" name="Go" id="0:30">
+            <Shape x="9" y="9.5" name="Go Dot" id="0:31">
+                <Ellipse width="5" height="5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF16A34A" name="Green 600"/></Fill>
+            </Shape>
+            <Text x="16.5" y="4.5" sizingValue="autoWidth" wrapValue="noWrap" name="Go Label">
+                <TextStylePaint fontSize="8" lineHeight="10" letterSpacing="0.8" fontAssetId="0:301" name="Go Style" id="0:32">
+                    <Fill name="Fill"><SolidColor colorValue="FF15803D" name="Green 700"/></Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:32" text="GO" name="Run"/>
+            </Text>
+            <Shape name="Go Body">
+                <Rectangle x="0.5" y="0.5" width="39" height="18" originX="0" originY="0" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFF0FDF4" name="Green 50" id="0:33"/></Fill>
+                <Stroke thickness="1" name="Stroke"><SolidColor colorValue="FFBBF7D0" name="Green 200"/></Stroke>
+            </Shape>
+        </Node>
+
+        <!-- Readouts -->
+        <Text x="20.5" y="57" sizingValue="autoWidth" wrapValue="noWrap" name="Sleep">
+            <TextStylePaint fontSize="27" lineHeight="30" letterSpacing="-0.4" fontAssetId="0:300" name="Big" id="0:40">
+                <Fill name="Fill"><SolidColor colorValue="FF0A0A0A" name="Ink"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:40" text="8.4h" name="sleep"><DataBindContext sourcePathIds="0:90-0:100" propertyKey="268"/></TextValueRun>
+        </Text>
+        <Text x="135.5" y="57" sizingValue="autoWidth" wrapValue="noWrap" name="HRV">
+            <TextStylePaint fontSize="27" lineHeight="30" letterSpacing="-0.4" fontAssetId="0:300" name="Big" id="0:41">
+                <Fill name="Fill"><SolidColor colorValue="FF0A0A0A" name="Ink"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:41" text="66" name="hrv"><DataBindContext sourcePathIds="0:90-0:101" propertyKey="268"/></TextValueRun>
+        </Text>
+        <Text x="226.5" y="57" sizingValue="autoWidth" wrapValue="noWrap" name="RHR">
+            <TextStylePaint fontSize="27" lineHeight="30" letterSpacing="-0.4" fontAssetId="0:300" name="Big" id="0:42">
+                <Fill name="Fill"><SolidColor colorValue="FF0A0A0A" name="Ink"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:42" text="51" name="rhr"><DataBindContext sourcePathIds="0:90-0:102" propertyKey="268"/></TextValueRun>
+        </Text>
+        <Text x="312" y="57" sizingValue="autoWidth" wrapValue="noWrap" name="Form">
+            <TextStylePaint fontSize="27" lineHeight="30" letterSpacing="-0.4" fontAssetId="0:300" name="Big" id="0:43">
+                <Fill name="Fill"><SolidColor colorValue="FF0A0A0A" name="Ink"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:43" text="−13" name="form"><DataBindContext sourcePathIds="0:90-0:103" propertyKey="268"/></TextValueRun>
+        </Text>
+
+        <Text x="20.5" y="90.5" sizingValue="autoWidth" wrapValue="noWrap" name="Sleep Label">
+            <TextStylePaint fontSize="8" lineHeight="10" letterSpacing="0.8" fontAssetId="0:301" name="Label" id="0:50">
+                <Fill name="Fill"><SolidColor colorValue="FF737373" name="Muted"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:50" text="SLEEP" name="Run"/>
+        </Text>
+        <Text x="135.5" y="90.5" sizingValue="autoWidth" wrapValue="noWrap" name="HRV Label">
+            <TextStylePaint fontSize="8" lineHeight="10" letterSpacing="0.8" fontAssetId="0:301" name="Label" id="0:51">
+                <Fill name="Fill"><SolidColor colorValue="FF737373" name="Muted"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:51" text="HRV" name="Run"/>
+        </Text>
+        <Text x="226.5" y="90.5" sizingValue="autoWidth" wrapValue="noWrap" name="RHR Label">
+            <TextStylePaint fontSize="8" lineHeight="10" letterSpacing="0.8" fontAssetId="0:301" name="Label" id="0:52">
+                <Fill name="Fill"><SolidColor colorValue="FF737373" name="Muted"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:52" text="RHR" name="Run"/>
+        </Text>
+        <Text x="312" y="90.5" sizingValue="autoWidth" wrapValue="noWrap" name="Form Label">
+            <TextStylePaint fontSize="8" lineHeight="10" letterSpacing="0.8" fontAssetId="0:301" name="Label" id="0:53">
+                <Fill name="Fill"><SolidColor colorValue="FF737373" name="Muted"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:53" text="FORM" name="Run"/>
+        </Text>
+
+        <!-- Chart: fitness over fatigue, both drawn on with a trim -->
+        <Shape x="20.5" y="117.5" name="Fitness" id="0:60">
+            <PointsPath isClosed="false" name="Path">
+                <StraightVertex x="0" y="80"/>
+                <StraightVertex x="21.5" y="78.5"/>
+                <StraightVertex x="44" y="76"/>
+                <StraightVertex x="64" y="75"/>
+                <StraightVertex x="84" y="73"/>
+                <StraightVertex x="106.5" y="72"/>
+                <StraightVertex x="129" y="70"/>
+                <StraightVertex x="149" y="69.5"/>
+                <StraightVertex x="169" y="67.5"/>
+                <StraightVertex x="191.5" y="65.5"/>
+                <StraightVertex x="211.5" y="64.5"/>
+                <StraightVertex x="231.5" y="62.5"/>
+                <StraightVertex x="254" y="60.5"/>
+                <StraightVertex x="274" y="59.5"/>
+                <StraightVertex x="296.5" y="57.5"/>
+                <StraightVertex x="319" y="55.5"/>
+                <StraightVertex x="338" y="54.5"/>
+            </PointsPath>
+            <Stroke thickness="2.25" join="round" name="Stroke">
+                <SolidColor colorValue="FF0A0A0A" name="Ink"/>
+                <TrimPath start="0" end="1" modeValue="sequential" name="Draw" id="0:61"/>
+            </Stroke>
+        </Shape>
+        <Shape x="20.5" y="117.5" name="Fatigue" id="0:62">
+            <PointsPath isClosed="false" name="Path">
+                <StraightVertex x="0" y="82"/>
+                <StraightVertex x="21.5" y="75.5"/>
+                <StraightVertex x="43" y="80"/>
+                <StraightVertex x="64" y="70"/>
+                <StraightVertex x="85.5" y="74.5"/>
+                <StraightVertex x="106.5" y="63.5"/>
+                <StraightVertex x="126.5" y="71"/>
+                <StraightVertex x="148" y="60"/>
+                <StraightVertex x="169" y="66"/>
+                <StraightVertex x="191.5" y="53.5"/>
+                <StraightVertex x="212.5" y="61.5"/>
+                <StraightVertex x="234" y="49.5"/>
+                <StraightVertex x="255" y="58"/>
+                <StraightVertex x="276.5" y="46"/>
+                <StraightVertex x="297.5" y="54.5"/>
+                <StraightVertex x="319" y="39.5"/>
+                <StraightVertex x="338" y="50.5"/>
+            </PointsPath>
+            <Stroke thickness="1.5" join="round" name="Stroke">
+                <SolidColor colorValue="FFA3A3A3" name="Grey"/>
+                <TrimPath start="0" end="1" modeValue="sequential" name="Draw" id="0:63"/>
+            </Stroke>
+        </Shape>
+        <Shape x="20.5" y="117.5" name="Chart Well">
+            <Rectangle width="338" height="110" originX="0" originY="0" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFFAFAFA" name="Neutral 50"/></Fill>
+        </Shape>
+
+        <!-- Legend -->
+        <Shape x="20.5" y="247.5" name="Fitness Swatch">
+            <Rectangle width="10" height="2" originX="0" originY="0" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FF0A0A0A" name="Ink"/></Fill>
+        </Shape>
+        <Text x="36" y="243.5" sizingValue="autoWidth" wrapValue="noWrap" name="Fitness Legend">
+            <TextStylePaint fontSize="8" lineHeight="10" letterSpacing="0.8" fontAssetId="0:301" name="Legend" id="0:70">
+                <Fill name="Fill"><SolidColor colorValue="FF737373" name="Muted"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:70" text="FITNESS 55" name="Run"/>
+        </Text>
+        <Shape x="103.5" y="247.5" name="Fatigue Swatch">
+            <Rectangle width="10" height="2" originX="0" originY="0" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFA3A3A3" name="Grey"/></Fill>
+        </Shape>
+        <Text x="119" y="243.5" sizingValue="autoWidth" wrapValue="noWrap" name="Fatigue Legend">
+            <TextStylePaint fontSize="8" lineHeight="10" letterSpacing="0.8" fontAssetId="0:301" name="Legend" id="0:71">
+                <Fill name="Fill"><SolidColor colorValue="FF737373" name="Muted"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:71" text="FATIGUE 58" name="Run"/>
+        </Text>
+
+        <!-- Card -->
+        <Shape name="Card">
+            <Rectangle x="0.5" y="0.5" width="378" height="274" originX="0" originY="0" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="White"/></Fill>
+            <Stroke thickness="1" name="Stroke"><SolidColor colorValue="FFE5E5E5" name="Neutral 200"/></Stroke>
+        </Shape>
+
+        <StateMachine name="Card" id="0:7">
+            <StateMachineLayer name="Reveal" id="0:8">
+                <AnyState x="0" y="-160"/>
+                <ExitState x="480" y="-160"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:12"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="0:200" id="0:12">
+                    <StateTransition stateToId="0:13">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:90-0:110" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="320" y="0" animationId="0:201" reset="true" id="0:13">
+                    <StateTransition stateToId="0:12">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:90-0:110" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <LinearAnimation duration="1" name="Idle" id="0:200">
+            <KeyedObject objectId="0:61"><KeyedProperty property="end"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:63"><KeyedProperty property="end"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:30"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:33"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF0FDF4" frame="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation duration="108" name="Reveal" id="0:201">
+            <KeyedObject objectId="0:61"><KeyedProperty property="end">
+                <KeyFrameDouble value="0" frame="0" interpolationType="hold"/>
+                <KeyFrameDouble value="0" frame="6" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.2" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="1" frame="60" interpolationType="linear"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:63"><KeyedProperty property="end">
+                <KeyFrameDouble value="0" frame="0" interpolationType="hold"/>
+                <KeyFrameDouble value="0" frame="21" interpolationType="cubic"><CubicEaseInterpolator x1="0.45" y1="0" x2="0.2" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="1" frame="78" interpolationType="linear"/>
+            </KeyedProperty></KeyedObject>
+            <!-- one blink, once the lines land -->
+            <KeyedObject objectId="0:30"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                <KeyFrameDouble value="1" frame="78" interpolationType="cubic"><CubicEaseInterpolator x1="0.4" y1="0" x2="0.6" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="0.25" frame="88" interpolationType="cubic"><CubicEaseInterpolator x1="0.4" y1="0" x2="0.6" y2="1"/></KeyFrameDouble>
+                <KeyFrameDouble value="1" frame="100" interpolationType="linear"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:33"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="FFF0FDF4" frame="0" interpolationType="hold"/>
+                <KeyFrameColor value="FFF0FDF4" frame="88" interpolationType="linear"/>
+                <KeyFrameColor value="FFDCFCE7" frame="94" interpolationType="linear"/>
+                <KeyFrameColor value="FFF0FDF4" frame="108" interpolationType="linear"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <FontAsset file="ABCWalterNeue-Extrafett-subset.ttf" name="ABC Walter Neue Extrafett" id="0:300"/>
+    <FontAsset file="ABCSimonMono-Regular-subset.ttf" name="ABC Simon Mono" id="0:301"/>
+
+    <ViewModel defaultInstanceId="0:91" name="Readiness" id="0:90">
+        <ViewModelPropertyString name="sleep" id="0:100"/>
+        <ViewModelPropertyString name="hrv" id="0:101"/>
+        <ViewModelPropertyString name="rhr" id="0:102"/>
+        <ViewModelPropertyString name="form" id="0:103"/>
+        <ViewModelPropertyBoolean name="play" id="0:110"/>
+        <ViewModelInstance exports="true" name="Default" id="0:91">
+            <ViewModelInstanceString propertyValue="8.4h" viewModelPropertyId="0:100"/>
+            <ViewModelInstanceString propertyValue="66" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="51" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceString propertyValue="−13" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:110"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

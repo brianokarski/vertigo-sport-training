@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { SiteNav } from "@/components/site/SiteNav";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { useEffect, useRef, useState } from "react";
 import { PFITZ_BASE_60_PLAN } from "@/data/training-plans/pfitz-base-60";
 import { SADDLES_2026_PLAN } from "@/data/training-plans/saddles-2026";
@@ -99,7 +100,7 @@ function WorkoutRow({ workout }: { workout: Workout }) {
           {workout.day}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-0.5">
+          <div className="flex flex-wrap items-center gap-2 mb-0.5">
             <WorkoutBadge type={workout.type} />
             {workout.distance && (
               <span className="text-[11px] text-neutral-500" style={{ fontFamily: 'var(--font-mono)' }}>
@@ -116,8 +117,8 @@ function WorkoutRow({ workout }: { workout: Workout }) {
 
       {/* Trail spec */}
       {workout.trail && (
-        <div className="ml-11 mt-2 p-3 bg-lime-50 border border-lime-200">
-          <div className="flex items-center gap-2 mb-1.5">
+        <div className="ml-0 sm:ml-11 mt-2 p-3 bg-lime-50 border border-lime-200">
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <span className="text-[10px] font-medium tracking-wide text-lime-800 uppercase" style={{ fontFamily: 'var(--font-mono)' }}>
               Trail Specs
             </span>
@@ -154,7 +155,7 @@ function WeekCard({ week, isCurrent, isPast, scrollRef }: { week: Week; isCurren
       {/* Collapsed header */}
       <button
         onClick={() => setOpen(!open)}
-        className="w-full text-left p-4 md:p-5 flex items-center gap-4 cursor-pointer"
+        className="w-full text-left p-4 md:p-5 flex items-center gap-3 md:gap-4 cursor-pointer"
       >
         {/* Week number */}
         <div className={`shrink-0 w-10 h-10 flex items-center justify-center border ${
@@ -170,18 +171,14 @@ function WeekCard({ week, isCurrent, isPast, scrollRef }: { week: Week; isCurren
               style={{ fontFamily: 'var(--font-mono)' }}>
               {week.phase.toUpperCase()}
             </span>
-            <span className="text-[12px] text-neutral-400" style={{ fontFamily: 'var(--font-mono)' }}>
+            <span className="whitespace-nowrap text-[12px] text-neutral-400" style={{ fontFamily: 'var(--font-mono)' }}>
               {week.dateRange}
+              {isPast && <span className="ml-2 text-[10px]">✓</span>}
             </span>
             {isCurrent && (
               <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-medium tracking-wide bg-neutral-900 text-white"
                 style={{ fontFamily: 'var(--font-mono)' }}>
                 CURRENT WEEK
-              </span>
-            )}
-            {isPast && (
-              <span className="text-[10px] text-neutral-400" style={{ fontFamily: 'var(--font-mono)' }}>
-                ✓
               </span>
             )}
           </div>
@@ -244,7 +241,7 @@ function ProgressBar({ completedWeeks, totalWeeks, complete, raceLabel }: {
 
   return (
     <div className="mb-10">
-      <div className="flex items-center justify-between mb-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2">
         <div className="label-uppercase">Progress</div>
         <div className="text-[12px] text-neutral-500" style={{ fontFamily: 'var(--font-mono)' }}>
           {complete
@@ -301,24 +298,24 @@ function PlanSection({ plan, label, globalOffset, currentGlobalIndex, completedW
           {plan.weeks[0]?.dateRange.split(' – ')[0]} – {plan.weeks[plan.weeks.length - 1]?.dateRange.split(' – ')[1]}
           {plan.race && ` • ${plan.race.name} (${plan.race.distance})`}
         </div>
-        <div className="flex flex-wrap gap-6 text-center">
+        <div className="grid grid-cols-2 gap-y-4 sm:flex sm:flex-wrap sm:gap-6 text-left sm:text-center">
           <div>
             <div className="heading-lg text-xl">{plan.weeks.length}</div>
             <div className="label-uppercase">Weeks</div>
           </div>
-          <div className="h-8 w-px bg-neutral-200" />
+          <div className="hidden sm:block h-8 w-px bg-neutral-200" />
           <div>
             <div className="heading-lg text-xl">{totalMiles.toLocaleString()}</div>
             <div className="label-uppercase">Miles</div>
           </div>
-          <div className="h-8 w-px bg-neutral-200" />
+          <div className="hidden sm:block h-8 w-px bg-neutral-200" />
           <div>
             <div className="heading-lg text-xl">{peakMiles}</div>
             <div className="label-uppercase">Peak MPW</div>
           </div>
           {peakVert > 0 && (
             <>
-              <div className="h-8 w-px bg-neutral-200" />
+              <div className="hidden sm:block h-8 w-px bg-neutral-200" />
               <div>
                 <div className="heading-lg text-xl text-lime-700">{peakVert.toLocaleString()}</div>
                 <div className="label-uppercase">Peak Vert</div>
@@ -330,15 +327,15 @@ function PlanSection({ plan, label, globalOffset, currentGlobalIndex, completedW
 
       {/* Phase Timeline */}
       <div className="mb-6">
-        <div className="flex gap-1">
+        <div className="grid grid-cols-2 gap-1 sm:flex">
           {phaseGroups.map(({ phase, startWk, endWk }) => {
             const pc = phaseColors[phase] ?? { bg: 'bg-neutral-100', text: 'text-neutral-800', border: 'border-neutral-300' };
             const span = endWk - startWk + 1;
             return (
               <div
                 key={`${phase}-${startWk}`}
-                className={`${pc.bg} ${pc.text} border ${pc.border} px-3 py-2 text-center`}
-                style={{ flex: span }}
+                className={`${pc.bg} ${pc.text} border ${pc.border} min-w-0 px-3 py-2 text-left sm:text-center sm:[flex:var(--span)]`}
+                style={{ "--span": span } as React.CSSProperties}
               >
                 <div className="text-[10px] font-medium tracking-wide uppercase truncate" style={{ fontFamily: 'var(--font-mono)' }}>
                   {phase}
@@ -403,27 +400,12 @@ export default function BaseBuildingPage() {
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
-      {/* Header */}
-      <header className="py-6 px-6 border-b border-neutral-200">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <Link href="/" className="text-[22px] tracking-tight text-neutral-900 hover:opacity-70 transition-opacity">
-            <span className="heading-lg">VERTIGO</span>
-            <span className="inline-block w-4"></span>
-            <span style={{ fontFamily: "'Van Dijk', serif", fontWeight: 400, fontStyle: "italic" }}>sport</span>
-          </Link>
-          <Link
-            href="/"
-            className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
-          >
-            ← Back
-          </Link>
-        </div>
-      </header>
+      <SiteNav />
 
-      <main className="max-w-5xl mx-auto px-6 py-12">
+      <main className="max-w-5xl mx-auto px-5 md:px-6 py-8 md:py-12">
         {/* Hero */}
-        <div className="py-12 mb-12">
-          <div className="flex items-center gap-3 mb-4">
+        <div className="py-8 mb-8 md:py-12 md:mb-12">
+          <div className="flex flex-wrap items-center gap-3 mb-4">
             <div className="label-uppercase">{basePlan.athlete} — {race.name} Training</div>
             {progress.status === 'complete' && (
               <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide border bg-green-100 text-green-700 border-green-300">
@@ -438,22 +420,22 @@ export default function BaseBuildingPage() {
           <div className="text-sm text-neutral-500 mb-6" style={{ fontFamily: 'var(--font-mono)' }}>
             {basePlan.weeks[0]?.dateRange.split(' – ')[0]} – {racePlan.weeks[racePlan.weeks.length - 1]?.dateRange.split(' – ')[1]}, 2026
           </div>
-          <div className="flex flex-wrap gap-6 text-center">
+          <div className="grid grid-cols-2 gap-y-5 sm:flex sm:flex-wrap sm:gap-6 text-left sm:text-center">
             <div>
               <div className="heading-lg text-2xl">{totalWeeks}</div>
               <div className="label-uppercase">Weeks</div>
             </div>
-            <div className="h-10 w-px bg-neutral-200" />
+            <div className="hidden sm:block h-10 w-px bg-neutral-200" />
             <div>
               <div className="heading-lg text-2xl">{totalMiles.toLocaleString()}</div>
               <div className="label-uppercase">Total Miles</div>
             </div>
-            <div className="h-10 w-px bg-neutral-200" />
+            <div className="hidden sm:block h-10 w-px bg-neutral-200" />
             <div>
               <div className="heading-lg text-2xl">50 mi</div>
               <div className="label-uppercase">Race</div>
             </div>
-            <div className="h-10 w-px bg-neutral-200" />
+            <div className="hidden sm:block h-10 w-px bg-neutral-200" />
             <div>
               <div className="heading-lg text-2xl">{raceDayShort}</div>
               <div className="label-uppercase">Race Day</div>
@@ -494,17 +476,8 @@ export default function BaseBuildingPage() {
         />
       </main>
 
-      {/* Footer */}
-      <footer className="mt-16 py-8 border-t border-neutral-200">
-        <div className="max-w-5xl mx-auto px-6 text-center">
-          <div className="text-[22px] tracking-tight text-neutral-900 mb-2">
-            <span className="heading-lg">VERTIGO</span>
-            <span className="inline-block w-4"></span>
-            <span style={{ fontFamily: "'Van Dijk', serif", fontWeight: 400, fontStyle: "italic" }}>sport</span>
-          </div>
-          <p className="label-uppercase">P.ositive M.ental A.ttitude</p>
-        </div>
-      </footer>
+      <div className="mt-4 md:mt-16" />
+      <SiteFooter />
     </div>
   );
 }

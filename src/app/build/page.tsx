@@ -1,10 +1,12 @@
 "use client";
+/* eslint-disable @typescript-eslint/no-explicit-any -- generated plan JSON is untyped (type Plan = any) */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { DatePicker } from "@/components/ui/date-picker";
 import { HIGDON_PROGRAMS, HIGDON_WEEKS, parseGoalTime, type HigdonDistance } from "@/lib/planEngine/methodologies/higdon";
 import type { HigdonLevel } from "@/lib/planEngine/types";
+import { SiteNav } from "@/components/site/SiteNav";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 type Plan = any;
 
@@ -187,6 +189,10 @@ export default function Home() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [syncResult, setSyncResult] = useState<any>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
+  const exportBarRef = useRef<HTMLDivElement>(null);
+  // Desktop sticky offsets: export bar sits under the site nav (only if the nav itself is sticky/fixed),
+  // and the week header sits flush under the export bar, whatever height it wraps to.
+  const [stickyTops, setStickyTops] = useState({ bar: 0, week: 80 });
 
   const [goal, setGoal] = useState<"base_building" | "race_training">("race_training");
   const [raceType, setRaceType] = useState("half_marathon");
@@ -579,9 +585,9 @@ export default function Home() {
     }
   }
 
-  const inputClass = "w-full border border-dashed border-neutral-300 bg-transparent px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900 placeholder:text-neutral-400";
-  const inputErrorClass = "w-full border border-dashed border-red-400 bg-red-50 px-3 py-2 text-sm outline-none transition-colors focus:border-red-600 placeholder:text-neutral-400";
-  const selectClass = "w-full border border-dashed border-neutral-300 bg-transparent px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900 cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%23737373%22%20d%3D%22M6%208L1%203h10z%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[right_0.5rem_center]";
+  const inputClass = "h-10 w-full border border-dashed border-neutral-300 bg-transparent px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900 placeholder:text-neutral-400";
+  const inputErrorClass = "h-10 w-full border border-dashed border-red-400 bg-red-50 px-3 py-2 text-sm outline-none transition-colors focus:border-red-600 placeholder:text-neutral-400";
+  const selectClass = "h-10 w-full border border-dashed border-neutral-300 bg-transparent px-3 py-2 text-sm outline-none transition-colors focus:border-neutral-900 cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%23737373%22%20d%3D%22M6%208L1%203h10z%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[right_0.5rem_center]";
 
   const FieldError = ({ field }: { field: string }) => {
     const err = fieldErrors[field];
@@ -626,58 +632,100 @@ export default function Home() {
     return `VERTIGO-SPORT-Training-Plan-${raceLabel}-${peakLabel}-${dateLabel}.${ext}`;
   };
 
+  useEffect(() => {
+    const bar = exportBarRef.current;
+    if (!bar) return;
+    const measure = () => {
+      const nav = document.querySelector("header");
+      const pos = nav ? getComputedStyle(nav).position : "";
+      const navH = nav && (pos === "sticky" || pos === "fixed") ? nav.getBoundingClientRect().height : 0;
+      setStickyTops({ bar: navH, week: navH + bar.getBoundingClientRect().height });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(bar);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [plan]);
+
+  // Calendar cell model — shared by the desktop grid and the stacked mobile list
+  type DayCell = {
+    key: string;
+    dayLabel: string;
+    dateStr: string;
+    kind: "rest" | "cross" | "race" | "workout";
+    name: string;
+    distance: string;
+    description?: string;
+    strength?: string;
+  };
+  const buildWeekCells = (w: any): DayCell[] => {
+    // Build a map from date string to workouts (array to support multiple per day)
+    const dateMap: Record<string, any[]> = {};
+    (w.days || []).forEach((d: any) => {
+      if (!dateMap[d.date]) dateMap[d.date] = [];
+      dateMap[d.date].push(d);
+    });
+    const [wsYear, wsMonth, wsDay] = (w.weekStartDate || "").split("-").map(Number);
+    return [0, 1, 2, 3, 4, 5, 6].map((dayIdx) => {
+      // Calculate the expected date for this slot
+      const slotDate = new Date(wsYear, wsMonth - 1, wsDay + dayIdx);
+      const slotDateISO = `${slotDate.getFullYear()}-${String(slotDate.getMonth() + 1).padStart(2, "0")}-${String(slotDate.getDate()).padStart(2, "0")}`;
+      const slotDateStr = `${String(slotDate.getMonth() + 1).padStart(2, "0")}-${String(slotDate.getDate()).padStart(2, "0")}`;
+      const base = { key: slotDateISO || `${w.weekIndex}-${dayIdx}`, dayLabel: dayLabels[dayIdx], dateStr: slotDateStr };
+      const workouts = dateMap[slotDateISO] || [];
+      if (workouts.length === 0) return { ...base, kind: "rest", name: "Rest", distance: "" };
+
+      // Primary workout (first non-strength workout, or first workout)
+      const primaryWorkout = workouts.find((x) => x.workoutType !== "strength") || workouts[0];
+      const strengthWorkout = workouts.find((x) => x.workoutType === "strength");
+      if (primaryWorkout.name === "Rest or Cross Train" && !strengthWorkout) {
+        return { ...base, kind: "cross", name: "Rest or Cross Train", distance: "" };
+      }
+      // Only show race day styling for RACE plans (not base building)
+      const isRaceDay = goal === "race_training" && (slotDateISO === endDate || (primaryWorkout.workoutType === "race" && !/tune-up/i.test(primaryWorkout.name ?? "")));
+      const distance = primaryWorkout.distance > 0 ? `${primaryWorkout.distance}${unit}` : "";
+      if (isRaceDay) return { ...base, kind: "race", name: "Race Day", distance };
+
+      // Display name: if strength exists, append "+ Strength" to run name
+      const cleanName = primaryWorkout.name?.replace(/\s*\(\d+\.?\d*mi\)/, "").replace(/\s*\(\d+\.?\d*km\)/, "");
+      return {
+        ...base,
+        kind: "workout",
+        name: strengthWorkout ? `${cleanName} + Strength` : cleanName,
+        distance,
+        description: primaryWorkout.description || undefined,
+        strength: strengthWorkout ? strengthWorkout.description ?? "" : undefined,
+      };
+    });
+  };
+
   return (
     <div className="min-h-screen bg-white text-neutral-900">
-      {/* Top Header */}
-      <header className="py-6 px-6 border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="text-[22px] tracking-tight text-neutral-900">
-            <span className="heading-lg">VERTIGO</span>
-            <span className="inline-block w-4"></span>
-            <span style={{ fontFamily: "'Van Dijk', serif", fontWeight: 400, fontStyle: "italic" }}>sport</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/2026-training-plan"
-              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
-            >
-              Sample Plan
-            </Link>
-            <Link
-              href="/knowledge"
-              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
-            >
-              Knowledge Base
-            </Link>
-            <Link
-              href="/connect"
-              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
-            >
-              Connect Claude
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteNav />
 
-      <main className="mx-auto max-w-7xl px-6 py-12">
+      <main className="mx-auto max-w-7xl px-5 md:px-6 py-8 md:py-12">
         {/* Hero */}
-        <div className="py-12 mb-12 text-center">
-          <h1 className="heading-xl text-[45px] md:text-[60px] lg:text-[75px] mb-4">
+        <div className="py-8 mb-8 md:py-12 md:mb-12 text-center">
+          <h1 className="heading-xl text-4xl md:text-5xl lg:text-6xl mb-4">
             DreamLab
           </h1>
-          <p className="text-neutral-500 text-lg max-w-4xl mx-auto">
-            Custom base-building and race training running plans based on proven methodologies.<br />
+          <p className="text-neutral-500 text-base md:text-lg max-w-4xl mx-auto">
+            Custom base-building and race training running plans based on proven methodologies.<br className="hidden md:block" />{" "}
             Build directly into Intervals.icu, or download calendar (.ics).
           </p>
         </div>
 
         <div className="max-w-2xl mx-auto">
           {/* Form */}
-          <div className="space-y-12">
+          <div className="space-y-10 md:space-y-12">
             {/* Goal */}
             <section>
               <div className="label-uppercase mb-6">Define Goal</div>
-              <div className="flex gap-4">
+              <div className="flex gap-3 md:gap-4">
                 <button
                   type="button"
                   onClick={() => setGoal("base_building")}
@@ -791,14 +839,14 @@ export default function Home() {
             <section>
               <div className="label-uppercase mb-6">Training Methodology</div>
               
-              <div className="flex flex-wrap gap-4 mb-4">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-4 mb-4">
                 {/* Pfitz (HR-based) */}
                 <button
                   type="button"
                   onClick={() => {
                     setStyle(goal === "base_building" ? "pfitz_base" : "pfitz_race");
                   }}
-                  className={`px-5 py-3 text-left border transition-all ${
+                  className={`px-4 sm:px-5 py-3 text-left border transition-all ${
                     style.startsWith("pfitz")
                       ? "bg-neutral-900 text-white border-neutral-900"
                       : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
@@ -814,7 +862,7 @@ export default function Home() {
                   onClick={() => {
                     setStyle(goal === "base_building" ? "daniels_base" : "daniels_2q");
                   }}
-                  className={`px-5 py-3 text-left border transition-all ${
+                  className={`px-4 sm:px-5 py-3 text-left border transition-all ${
                     style.startsWith("daniels")
                       ? "bg-neutral-900 text-white border-neutral-900"
                       : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
@@ -831,7 +879,7 @@ export default function Home() {
                     onClick={() => {
                       setStyle("swap_base");
                     }}
-                    className={`px-5 py-3 text-left border transition-all ${
+                    className={`px-4 sm:px-5 py-3 text-left border transition-all ${
                       style === "swap_base"
                         ? "bg-neutral-900 text-white border-neutral-900"
                         : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
@@ -849,7 +897,7 @@ export default function Home() {
                     onClick={() => {
                       setStyle("swap_50mi");
                     }}
-                    className={`px-5 py-3 text-left border transition-all ${
+                    className={`px-4 sm:px-5 py-3 text-left border transition-all ${
                       style === "swap_50mi"
                         ? "bg-neutral-900 text-white border-neutral-900"
                         : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
@@ -865,7 +913,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => setStyle("higdon")}
-                    className={`px-5 py-3 text-left border transition-all ${
+                    className={`px-4 sm:px-5 py-3 text-left border transition-all ${
                       style === "higdon"
                         ? "bg-neutral-900 text-white border-neutral-900"
                         : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
@@ -880,7 +928,7 @@ export default function Home() {
                 <button
                   type="button"
                   disabled
-                  className="px-5 py-3 text-left border border-dashed border-neutral-300 text-neutral-400 bg-neutral-50 cursor-not-allowed"
+                  className="px-4 sm:px-5 py-3 text-left border border-dashed border-neutral-300 text-neutral-400 bg-neutral-50 cursor-not-allowed"
                 >
                   <div className="heading-lg text-[13px]">Fitzgerald</div>
                   <div className="text-[10px] uppercase tracking-wide opacity-60">80/20 · Coming Soon</div>
@@ -890,7 +938,7 @@ export default function Home() {
                 <button
                   type="button"
                   disabled
-                  className="px-5 py-3 text-left border border-dashed border-neutral-300 text-neutral-400 bg-neutral-50 cursor-not-allowed"
+                  className="px-4 sm:px-5 py-3 text-left border border-dashed border-neutral-300 text-neutral-400 bg-neutral-50 cursor-not-allowed"
                 >
                   <div className="heading-lg text-[13px]">SWAP</div>
                   <div className="text-[10px] uppercase tracking-wide opacity-60">100K / 100mi · Coming Soon</div>
@@ -902,7 +950,7 @@ export default function Home() {
                   <div>
                     <div className="heading-lg text-[14px] text-neutral-900 mb-2">Pfitzinger Base Building</div>
                     <p className="text-sm text-neutral-600 leading-relaxed">
-                      From "Faster Road Racing" — focus on General Aerobic runs and Endurance development. 
+                      From &quot;Faster Road Racing&quot; — focus on General Aerobic runs and Endurance development. 
                       Long run = 35% of weekly volume. Minimal lactate threshold work (4-6%). 
                       Uses HR zones: Recovery, General Aerobic, Endurance, Lactate Threshold, VO2max.
                     </p>
@@ -913,7 +961,7 @@ export default function Home() {
                     <div className="heading-lg text-[14px] text-neutral-900 mb-2">Pfitzinger Race-Specific</div>
                     <p className="text-sm text-neutral-600 leading-relaxed">
                       More Lactate Threshold and VO2max work (12% of volume). Faster weekly ramp. 
-                      From "Advanced Marathoning" race prep phases. 
+                      From &quot;Advanced Marathoning&quot; race prep phases. 
                       Best for: experienced runners building toward a goal race.
                     </p>
                   </div>
@@ -922,7 +970,7 @@ export default function Home() {
                   <div>
                     <div className="heading-lg text-[14px] text-neutral-900 mb-2">Daniels Foundation Phase</div>
                     <p className="text-sm text-neutral-600 leading-relaxed">
-                      From "Daniels' Running Formula" — build aerobic base with E (Easy) pace runs and strides. 
+                      From &quot;Daniels&apos; Running Formula&quot; — build aerobic base with E (Easy) pace runs and strides. 
                       Minimal quality work. Establishes the foundation for harder training phases. 
                       Uses VDOT paces: E (Easy), L (Long), M (Marathon), T (Threshold), I (Interval), R (Repetition).
                     </p>
@@ -1005,10 +1053,10 @@ export default function Home() {
               )}
 
               {/* Not Sure Helper */}
-              <div className="mt-4 p-3 bg-white border border-neutral-200">
+              <div className="mt-4 px-3 bg-white border border-neutral-200">
                 <details className="text-sm">
-                  <summary className="heading-lg text-[12px] text-neutral-600 cursor-pointer uppercase tracking-wide">Not Sure?</summary>
-                  <div className="mt-3 text-neutral-600 leading-relaxed grid md:grid-cols-3 gap-4">
+                  <summary className="py-3.5 heading-lg text-[12px] text-neutral-600 cursor-pointer uppercase tracking-wide">Not Sure?</summary>
+                  <div className="pb-4 text-neutral-600 leading-relaxed grid md:grid-cols-3 gap-4">
                     <div>
                       <p className="mb-2"><strong className="text-neutral-900">New to structured training?</strong></p>
                       <p>Start with <strong>Pfitz</strong> — uses heart rate zones from your watch for flexible pacing.</p>
@@ -1098,7 +1146,7 @@ export default function Home() {
             {/* Training Setup */}
             <section>
               <div className="label-uppercase mb-6">Training Setup</div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-6 md:gap-6 mb-8 items-end">
                 <div>
                   <label className="label-uppercase block mb-2">Unit</label>
                   <select value={unit} onChange={(e) => setUnit(e.target.value as any)} className={selectClass}>
@@ -1109,8 +1157,8 @@ export default function Home() {
                 <div>
                   <label className="label-uppercase block mb-2">
                     Peak Weekly Miles
-                    {style === "swap_50mi" && <span className="text-[10px] text-neutral-400 ml-2 font-normal">(Flexible: 18-101mi based on approach)</span>}
-                    {style === "higdon" && <span className="text-[10px] text-neutral-400 ml-2 font-normal">(Set by program level)</span>}
+                    {style === "swap_50mi" && <span className="block md:inline text-[10px] text-neutral-400 md:ml-2 font-normal normal-case tracking-normal">(Flexible: 18-101mi based on approach)</span>}
+                    {style === "higdon" && <span className="block md:inline text-[10px] text-neutral-400 md:ml-2 font-normal normal-case tracking-normal">(Set by program level)</span>}
                   </label>
                   <input 
                     type="text" 
@@ -1153,7 +1201,7 @@ export default function Home() {
                   Rest Days
                   {isPrescribed && <span className="text-[10px] text-neutral-400 ml-2 font-normal">(Prescribed in plan)</span>}
                 </label>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5 sm:gap-2">
                   {dayLabels.map((label, idx) => {
                     const on = restDays.includes(idx);
                     const disabled = isPrescribed;
@@ -1163,7 +1211,9 @@ export default function Home() {
                         type="button"
                         onClick={() => !disabled && toggleRestDay(idx)}
                         disabled={disabled}
-                        className={`w-10 h-10 text-xs font-medium border transition-all ${
+                        aria-label={label}
+                        aria-pressed={on}
+                        className={`flex-1 sm:flex-none sm:w-10 h-10 text-xs font-medium border transition-all ${
                           disabled
                             ? "bg-neutral-100 text-neutral-400 border-neutral-200 cursor-not-allowed"
                             : on
@@ -1184,7 +1234,7 @@ export default function Home() {
                   type="button"
                   onClick={() => style !== "swap_50mi" && style !== "swap_base" && setPreferTrailsOnWeekend(!preferTrailsOnWeekend)}
                   disabled={isPrescribed || style === "swap_base"}
-                  className={`w-10 h-5 rounded-full transition-colors ${
+                  className={`relative shrink-0 w-10 h-5 rounded-full transition-colors before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] ${
                     isPrescribed || style === "swap_base"
                       ? "bg-neutral-200 opacity-50 cursor-not-allowed" 
                       : preferTrailsOnWeekend ? "bg-neutral-900" : "bg-neutral-200"
@@ -1206,7 +1256,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => setIncludeStrength(!includeStrength)}
-                    className={`w-10 h-5 rounded-full transition-colors ${
+                    className={`relative shrink-0 w-10 h-5 rounded-full transition-colors before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] ${
                       includeStrength ? "bg-neutral-900" : "bg-neutral-200"
                     }`}
                   >
@@ -1221,13 +1271,13 @@ export default function Home() {
                 
                 {includeStrength && (
                   <div className="pt-3 border-t border-neutral-200">
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <label className="label-uppercase">Sessions per week</label>
                       <div className="flex gap-2">
                         <button
                           type="button"
                           onClick={() => setStrengthDaysPerWeek(1)}
-                          className={`px-3 py-1 text-xs border ${
+                          className={`h-10 md:h-auto px-4 md:px-3 md:py-1 text-xs border ${
                             strengthDaysPerWeek === 1
                               ? "bg-neutral-900 text-white border-neutral-900"
                               : "bg-white text-neutral-600 border-neutral-200"
@@ -1238,7 +1288,7 @@ export default function Home() {
                         <button
                           type="button"
                           onClick={() => setStrengthDaysPerWeek(2)}
-                          className={`px-3 py-1 text-xs border ${
+                          className={`h-10 md:h-auto px-4 md:px-3 md:py-1 text-xs border ${
                             strengthDaysPerWeek === 2
                               ? "bg-neutral-900 text-white border-neutral-900"
                               : "bg-white text-neutral-600 border-neutral-200"
@@ -1274,7 +1324,7 @@ export default function Home() {
                       : "SWAP uses percentage of Max HR for intensity. Enter your Max HR to calculate your training zones."}
                   </p>
                   
-                  <div className="flex items-center gap-4 mb-6">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
                     <label className="label-uppercase">Your Max Heart Rate</label>
                     <div className="flex items-center gap-2">
                       <input 
@@ -1283,15 +1333,15 @@ export default function Home() {
                         value={maxHR}
                         onChange={(e) => { setMaxHR(e.target.value.replace(/[^0-9]/g, "")); clearError("maxHR"); }}
                         placeholder="185"
-                        className={`w-20 border border-dashed ${fieldErrors.maxHR ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
+                        className={`h-10 w-20 border border-dashed ${fieldErrors.maxHR ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
                       />
                       <span className="text-sm text-neutral-600">bpm</span>
                     </div>
-                    <span className="text-xs text-neutral-400">(Don't know? 220 - your age is a rough estimate)</span>
+                    <span className="w-full md:w-auto text-xs text-neutral-400">(Don&apos;t know? 220 - your age is a rough estimate)</span>
                   </div>
                   
                   {pfitzZones && (
-                    <div className="grid grid-cols-5 gap-3">
+                    <div className="grid grid-cols-3 md:grid-cols-5 gap-2 md:gap-3">
                       {[
                         { label: "Recovery", pct: pfitzZones.recovery.pct, bpm: pfitzZones.recovery.bpm },
                         { label: "Gen Aerobic", pct: pfitzZones.generalAerobic.pct, bpm: pfitzZones.generalAerobic.bpm },
@@ -1313,12 +1363,12 @@ export default function Home() {
               {/* Daniels: VDOT based */}
               {intensitySystem === "vdot" && (
                 <div className="p-4 bg-neutral-50 border border-neutral-200">
-                  <div className="heading-lg text-[14px] text-neutral-900 mb-2">Jack Daniels' VDOT System</div>
+                  <div className="heading-lg text-[14px] text-neutral-900 mb-2">Jack Daniels&apos; VDOT System</div>
                   <p className="text-sm text-neutral-600 leading-relaxed mb-4">
                     VDOT represents your current running fitness. Enter your score or calculate it from a recent race.
                   </p>
                   
-                  <div className="grid grid-cols-2 gap-6 mb-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     {/* Direct VDOT entry */}
                     <div>
                       <label className="label-uppercase block mb-2">Enter VDOT directly</label>
@@ -1329,7 +1379,7 @@ export default function Home() {
                           value={vdot}
                           onChange={(e) => { setVdot(e.target.value.replace(/[^0-9.]/g, "")); clearError("vdot"); }}
                           placeholder="45"
-                          className={`w-20 border border-dashed ${fieldErrors.vdot ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
+                          className={`h-10 w-20 border border-dashed ${fieldErrors.vdot ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
                         />
                         <span className="text-xs text-neutral-400">(30-85)</span>
                       </div>
@@ -1338,11 +1388,11 @@ export default function Home() {
                     {/* Calculate from race */}
                     <div>
                       <label className="label-uppercase block mb-2">Or calculate from a recent race</label>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <select
                           value={raceDistanceForVdot}
                           onChange={(e) => setRaceDistanceForVdot(e.target.value)}
-                          className="border border-neutral-200 px-2 py-2 text-sm outline-none"
+                          className="h-10 border border-neutral-200 px-2 py-2 text-sm outline-none"
                         >
                           <option value="5k">5K</option>
                           <option value="10k">10K</option>
@@ -1354,7 +1404,7 @@ export default function Home() {
                           value={raceTimeForVdot}
                           onChange={(e) => setRaceTimeForVdot(e.target.value)}
                           placeholder="22:30"
-                          className="w-24 border border-dashed border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900"
+                          className="h-10 w-24 border border-dashed border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-900"
                         />
                         <button
                           type="button"
@@ -1362,7 +1412,7 @@ export default function Home() {
                             const v = calculateVdotFromRace(raceDistanceForVdot, raceTimeForVdot);
                             if (v) setVdot(v);
                           }}
-                          className="px-3 py-2 text-xs bg-neutral-900 text-white hover:bg-neutral-800"
+                          className="h-10 px-4 text-xs bg-neutral-900 text-white hover:bg-neutral-800"
                         >
                           Calculate
                         </button>
@@ -1371,7 +1421,7 @@ export default function Home() {
                   </div>
                   
                   {vdot && Number(vdot) >= 30 && Number(vdot) <= 85 && (
-                    <div className="grid grid-cols-5 gap-3">
+                    <div className="grid grid-cols-3 md:grid-cols-5 gap-2 md:gap-3">
                       {[
                         { label: "Easy", pace: paceEasy },
                         { label: "Marathon", pace: paceMarathon },
@@ -1403,19 +1453,19 @@ export default function Home() {
                       Easy and long runs use 65-75% of max HR (from your Intervals.icu settings).
                       Enter a goal finish time to set exact race-pace, 10K and 5K targets; leave it blank to use heart rate for those too.
                     </p>
-                    <div className="flex items-center gap-4 mb-6">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
                       <label className="label-uppercase">Goal {raceType === "marathon" ? "Marathon" : "Half"} Time</label>
                       <input
                         type="text"
                         value={goalTime}
                         onChange={(e) => { setGoalTime(e.target.value.replace(/[^0-9:]/g, "")); clearError("goalTime"); }}
                         placeholder={raceType === "marathon" ? "3:45:00" : "1:59:00"}
-                        className={`w-28 border border-dashed ${fieldErrors.goalTime ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
+                        className={`h-10 w-28 border border-dashed ${fieldErrors.goalTime ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
                       />
                       <span className="text-xs text-neutral-400">(optional)</span>
                     </div>
                     <FieldError field="goalTime" />
-                    <div className="grid grid-cols-4 gap-3">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
                       {[
                         { label: "Easy / Long", value: "65-75%", sub: "max HR" },
                         { label: "Race Pace", value: paceAt(raceKm), sub: `/${unit}` },
@@ -1442,7 +1492,7 @@ export default function Home() {
                     This is roughly the HR you could sustain for a 1-hour all-out effort, or your average HR from a 30-minute time trial.
                   </p>
                   
-                  <div className="flex items-center gap-4 mb-6">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
                     <label className="label-uppercase">Your LTHR</label>
                     <div className="flex items-center gap-2">
                       <input 
@@ -1451,14 +1501,14 @@ export default function Home() {
                         value={lthr}
                         onChange={(e) => { setLthr(e.target.value.replace(/[^0-9]/g, "")); clearError("lthr"); }}
                         placeholder="175"
-                        className={`w-20 border border-dashed ${fieldErrors.lthr ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
+                        className={`h-10 w-20 border border-dashed ${fieldErrors.lthr ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
                       />
                       <span className="text-sm text-neutral-600">bpm</span>
                     </div>
                   </div>
                   
                   {eightyTwentyZones && (
-                    <div className="grid grid-cols-5 gap-3">
+                    <div className="grid grid-cols-3 md:grid-cols-5 gap-2 md:gap-3">
                       {[
                         { label: "Zone 1", pct: eightyTwentyZones.zone1.pct, bpm: eightyTwentyZones.zone1.bpm },
                         { label: "Zone 2", pct: eightyTwentyZones.zone2.pct, bpm: eightyTwentyZones.zone2.bpm },
@@ -1507,14 +1557,17 @@ export default function Home() {
         {/* Calendar Preview */}
         {plan && (
           <>
-          <section ref={calendarRef} className="mt-20 scroll-mt-8">
-            {/* Sticky Export Bar */}
-            <div className="sticky top-0 z-50 bg-white border-b border-neutral-200 py-3 -mx-6 px-6">
-              <div className="flex flex-wrap items-center gap-6">
+          <section ref={calendarRef} className="mt-16 md:mt-20 scroll-mt-8">
+            {/* Export Bar — stacked block on mobile, sticky single row on desktop */}
+            <div
+              ref={exportBarRef}
+              style={{ top: stickyTops.bar }}
+              className="bg-white border border-neutral-200 p-4 lg:sticky lg:z-50 lg:border-x-0 lg:border-t-0 lg:-mx-6 lg:px-6 lg:py-3">
+              <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-6">
                 {/* Download */}
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="label-uppercase">Download</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="label-uppercase w-full lg:w-auto">Download</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -1529,7 +1582,7 @@ export default function Home() {
                         a.download = generateFilename("csv");
                         a.click();
                       }}
-                      className="heading-lg h-9 px-4 text-[12px] border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
+                      className="heading-lg flex-1 lg:flex-none h-10 lg:h-9 px-4 text-[12px] border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
                     >
                       CSV
                     </button>
@@ -1552,7 +1605,7 @@ export default function Home() {
                         a.download = generateFilename("ics");
                         a.click();
                       }}
-                      className="heading-lg h-9 px-4 text-[12px] border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
+                      className="heading-lg flex-1 lg:flex-none h-10 lg:h-9 px-4 text-[12px] border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
                     >
                       Calendar (.ics)
                     </button>
@@ -1560,30 +1613,30 @@ export default function Home() {
                   <p className="text-[10px] text-neutral-400 mt-1">Import to Google Calendar, Apple Calendar, or Outlook</p>
                 </div>
 
-                <div className="h-10 w-px bg-neutral-200" />
+                <div className="h-px w-full bg-neutral-200 lg:h-10 lg:w-px" />
 
                 {/* Intervals.icu Sync */}
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="label-uppercase whitespace-nowrap">Build Plan on Intervals.icu</span>
+                <div className="lg:flex-1 min-w-0">
+                  <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
+                    <span className="label-uppercase w-full lg:w-auto whitespace-nowrap">Build Plan on Intervals.icu</span>
                     <input
                       value={athleteId}
                       onChange={(e) => { setAthleteId(e.target.value); clearError("athleteId"); }}
                       placeholder="Athlete ID"
-                      className={`h-9 w-28 text-[12px] border border-dashed ${fieldErrors.athleteId ? "border-red-400 bg-red-50" : "border-neutral-300"} px-3 outline-none`}
+                      className={`h-10 lg:h-9 min-w-0 grow basis-[calc(50%-4px)] lg:grow-0 lg:basis-auto lg:w-28 text-[16px] lg:text-[12px] border border-dashed ${fieldErrors.athleteId ? "border-red-400 bg-red-50" : "border-neutral-300"} px-3 outline-none`}
                     />
                     <input
                       type="password"
                       value={apiKey}
                       onChange={(e) => { setApiKey(e.target.value); clearError("apiKey"); }}
                       placeholder="API Key"
-                      className={`h-9 flex-1 min-w-[100px] text-[12px] border border-dashed ${fieldErrors.apiKey ? "border-red-400 bg-red-50" : "border-neutral-300"} px-3 outline-none`}
+                      className={`h-10 lg:h-9 min-w-0 grow basis-[calc(50%-4px)] lg:basis-auto lg:flex-1 lg:min-w-[100px] text-[16px] lg:text-[12px] border border-dashed ${fieldErrors.apiKey ? "border-red-400 bg-red-50" : "border-neutral-300"} px-3 outline-none`}
                     />
                     <button
                       type="button"
                       onClick={() => syncToIntervals("upsert")}
                       disabled={busy !== null}
-                      className="heading-lg h-9 px-4 text-[12px] border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all disabled:opacity-50"
+                      className="heading-lg h-10 lg:h-9 grow basis-[calc(50%-4px)] lg:grow-0 lg:basis-auto px-4 text-[12px] border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all disabled:opacity-50"
                     >
                       {busy === "sync" ? "..." : "Sync"}
                     </button>
@@ -1591,14 +1644,17 @@ export default function Home() {
                       type="button"
                       onClick={() => syncToIntervals("replace")}
                       disabled={busy !== null}
-                      className="heading-lg h-9 px-4 text-[12px] border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all disabled:opacity-50"
+                      className="heading-lg h-10 lg:h-9 grow basis-[calc(50%-4px)] lg:grow-0 lg:basis-auto px-4 text-[12px] border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all disabled:opacity-50"
                     >
                       Replace
                     </button>
                     {syncResult && (
-                      <span className="text-green-600 text-[11px]">✓ {syncResult.createdCount} synced</span>
+                      <span className="w-full lg:w-auto whitespace-nowrap text-green-600 text-[11px]">✓ {syncResult.createdCount} synced</span>
                     )}
                   </div>
+                  {(fieldErrors.athleteId || fieldErrors.apiKey) && (
+                    <p className="text-[11px] text-red-500 mt-1">Athlete ID and API Key are both required to sync.</p>
+                  )}
                   <p className="text-[10px] text-neutral-400 mt-1">
                     Athlete ID is in your Intervals.icu URL (e.g. intervals.icu/athlete/<strong>i12345</strong>). API Key at <a href="https://intervals.icu/settings" target="_blank" rel="noopener noreferrer" className="underline">intervals.icu/settings</a> → Developer Settings.
                   </p>
@@ -1608,8 +1664,8 @@ export default function Home() {
 
             <div className="heading-lg text-[18px] pt-8 pb-6">Protocol Schedule</div>
 
-            {/* Week header - sticky below export bar */}
-            <div className="sticky top-[76px] z-40 bg-white border-b border-neutral-200 -mx-6 px-6 py-2">
+            {/* Week header - sticky below export bar (desktop grid only) */}
+            <div style={{ top: stickyTops.week }} className="hidden lg:block sticky z-40 bg-white border-b border-neutral-200 -mx-6 px-6 py-2">
               <div className="grid grid-cols-8 gap-2">
                 <div className="label-uppercase">Week</div>
                 {dayLabels.map((d) => (
@@ -1618,132 +1674,168 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Weeks */}
-            <div className="space-y-2">
-              {plan.weeks.map((w: any) => {
-                // Build a map from date string to workouts (array to support multiple per day)
-                const dateMap: Record<string, any[]> = {};
-                w.days.forEach((d: any) => {
-                  if (!dateMap[d.date]) dateMap[d.date] = [];
-                  dateMap[d.date].push(d);
-                });
+            {/* Weeks — desktop: 8-column grid */}
+            <div className="hidden lg:block space-y-2">
+              {plan.weeks.map((w: any) => (
+                <div key={w.weekIndex} className="grid grid-cols-8 gap-2">
+                  {/* Week label */}
+                  <div className="border border-neutral-200 p-3">
+                    <div className="heading-lg text-[15px] text-neutral-900">W{w.weekIndex}</div>
+                    <div className="heading-lg text-[15px] text-neutral-400 mt-1">{w.targetDistance}{unit}</div>
+                  </div>
 
-                // Parse weekStartDate
-                const weekStartStr = w.weekStartDate || "";
-                const [wsYear, wsMonth, wsDay] = weekStartStr.split("-").map(Number);
-
-                return (
-                  <div key={w.weekIndex} className="grid grid-cols-8 gap-2">
-                    {/* Week label */}
-                    <div className="border border-neutral-200 p-3">
-                      <div className="heading-lg text-[15px] text-neutral-900">W{w.weekIndex}</div>
-                      <div className="heading-lg text-[15px] text-neutral-400 mt-1">{w.targetDistance}{unit}</div>
-                    </div>
-
-                    {/* Days */}
-                    {[0, 1, 2, 3, 4, 5, 6].map((dayIdx) => {
-                      // Calculate the expected date for this slot
-                      const slotDate = new Date(wsYear, wsMonth - 1, wsDay + dayIdx);
-                      const slotDateISO = `${slotDate.getFullYear()}-${String(slotDate.getMonth() + 1).padStart(2, "0")}-${String(slotDate.getDate()).padStart(2, "0")}`;
-                      const slotDateStr = `${String(slotDate.getMonth() + 1).padStart(2, "0")}-${String(slotDate.getDate()).padStart(2, "0")}`;
-                      
-                      // Find workouts by date match (can be multiple per day)
-                      const workouts = dateMap[slotDateISO] || [];
-                      
-                      if (workouts.length === 0) {
-                        return (
-                          <div key={dayIdx} className="border border-neutral-200 bg-neutral-100 p-3 min-h-[100px]">
-                            <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{slotDateStr}</div>
-                            <div className="heading-lg text-[15px] text-neutral-900">Rest</div>
-                          </div>
-                        );
-                      }
-                      
-                      // Get the primary workout (first non-strength workout, or first workout)
-                      const primaryWorkout = workouts.find(w => w.workoutType !== "strength") || workouts[0];
-                      const strengthWorkout = workouts.find(w => w.workoutType === "strength");
-                      
-                      // Special case: Rest or Cross Train - looks like rest day but with blue text
-                      const isRestOrCrossTrain = primaryWorkout.name === "Rest or Cross Train";
-                      if (isRestOrCrossTrain && !strengthWorkout) {
-                        return (
-                          <div key={dayIdx} className="border border-neutral-200 bg-neutral-100 p-3 min-h-[100px]">
-                            <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{slotDateStr}</div>
-                            <div className="heading-lg text-[15px]" style={{ color: '#0000ff' }}>Rest or Cross Train</div>
-                          </div>
-                        );
-                      }
-                      
-                      // Only show race day styling for RACE plans (not base building)
-                      const isRaceDay = goal === "race_training" && (slotDateISO === endDate || (primaryWorkout.workoutType === "race" && !/tune-up/i.test(primaryWorkout.name ?? "")));
-                      
-                      if (isRaceDay) {
-                        const raceDistance = primaryWorkout.distance > 0 ? `${primaryWorkout.distance}${unit}` : "";
-                        return (
-                          <div
-                            key={slotDateISO}
-                            className="border border-red-300 bg-red-50 p-3 min-h-[100px] h-full flex flex-col"
-                          >
-                            <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{slotDateStr}</div>
-                            <div className="heading-lg text-[15px] leading-tight text-red-600">
-                              Race Day
-                            </div>
-                            {raceDistance && (
-                              <div className="heading-lg text-[15px] leading-tight text-red-600 mt-1">{raceDistance}</div>
-                            )}
-                            {/* Message fills remaining space and centers */}
-                            <div className="flex-1 flex items-center justify-center mt-2 p-2 bg-red-100 border border-red-300">
-                              <div className="heading-lg text-[15px] leading-relaxed text-red-600 text-center">
-                                GOOD LUCK<br />
-                                HAVE FUN<br />
-                                DON'T DIE
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      }
-                      
-                      // Build display name: if strength exists, append "+ Strength" to run name
-                      const displayName = strengthWorkout 
-                        ? `${primaryWorkout.name?.replace(/\s*\(\d+\.?\d*mi\)/, "").replace(/\s*\(\d+\.?\d*km\)/, "")} + Strength`
-                        : primaryWorkout.name?.replace(/\s*\(\d+\.?\d*mi\)/, "").replace(/\s*\(\d+\.?\d*km\)/, "");
-                      
+                  {/* Days */}
+                  {buildWeekCells(w).map((c) => {
+                    if (c.kind === "rest") {
+                      return (
+                        <div key={c.key} className="border border-neutral-200 bg-neutral-100 p-3 min-h-[100px]">
+                          <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{c.dateStr}</div>
+                          <div className="heading-lg text-[15px] text-neutral-900">Rest</div>
+                        </div>
+                      );
+                    }
+                    if (c.kind === "cross") {
+                      return (
+                        <div key={c.key} className="border border-neutral-200 bg-neutral-100 p-3 min-h-[100px]">
+                          <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{c.dateStr}</div>
+                          <div className="heading-lg text-[15px]" style={{ color: '#0000ff' }}>Rest or Cross Train</div>
+                        </div>
+                      );
+                    }
+                    if (c.kind === "race") {
                       return (
                         <div
-                          key={slotDateISO}
-                          className="border border-neutral-200 p-3 min-h-[100px] flex flex-col gap-2"
+                          key={c.key}
+                          className="border border-red-300 bg-red-50 p-3 min-h-[100px] h-full flex flex-col"
                         >
-                          <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{slotDateStr}</div>
-                          
-                          {/* Primary workout box */}
-                          <div className="flex-1">
-                            <div className="heading-lg text-[15px] leading-tight text-neutral-900">
-                              {displayName}
-                            </div>
-                            {primaryWorkout.distance > 0 && (
-                              <div className="heading-lg text-[15px] text-neutral-900 mt-1">{primaryWorkout.distance}{unit}</div>
-                            )}
-                            {/* Notes revealed on yellow */}
-                            {primaryWorkout.description && (
-                              <div className="mt-2 p-2 bg-amber-50 border border-amber-200">
-                                <pre className="text-[9px] text-amber-700 whitespace-pre-wrap leading-relaxed" style={{ fontFamily: 'var(--font-mono)' }}>
-                                  {primaryWorkout.description}
-                                </pre>
-                              </div>
-                            )}
+                          <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{c.dateStr}</div>
+                          <div className="heading-lg text-[15px] leading-tight text-red-600">
+                            Race Day
                           </div>
-                          
-                          {/* Strength workout box (same amber/orange styling as run notes) */}
-                          {strengthWorkout && (
+                          {c.distance && (
+                            <div className="heading-lg text-[15px] leading-tight text-red-600 mt-1">{c.distance}</div>
+                          )}
+                          {/* Message fills remaining space and centers */}
+                          <div className="flex-1 flex items-center justify-center mt-2 p-2 bg-red-100 border border-red-300">
+                            <div className="heading-lg text-[15px] leading-relaxed text-red-600 text-center">
+                              GOOD LUCK<br />
+                              HAVE FUN<br />
+                              DON&apos;T DIE
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div
+                        key={c.key}
+                        className="border border-neutral-200 p-3 min-h-[100px] flex flex-col gap-2"
+                      >
+                        <div className="text-[10px] text-neutral-400 mb-1" style={{ fontFamily: 'var(--font-mono)' }}>{c.dateStr}</div>
+                        
+                        {/* Primary workout box */}
+                        <div className="flex-1">
+                          <div className="heading-lg text-[15px] leading-tight text-neutral-900">
+                            {c.name}
+                          </div>
+                          {c.distance && (
+                            <div className="heading-lg text-[15px] text-neutral-900 mt-1">{c.distance}</div>
+                          )}
+                          {/* Notes revealed on yellow */}
+                          {c.description && (
                             <div className="mt-2 p-2 bg-amber-50 border border-amber-200">
-                              <pre className="text-[9px] text-amber-700 whitespace-pre-wrap leading-relaxed" style={{ fontFamily: 'var(--font-mono)' }}>
-                                {strengthWorkout.description}
+                              <pre className="text-[9px] text-amber-700 whitespace-pre-wrap break-words leading-relaxed" style={{ fontFamily: 'var(--font-mono)' }}>
+                                {c.description}
                               </pre>
                             </div>
                           )}
                         </div>
-                      );
-                    })}
+                        
+                        {/* Strength workout box (same amber/orange styling as run notes) */}
+                        {c.strength !== undefined && (
+                          <div className="mt-2 p-2 bg-amber-50 border border-amber-200">
+                            <pre className="text-[9px] text-amber-700 whitespace-pre-wrap break-words leading-relaxed" style={{ fontFamily: 'var(--font-mono)' }}>
+                              {c.strength}
+                            </pre>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+
+            {/* Weeks — mobile/tablet: each week is a block, days stacked as rows */}
+            <div className="lg:hidden space-y-4">
+              {plan.weeks.map((w: any) => {
+                const cells = buildWeekCells(w);
+                return (
+                  <div key={w.weekIndex} className="border border-neutral-200">
+                    <div className="flex items-center justify-between gap-3 px-4 py-3 bg-neutral-50 border-b border-neutral-200">
+                      <div className="flex items-baseline gap-3 min-w-0">
+                        <span className="heading-lg text-[18px] text-neutral-900">W{w.weekIndex}</span>
+                        <span className="font-mono text-[11px] text-neutral-400 truncate">
+                          {cells[0]?.dateStr} → {cells[6]?.dateStr}
+                        </span>
+                      </div>
+                      <span className="heading-lg text-[15px] text-neutral-500 shrink-0">{w.targetDistance}{unit}</span>
+                    </div>
+                    <div className="divide-y divide-neutral-200">
+                      {cells.map((c) => {
+                        const isRest = c.kind === "rest" || c.kind === "cross";
+                        const isRace = c.kind === "race";
+                        const notes = [c.description, c.strength].filter((n): n is string => !!n);
+                        return (
+                          <div
+                            key={c.key}
+                            className={`flex gap-3 px-4 py-3 ${isRest ? "bg-neutral-100" : isRace ? "bg-red-50" : "bg-white"}`}
+                          >
+                            <div className="w-11 shrink-0 pt-0.5">
+                              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-900">{c.dayLabel}</div>
+                              <div className="font-mono text-[10px] text-neutral-400 mt-0.5">{c.dateStr}</div>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-3">
+                                <div
+                                  className={`heading-lg text-[15px] ${isRace ? "text-red-600" : "text-neutral-900"}`}
+                                  style={c.kind === "cross" ? { color: "#0000ff" } : undefined}
+                                >
+                                  {c.name}
+                                </div>
+                                {c.distance && (
+                                  <div className={`heading-lg text-[15px] shrink-0 ${isRace ? "text-red-600" : "text-neutral-900"}`}>
+                                    {c.distance}
+                                  </div>
+                                )}
+                              </div>
+                              {isRace && (
+                                <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-red-600 mt-1.5">
+                                  Good luck · have fun · don&apos;t die
+                                </div>
+                              )}
+                              {notes.length > 0 && (
+                                <details className="group mt-1">
+                                  <summary className="inline-flex h-10 items-center gap-2 cursor-pointer list-none font-mono text-[10px] uppercase tracking-[0.08em] text-amber-700 [&::-webkit-details-marker]:hidden">
+                                    <span className="inline-block w-3 text-center text-[13px] leading-none transition-transform group-open:rotate-45">+</span>
+                                    Notes
+                                  </summary>
+                                  <div className="space-y-2">
+                                    {notes.map((n, i) => (
+                                      <div key={i} className="p-2.5 bg-amber-50 border border-amber-200">
+                                        <pre className="font-mono text-[11px] text-amber-700 whitespace-pre-wrap break-words leading-relaxed">
+                                          {n}
+                                        </pre>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </details>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 );
               })}
@@ -1752,7 +1844,7 @@ export default function Home() {
             {/* BASE COMPLETE banner for base building plans */}
             {goal === "base_building" && (
               <div className="mt-4 p-6 bg-green-50 border border-green-400">
-                <div className="grid grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
                   {/* Left column */}
                   <div className="flex flex-col items-center justify-center text-center">
                     <div className="heading-lg text-[18px] text-green-700">BASE COMPLETE</div>
@@ -1762,7 +1854,7 @@ export default function Home() {
                   {/* Right column */}
                   <div className="flex flex-col items-center justify-center text-center">
                     <div className="text-sm text-green-600">
-                      Congratulations — you've built a strong aerobic foundation at {peak}{unit}/week.
+                      Congratulations — you&apos;ve built a strong aerobic foundation at {peak}{unit}/week.
                     </div>
                     <div className="text-sm text-green-600 mt-2">
                       Next Steps: Take a recovery week (50% volume) then make a race plan!
@@ -1829,7 +1921,8 @@ export default function Home() {
               
               
               return (
-                <div className="w-full">
+                <div className="-mx-5 overflow-x-auto px-5 pt-5 -mt-5 md:mx-0 md:px-0 md:pt-0 md:mt-0 md:overflow-visible">
+                <div className="w-full pl-6 md:pl-0" style={{ minWidth: numWeeks * 26 + 24 }}>
                   {/* Grid lines */}
                   <div className="relative border-l border-b border-neutral-200" style={{ height: chartHeight }}>
                     {/* Y-axis labels */}
@@ -1967,6 +2060,7 @@ export default function Home() {
                     </span>
                   </div>
                 </div>
+                </div>
               );
             })()}
           </section>
@@ -1976,26 +2070,14 @@ export default function Home() {
       </main>
 
       {/* Footer with Brand Banner */}
-      <footer className="relative mt-24 h-[400px] w-full overflow-hidden">
+      <div className="relative mt-16 md:mt-24 h-[280px] md:h-[400px] w-full overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('/1.jpg')" }}
         />
-        <div className="relative h-full flex flex-col justify-between py-10">
-          <div className="text-center">
-            <div className="text-[22px] tracking-tight text-white">
-              <span className="heading-lg">VERTIGO</span>
-              <span className="inline-block w-4"></span>
-              <span style={{ fontFamily: "'Van Dijk', serif", fontWeight: 400, fontStyle: "italic" }}>sport</span>
-            </div>
-          </div>
-          <div className="text-center pb-2">
-            <p className="heading-lg text-[12px] text-white">
-              P.OSITIVE M.ENTAL A.TTITUDE
-            </p>
-          </div>
-        </div>
-      </footer>
+      </div>
+
+      <SiteFooter />
     </div>
   );
 }

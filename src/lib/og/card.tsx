@@ -26,6 +26,8 @@ export async function renderCard(opts: {
   photo: string; // file in /public
   /** Home headline is 1.25× the sub-page headline, like the site */
   size?: "home" | "page";
+  /** Explicit headline px, for long titles that would crowd the card at the preset size */
+  titleSize?: number;
 }) {
   const [extrafett, normal, mono, vanDijk, img] = await Promise.all([
     font("assets/fonts/ABCWalterNeue-Extrafett.ttf"),
@@ -34,7 +36,7 @@ export async function renderCard(opts: {
     font("public/fonts/VanDijkRg.TTF"),
     photo(opts.photo),
   ]);
-  const titleSize = opts.size === "home" ? 130 : 104;
+  const titleSize = opts.titleSize ?? (opts.size === "home" ? 130 : 104);
 
   return new ImageResponse(
     (

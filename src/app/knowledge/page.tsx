@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { SiteNav } from "@/components/site/SiteNav";
+import { SiteFooter } from "@/components/site/SiteFooter";
 
 // Methodology data structure
 interface Plan {
@@ -199,7 +201,7 @@ function StatusBadge({ status }: { status: "live" | "in_progress" | "planned" })
     planned: "Planned",
   };
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide border ${styles[status]}`}>
+    <span className={`inline-flex shrink-0 items-center whitespace-nowrap px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide border ${styles[status]}`}>
       {status === "live" && <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5" />}
       {status === "in_progress" && <span className="w-1.5 h-1.5 bg-amber-500 rounded-full mr-1.5 animate-pulse" />}
       {labels[status]}
@@ -214,59 +216,36 @@ export default function KnowledgePage() {
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
-      {/* Header */}
-      <header className="py-6 px-6 border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link href="/" className="text-[22px] tracking-tight text-neutral-900 hover:opacity-70 transition-opacity">
-            <span className="heading-lg">VERTIGO</span>
-            <span className="inline-block w-4"></span>
-            <span style={{ fontFamily: "'Van Dijk', serif", fontWeight: 400, fontStyle: "italic" }}>sport</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/connect"
-              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
-            >
-              Connect Claude
-            </Link>
-            <Link 
-              href="/"
-              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
-            >
-              ← Back to Generator
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteNav />
 
-      <main className="max-w-7xl mx-auto px-6 py-12">
+      <main className="max-w-7xl mx-auto px-5 md:px-6 py-8 md:py-12">
         {/* Hero */}
-        <div className="py-12 mb-12 text-center">
+        <div className="py-8 mb-8 md:py-12 md:mb-12 text-center">
           <h1 className="heading-xl text-4xl md:text-5xl lg:text-6xl mb-4">
             Knowledge Base
           </h1>
-          <p className="text-neutral-500 text-lg max-w-3xl mx-auto mb-8">
-            How DreamLab works + training plans are structured.<br />
+          <p className="text-neutral-500 text-base md:text-lg max-w-3xl mx-auto mb-8">
+            How DreamLab works + training plans are structured.<br className="hidden md:block" />{" "}
             Methodologies, workout formats, the Claude coach, and what&apos;s next.
           </p>
           
           {/* Quick Stats */}
-          <div className="flex justify-center gap-8 text-center">
+          <div className="grid grid-cols-2 gap-y-6 max-w-xs mx-auto sm:max-w-none sm:flex sm:justify-center sm:gap-8 text-center">
             <div>
               <div className="heading-lg text-3xl text-neutral-900">{methodologies.length}</div>
               <div className="label-uppercase">Methodologies</div>
             </div>
-            <div className="h-12 w-px bg-neutral-200" />
+            <div className="hidden sm:block h-12 w-px bg-neutral-200" />
             <div>
               <div className="heading-lg text-3xl text-green-600">{livePlans}</div>
               <div className="label-uppercase">Live Plans</div>
             </div>
-            <div className="h-12 w-px bg-neutral-200" />
+            <div className="hidden sm:block h-12 w-px bg-neutral-200" />
             <div>
               <div className="heading-lg text-3xl text-amber-600">{inProgressPlans}</div>
               <div className="label-uppercase">In Progress</div>
             </div>
-            <div className="h-12 w-px bg-neutral-200" />
+            <div className="hidden sm:block h-12 w-px bg-neutral-200" />
             <div>
               <div className="heading-lg text-3xl text-neutral-400">{totalPlans - livePlans - inProgressPlans}</div>
               <div className="label-uppercase">Planned</div>
@@ -285,16 +264,16 @@ export default function KnowledgePage() {
             {methodologies.map((m) => (
               <div key={m.id} className="border border-neutral-200 hover:border-neutral-400 transition-colors">
                 {/* Methodology Header */}
-                <div className="p-6 border-b border-neutral-100">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <div className="flex items-center gap-3 mb-1">
+                <div className="p-5 md:p-6 border-b border-neutral-100">
+                  <div className="flex items-start justify-between gap-4 mb-4">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 mb-1">
                         <h3 className="heading-lg text-xl">{m.name}</h3>
                         <span className="text-neutral-400 text-sm">{m.subtitle}</span>
                       </div>
                       <div className="label-uppercase">{m.intensityType}</div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <div className="heading-lg text-2xl">{m.completionPercent}%</div>
                       <div className="label-uppercase">Complete</div>
                     </div>
@@ -307,9 +286,9 @@ export default function KnowledgePage() {
                 </div>
                 
                 {/* Plans Grid */}
-                <div className="p-6 bg-neutral-50">
+                <div className="p-5 md:p-6 bg-neutral-50">
                   <div className="label-uppercase mb-4">Available Plans</div>
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {m.plans.map((plan, idx) => (
                       <div 
                         key={idx} 
@@ -322,7 +301,7 @@ export default function KnowledgePage() {
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2 mb-1">
-                          <span className={`text-sm font-medium ${plan.status === "planned" ? "text-neutral-400" : "text-neutral-900"}`}>
+                          <span className={`min-w-0 text-sm font-medium ${plan.status === "planned" ? "text-neutral-400" : "text-neutral-900"}`}>
                             {plan.name}
                           </span>
                           <StatusBadge status={plan.status} />
@@ -337,7 +316,7 @@ export default function KnowledgePage() {
                 
                 {/* Features */}
                 {m.features && (
-                  <div className="p-6 border-t border-neutral-100">
+                  <div className="p-5 md:p-6 border-t border-neutral-100">
                     <div className="label-uppercase mb-3">Intensity Zones</div>
                     <div className="flex flex-wrap gap-2">
                       {m.features.map((f, idx) => (
@@ -361,20 +340,20 @@ export default function KnowledgePage() {
 
         {/* Intervals.icu Integration */}
         <section className="mb-16">
-          <div className="flex items-start justify-between mb-6">
-            <div>
+          <div className="flex items-start justify-between gap-4 mb-6">
+            <div className="min-w-0">
               <h2 className="heading-lg text-2xl mb-2">Intervals.icu Integration</h2>
               <p className="text-neutral-500">Workout syntax for building structured workouts that sync to Garmin and other devices.</p>
             </div>
-            <div className="text-right">
+            <div className="text-right shrink-0">
               <div className="heading-lg text-2xl text-green-600">{intervalsSyntax.completionPercent}%</div>
               <div className="label-uppercase">Complete</div>
             </div>
           </div>
           
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 gap-4 md:gap-6">
             {/* Syntax Reference */}
-            <div className="border border-neutral-200 p-6">
+            <div className="min-w-0 border border-neutral-200 p-5 md:p-6">
               <div className="label-uppercase mb-4">Workout Syntax</div>
               <div className="space-y-4">
                 {intervalsSyntax.sections.map((section, idx) => (
@@ -384,7 +363,7 @@ export default function KnowledgePage() {
                       {section.examples.map((ex, i) => (
                         <code 
                           key={i} 
-                          className="px-2 py-1 text-[11px] bg-amber-50 text-amber-700 border border-amber-200"
+                          className="max-w-full break-all px-2 py-1 text-[11px] bg-amber-50 text-amber-700 border border-amber-200"
                           style={{ fontFamily: 'var(--font-mono)' }}
                         >
                           {ex}
@@ -397,7 +376,7 @@ export default function KnowledgePage() {
             </div>
             
             {/* Example Workout */}
-            <div className="border border-neutral-200 p-6">
+            <div className="min-w-0 border border-neutral-200 p-5 md:p-6">
               <div className="label-uppercase mb-4">Example: LT Run (7mi, 20min tempo)</div>
               <pre 
                 className="text-[12px] bg-neutral-900 text-green-400 p-4 overflow-x-auto leading-relaxed"
@@ -423,28 +402,28 @@ Cooldown
 
         {/* Strength Training */}
         <section className="mb-16">
-          <div className="flex items-start justify-between mb-6">
-            <div>
+          <div className="flex items-start justify-between gap-4 mb-6">
+            <div className="min-w-0">
               <h2 className="heading-lg text-2xl mb-2">Strength Training</h2>
               <p className="text-neutral-500">Complementary strength protocols designed for runners.</p>
             </div>
-            <div className="text-right">
+            <div className="text-right shrink-0">
               <div className="heading-lg text-2xl text-green-600">{strengthTraining.completionPercent}%</div>
               <div className="label-uppercase">Complete</div>
             </div>
           </div>
           
           <div className="border border-neutral-200">
-            <div className="p-6 border-b border-neutral-100">
-              <div className="flex items-center gap-3 mb-2">
+            <div className="p-5 md:p-6 border-b border-neutral-100">
+              <div className="flex flex-wrap items-center gap-3 mb-2">
                 <h3 className="heading-lg text-lg">{strengthTraining.name}</h3>
                 <StatusBadge status="live" />
               </div>
               <p className="text-neutral-600 text-sm">{strengthTraining.description}</p>
             </div>
-            <div className="p-6 bg-neutral-50">
+            <div className="p-5 md:p-6 bg-neutral-50">
               <div className="label-uppercase mb-3">Exercises</div>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-2">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {strengthTraining.exercises.map((ex, idx) => (
                   <div 
                     key={idx}
@@ -466,8 +445,8 @@ Cooldown
           <h2 className="heading-lg text-2xl mb-2">System Architecture</h2>
           <p className="text-neutral-500 mb-8">How DreamLab structures, generates, and coaches training plans.</p>
           
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="border border-neutral-200 p-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            <div className="border border-neutral-200 p-5 md:p-6">
               <div className="heading-lg text-lg mb-3">1. Knowledge Base</div>
               <p className="text-sm text-neutral-600 mb-4">
                 Markdown documentation for each methodology, plan structure, and workout format. 
@@ -478,7 +457,7 @@ Cooldown
               </div>
             </div>
             
-            <div className="border border-neutral-200 p-6">
+            <div className="border border-neutral-200 p-5 md:p-6">
               <div className="heading-lg text-lg mb-3">2. Plan Engine</div>
               <p className="text-sm text-neutral-600 mb-4">
                 TypeScript modules that translate methodology documentation into structured workout data. 
@@ -489,7 +468,7 @@ Cooldown
               </div>
             </div>
             
-            <div className="border border-neutral-200 p-6">
+            <div className="border border-neutral-200 p-5 md:p-6">
               <div className="heading-lg text-lg mb-3">3. Intervals.icu Sync</div>
               <p className="text-sm text-neutral-600 mb-4">
                 API client for pushing workouts to Intervals.icu. Formats workouts with correct syntax 
@@ -500,7 +479,7 @@ Cooldown
               </div>
             </div>
 
-            <div className="border border-neutral-200 p-6">
+            <div className="border border-neutral-200 p-5 md:p-6">
               <div className="heading-lg text-lg mb-3">4. VertigoMCP</div>
               <p className="text-sm text-neutral-600 mb-4">
                 MCP server that plugs Intervals.icu into Claude. Reads activities, laps, zones, wellness, and fitness;
@@ -508,7 +487,7 @@ Cooldown
               </p>
               <Link
                 href="/connect"
-                className="text-[11px] text-neutral-400 underline hover:text-neutral-900"
+                className="inline-flex min-h-10 items-center text-[11px] text-neutral-400 underline hover:text-neutral-900"
                 style={{ fontFamily: 'var(--font-mono)' }}
               >
                 /connect
@@ -524,10 +503,10 @@ Cooldown
           <h2 className="heading-lg text-2xl mb-2">Coming Soon</h2>
           <p className="text-neutral-500 mb-8">Features in development and planned updates.</p>
           
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="border border-amber-200 bg-amber-50 p-6">
+          <div className="grid md:grid-cols-3 gap-4 md:gap-6">
+            <div className="border border-amber-200 bg-amber-50 p-5 md:p-6">
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
+                <span className="shrink-0 w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
                 <div className="heading-lg text-lg">Norwegian Singles</div>
               </div>
               <p className="text-sm text-neutral-600 mb-4">
@@ -537,9 +516,9 @@ Cooldown
               <div className="label-uppercase">Spec Approved</div>
             </div>
 
-            <div className="border border-neutral-200 p-6">
+            <div className="border border-neutral-200 p-5 md:p-6">
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-2 h-2 bg-neutral-400 rounded-full" />
+                <span className="shrink-0 w-2 h-2 bg-neutral-400 rounded-full" />
                 <div className="heading-lg text-lg">Parameterized Pfitz Base</div>
               </div>
               <p className="text-sm text-neutral-600 mb-4">
@@ -549,9 +528,9 @@ Cooldown
               <div className="label-uppercase">Planned</div>
             </div>
             
-            <div className="border border-neutral-200 p-6">
+            <div className="border border-neutral-200 p-5 md:p-6">
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-2 h-2 bg-neutral-400 rounded-full" />
+                <span className="shrink-0 w-2 h-2 bg-neutral-400 rounded-full" />
                 <div className="heading-lg text-lg">Athlete Profiles & Saved Plans</div>
               </div>
               <p className="text-sm text-neutral-600 mb-4">
@@ -565,26 +544,11 @@ Cooldown
       </main>
 
       {/* Footer with Brand Banner */}
-      <footer className="relative mt-24 h-[400px] w-full overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/2.jpg')" }}
-        />
-        <div className="relative h-full flex flex-col justify-between py-10">
-          <div className="text-center">
-            <div className="text-[22px] tracking-tight text-white">
-              <span className="heading-lg">VERTIGO</span>
-              <span className="inline-block w-4"></span>
-              <span style={{ fontFamily: "'Van Dijk', serif", fontWeight: 400, fontStyle: "italic" }}>sport</span>
-            </div>
-          </div>
-          <div className="text-center pb-2">
-            <p className="heading-lg text-[12px] text-white">
-              P.OSITIVE M.ENTAL A.TTITUDE
-            </p>
-          </div>
-        </div>
-      </footer>
+      <div className="relative mt-16 md:mt-24 h-[280px] md:h-[400px] w-full overflow-hidden">
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/2.jpg')" }} />
+      </div>
+
+      <SiteFooter />
     </div>
   );
 }

@@ -1,0 +1,502 @@
+<Rive version="1" kind="fragment">
+    <!--
+      Vertigo hero prompt pill.
+      The host (src/components/home/PromptPill.tsx) drives the loop through the
+      PromptPill view model: `prompt` (full string, sizes the pill), `typed`
+      (what is visible so far) and `phase` (typing | ready | sending | thinking).
+      The state machine owns every visual state: send button colour, send pulse,
+      caret blink, thinking dots, and the width spring when `prompt` changes.
+    -->
+    <Artboard defaultStateMachineId="0:7" styleId="0:5" viewModelId="0:90" viewModelInstanceId="0:91" width="340" height="42" name="PromptPill" id="0:2">
+        <LayoutComponentStyle flexDirectionValue="row" layoutAlignmentType="center" name="Artboard Style" id="0:5"/>
+
+        <!-- Pill body: hugs its content, springs when the prompt changes width -->
+        <LayoutComponent clip="false" styleId="0:11" name="Pill" id="0:10">
+            <LayoutComponentStyle flexDirectionValue="row" layoutAlignmentType="centerLeft"
+                                  gapHorizontal="10"
+                                  paddingLeft="9" paddingRight="8" paddingTop="8" paddingBottom="8"
+                                  layoutWidthScaleType="hug" layoutHeightScaleType="hug"
+                                  cornerRadiusTL="20"
+                                  animationStyleType="custom" interpolationType="cubic" interpolationTime="0.32"
+                                  name="Pill Style" id="0:11">
+                <CubicEaseInterpolator x1="0.34" y1="1.32" x2="0.64" y2="1"/>
+            </LayoutComponentStyle>
+            <Fill name="Body">
+                <SolidColor colorValue="B80A0A0A" name="Neutral 950 72%"/>
+            </Fill>
+            <Stroke thickness="1" name="Border">
+                <SolidColor colorValue="33FFFFFF" name="White 20%"/>
+            </Stroke>
+
+            <!-- V mark -->
+            <LayoutComponent clip="false" width="22" height="22" styleId="0:21" name="Mark" id="0:20">
+                <LayoutComponentStyle layoutAlignmentType="center"
+                                      layoutWidthScaleType="fixed" layoutHeightScaleType="fixed"
+                                      cornerRadiusTL="6" animationStyleType="inherit"
+                                      name="Mark Style" id="0:21"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="White"/>
+                </Fill>
+                <Shape name="V" id="0:22">
+                    <LayoutParticipant layoutWidthScaleType="hug" layoutHeightScaleType="hug" name="V Layout"/>
+                    <PointsPath isClosed="true" name="V Path">
+                        <StraightVertex x="-4.9" y="-4.3"/>
+                        <StraightVertex x="-1.65" y="-4.3"/>
+                        <StraightVertex x="0" y="1.35"/>
+                        <StraightVertex x="1.65" y="-4.3"/>
+                        <StraightVertex x="4.9" y="-4.3"/>
+                        <StraightVertex x="1.55" y="4.3"/>
+                        <StraightVertex x="-1.55" y="4.3"/>
+                    </PointsPath>
+                    <Fill name="Fill">
+                        <SolidColor colorValue="FF171717" name="Ink"/>
+                    </Fill>
+                </Shape>
+            </LayoutComponent>
+
+            <!-- Text slot: sized by the full prompt (invisible), typed text overlays it -->
+            <LayoutComponent clip="false" styleId="0:31" name="Slot" id="0:30">
+                <LayoutComponentStyle flexDirectionValue="row" layoutAlignmentType="centerLeft"
+                                      paddingRight="3"
+                                      layoutWidthScaleType="hug" layoutHeightScaleType="hug"
+                                      animationStyleType="inherit"
+                                      name="Slot Style" id="0:31"/>
+
+                <!-- Typed text + caret, pinned to the slot's left edge -->
+                <LayoutComponent clip="false" styleId="0:41" name="Typed" id="0:40">
+                    <LayoutComponentStyle positionTypeValue="absolute"
+                                          positionLeft="0" positionLeftUnitsValue="points"
+                                          positionTop="0" positionTopUnitsValue="points"
+                                          positionBottom="0" positionBottomUnitsValue="points"
+                                          heightUnitsValue="auto"
+                                          flexDirectionValue="row" layoutAlignmentType="centerLeft"
+                                          gapHorizontal="1"
+                                          layoutWidthScaleType="hug"
+                                          name="Typed Style" id="0:41"/>
+                    <Text sizingValue="autoWidth" wrapValue="noWrap" name="Typed Text" id="0:42">
+                        <LayoutParticipant layoutWidthScaleType="hug" layoutHeightScaleType="hug" name="Typed Text Layout"/>
+                        <TextStylePaint fontSize="14" lineHeight="20" fontAssetId="0:200" name="Prompt" id="0:43">
+                            <Fill name="Fill">
+                                <SolidColor colorValue="FFFFFFFF" name="White"/>
+                            </Fill>
+                        </TextStylePaint>
+                        <TextValueRun styleId="0:43" text="How did I sleep last night?" name="typed">
+                            <DataBindContext sourcePathIds="0:90-0:93" propertyKey="268"/>
+                        </TextValueRun>
+                    </Text>
+                    <Shape name="Caret" id="0:44">
+                        <LayoutParticipant layoutWidthScaleType="fixed" layoutHeightScaleType="fixed"
+                                           width="2" height="16" name="Caret Layout"/>
+                        <Rectangle width="2" height="16" name="Caret Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FFFFFFFF" name="White"/>
+                        </Fill>
+                    </Shape>
+                </LayoutComponent>
+
+                <!-- Thinking: three dots + label, same left edge -->
+                <LayoutComponent clip="false" opacity="0" styleId="0:51" name="Thinking" id="0:50">
+                    <LayoutComponentStyle positionTypeValue="absolute"
+                                          positionLeft="0" positionLeftUnitsValue="points"
+                                          positionTop="0" positionTopUnitsValue="points"
+                                          positionBottom="0" positionBottomUnitsValue="points"
+                                          heightUnitsValue="auto"
+                                          flexDirectionValue="row" layoutAlignmentType="centerLeft"
+                                          gapHorizontal="8"
+                                          layoutWidthScaleType="hug"
+                                          name="Thinking Style" id="0:51"/>
+                    <LayoutComponent clip="false" styleId="0:53" name="Dots" id="0:52">
+                        <LayoutComponentStyle flexDirectionValue="row" layoutAlignmentType="center"
+                                              gapHorizontal="4"
+                                              layoutWidthScaleType="hug" layoutHeightScaleType="hug"
+                                              name="Dots Style" id="0:53"/>
+                        <Shape name="Dot 1" id="0:54">
+                            <LayoutParticipant layoutWidthScaleType="fixed" layoutHeightScaleType="fixed" width="6" height="6" name="Dot 1 Layout"/>
+                            <Ellipse width="6" height="6" name="Path"/>
+                            <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="White"/></Fill>
+                        </Shape>
+                        <Shape name="Dot 2" id="0:55">
+                            <LayoutParticipant layoutWidthScaleType="fixed" layoutHeightScaleType="fixed" width="6" height="6" name="Dot 2 Layout"/>
+                            <Ellipse width="6" height="6" name="Path"/>
+                            <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="White"/></Fill>
+                        </Shape>
+                        <Shape name="Dot 3" id="0:56">
+                            <LayoutParticipant layoutWidthScaleType="fixed" layoutHeightScaleType="fixed" width="6" height="6" name="Dot 3 Layout"/>
+                            <Ellipse width="6" height="6" name="Path"/>
+                            <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="White"/></Fill>
+                        </Shape>
+                    </LayoutComponent>
+                    <Text sizingValue="autoWidth" wrapValue="noWrap" name="Thinking Text" id="0:57">
+                        <LayoutParticipant layoutWidthScaleType="hug" layoutHeightScaleType="hug" name="Thinking Text Layout"/>
+                        <TextStylePaint fontSize="14" lineHeight="20" fontAssetId="0:200" name="Muted" id="0:58">
+                            <Fill name="Fill">
+                                <SolidColor colorValue="B3FFFFFF" name="White 70%"/>
+                            </Fill>
+                        </TextStylePaint>
+                        <TextValueRun styleId="0:58" text="Thinking" name="thinking"/>
+                    </Text>
+                </LayoutComponent>
+
+                <!-- The full prompt, invisible: this is what sizes the pill -->
+                <Text sizingValue="autoWidth" wrapValue="noWrap" opacity="0" name="Measure" id="0:32">
+                    <LayoutParticipant layoutWidthScaleType="hug" layoutHeightScaleType="hug" name="Measure Layout"/>
+                    <TextStylePaint fontSize="14" lineHeight="20" fontAssetId="0:200" name="Measure Style" id="0:33">
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FFFFFFFF" name="White"/>
+                        </Fill>
+                    </TextStylePaint>
+                    <TextValueRun styleId="0:33" text="How did I sleep last night?" name="prompt">
+                        <DataBindContext sourcePathIds="0:90-0:92" propertyKey="268"/>
+                    </TextValueRun>
+                </Text>
+            </LayoutComponent>
+
+            <!-- Send button -->
+            <LayoutComponent clip="false" width="24" height="24" styleId="0:61" name="Send" id="0:60">
+                <LayoutComponentStyle layoutAlignmentType="center"
+                                      layoutWidthScaleType="fixed" layoutHeightScaleType="fixed"
+                                      cornerRadiusTL="12" animationStyleType="inherit"
+                                      name="Send Style" id="0:61"/>
+                <ComponentOrigin originX="0.5" originY="0.5" name="Origin"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Send Color" id="0:62"/>
+                </Fill>
+                <Shape name="Arrow" id="0:63">
+                    <LayoutParticipant layoutWidthScaleType="hug" layoutHeightScaleType="hug" name="Arrow Layout"/>
+                    <PointsPath isClosed="false" name="Stem">
+                        <StraightVertex x="0" y="4.5"/>
+                        <StraightVertex x="0" y="-4.25"/>
+                    </PointsPath>
+                    <PointsPath isClosed="false" name="Head">
+                        <StraightVertex x="-3.75" y="-0.6"/>
+                        <StraightVertex x="0" y="-4.35"/>
+                        <StraightVertex x="3.75" y="-0.6"/>
+                    </PointsPath>
+                    <Stroke thickness="1.75" cap="round" join="round" name="Stroke">
+                        <SolidColor colorValue="FF171717" name="Arrow Color" id="0:64"/>
+                    </Stroke>
+                </Shape>
+                <Node x="12" y="12" name="Ring Art">
+                    <Shape opacity="0" name="Ring" id="0:66">
+                        <Ellipse width="24" height="24" name="Path"/>
+                        <Stroke thickness="1.5" name="Stroke">
+                            <SolidColor colorValue="FFFFFFFF" name="White"/>
+                        </Stroke>
+                    </Shape>
+                </Node>
+            </LayoutComponent>
+        </LayoutComponent>
+
+        <StateMachine name="Pill" id="0:7">
+            <StateMachineLayer name="Phase" id="0:8">
+                <AnyState x="0" y="-160"/>
+                <ExitState x="600" y="-160"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:13"/>
+                </EntryState>
+
+                <!-- Typing -->
+                <AnimationState x="160" y="0" animationId="0:100" id="0:12">
+                    <StateTransition stateToId="0:13" duration="160" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:82"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:14" duration="60" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:83"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:15" duration="180" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:84"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+
+                <!-- Ready -->
+                <AnimationState x="320" y="0" animationId="0:101" id="0:13">
+                    <StateTransition stateToId="0:12" duration="160" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:81"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:14" duration="60" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:83"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:15" duration="180" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:84"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+
+                <!-- Sending: the button pulses -->
+                <AnimationState x="320" y="160" animationId="0:102" reset="true" id="0:14">
+                    <StateTransition stateToId="0:12" duration="160" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:81"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:13" duration="160" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:82"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:15" duration="180" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:84"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+
+                <!-- Thinking -->
+                <AnimationState x="160" y="160" animationId="0:103" id="0:15">
+                    <StateTransition stateToId="0:12" duration="180" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:81"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:13" duration="160" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:82"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:14" duration="60" enableEarlyExit="true">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:83"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <StateMachineLayer name="Caret" id="0:9">
+                <AnyState x="0" y="-160"/>
+                <ExitState x="480" y="-160"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:17"/>
+                </EntryState>
+                <!-- Solid while typing -->
+                <AnimationState x="160" y="0" animationId="0:104" id="0:16">
+                    <StateTransition stateToId="0:17">
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:81"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <!-- Blinks otherwise -->
+                <AnimationState x="320" y="0" animationId="0:105" reset="true" id="0:17">
+                    <StateTransition stateToId="0:16">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:90-0:94" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:81"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <StateMachineLayer name="Dots" id="0:70">
+                <AnyState x="0" y="-160"/>
+                <ExitState x="320" y="-160"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:18"/>
+                </EntryState>
+                <AnimationState x="160" y="0" animationId="0:106" id="0:18"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- Phase poses. Every pose keys the same set so blends are clean. -->
+        <LinearAnimation duration="1" name="Typing" id="0:100">
+            <KeyedObject objectId="0:62"><KeyedProperty property="colorValue"><KeyFrameColor value="40FFFFFF" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:64"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFFFFFF" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:40"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:50"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:60">
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:66">
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation duration="1" name="Ready" id="0:101">
+            <KeyedObject objectId="0:62"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFFFFFF" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:64"><KeyedProperty property="colorValue"><KeyFrameColor value="FF171717" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:40"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:50"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:60">
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:66">
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Send: press in, overshoot, settle; a ring breathes out -->
+        <LinearAnimation duration="20" name="Sending" id="0:102">
+            <KeyedObject objectId="0:62"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFFFFFF" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:64"><KeyedProperty property="colorValue"><KeyFrameColor value="FF171717" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:40"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:50"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:60">
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.4" y1="0" x2="0.6" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.82" frame="5" interpolationType="cubic"><CubicEaseInterpolator x1="0.3" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.1" frame="12" interpolationType="cubic"><CubicEaseInterpolator x1="0.4" y1="0" x2="0.6" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="20" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.4" y1="0" x2="0.6" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.82" frame="5" interpolationType="cubic"><CubicEaseInterpolator x1="0.3" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.1" frame="12" interpolationType="cubic"><CubicEaseInterpolator x1="0.4" y1="0" x2="0.6" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="20" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:66">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="0.6" frame="5" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="20" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="5" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.6" frame="20" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="5" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0.4" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1.6" frame="20" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation duration="1" name="Thinking" id="0:103">
+            <KeyedObject objectId="0:62"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFFFFFF" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:64"><KeyedProperty property="colorValue"><KeyFrameColor value="FF171717" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:40"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:50"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:60">
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:66">
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Caret -->
+        <LinearAnimation duration="1" name="Caret Solid" id="0:104">
+            <KeyedObject objectId="0:44"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="64" name="Caret Blink" id="0:105">
+            <KeyedObject objectId="0:44">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="32" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="64" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Thinking dots: a soft wave, 0.9s -->
+        <LinearAnimation loopValue="loop" duration="54" name="Dots Pulse" id="0:106">
+            <KeyedObject objectId="0:54">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.3" frame="18" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="36" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="54" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:55">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="9" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.3" frame="27" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="45" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="54" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:56">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="18" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.3" frame="36" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="54" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <FontAsset file="ABCWalterNeue-Normal-subset.ttf" name="ABC Walter Neue" id="0:200"/>
+
+    <DataEnumCustom name="Phase" id="0:80">
+        <DataEnumValue key="typing" value="Typing" id="0:81"/>
+        <DataEnumValue key="ready" value="Ready" id="0:82"/>
+        <DataEnumValue key="sending" value="Sending" id="0:83"/>
+        <DataEnumValue key="thinking" value="Thinking" id="0:84"/>
+    </DataEnumCustom>
+
+    <ViewModel defaultInstanceId="0:91" name="PromptPill" id="0:90">
+        <ViewModelPropertyString name="prompt" id="0:92"/>
+        <ViewModelPropertyString name="typed" id="0:93"/>
+        <ViewModelPropertyEnumCustom enumId="0:80" name="phase" id="0:94"/>
+        <ViewModelInstance exports="true" name="Default" id="0:91">
+            <ViewModelInstanceString propertyValue="How did I sleep last night?" viewModelPropertyId="0:92"/>
+            <ViewModelInstanceString propertyValue="How did I sleep last night?" viewModelPropertyId="0:93"/>
+            <ViewModelInstanceEnum propertyValue="0:82" viewModelPropertyId="0:94"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>
