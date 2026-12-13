@@ -365,4 +365,28 @@ export class IntervalsClient {
   async getGear(args: { athleteId: string }): Promise<Record<string, unknown>[]> {
     return (await this.getJson(`/athlete/${args.athleteId}/gear.json`, "getGear")) as Record<string, unknown>[];
   }
+
+  async getWellnessDay(args: { athleteId: string; date: string }): Promise<IntervalsWellness> {
+    const json = await this.getJson(`/athlete/${args.athleteId}/wellness/${args.date}`, "getWellnessDay");
+    return WellnessSchema.parse(json);
+  }
+
+  /**
+   * Partial update of one day's wellness record. Only the keys sent are changed.
+   * NOTE: intervals.icu ignores null — fields can't be cleared via the API.
+   * Never send a full record back (it pins carried-forward values like weight).
+   */
+  async updateWellness(args: {
+    athleteId: string;
+    date: string;
+    fields: Record<string, number | string>;
+  }): Promise<IntervalsWellness> {
+    const url = `${apiBase()}/athlete/${args.athleteId}/wellness/${args.date}`;
+    const res = await fetch(url, { method: "PUT", headers: this.headers(), body: JSON.stringify(args.fields) });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`updateWellness failed (${res.status}): ${text.slice(0, 200)}`);
+    }
+    return WellnessSchema.parse(await res.json());
+  }
 }

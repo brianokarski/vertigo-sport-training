@@ -10,6 +10,7 @@ import { makeDocsTools } from "./tools/docs";
 import { makeCalendarWriteTools } from "./writeTools/calendar";
 import { makeProfileWriteTools } from "./writeTools/profile";
 import { makeNotesWriteTools } from "./writeTools/notes";
+import { makeWellnessWriteTools, WELLNESS_SCALES } from "./writeTools/wellness";
 import { makeCronometerTools, makeCronometerClient } from "./tools/cronometer";
 
 export const ALL_TOOL_NAMES = [
@@ -43,6 +44,7 @@ export const ALL_TOOL_NAMES = [
   "append_session_note",
   "propose_update_activity",
   "create_note",
+  "log_wellness",
   "delete_note",
   "get_food_log",
   "get_daily_nutrition",
@@ -73,6 +75,7 @@ export function registerCoachTools(server: McpServer): void {
   const calendar = makeCalendarWriteTools({ client: intervalsClient, dbx, athleteId: env.intervalsAthleteId });
   const profile = makeProfileWriteTools({ dbx });
   const notes = makeNotesWriteTools({ dbx, client: intervalsClient, athleteId: env.intervalsAthleteId });
+  const wellnessWrite = makeWellnessWriteTools({ client: intervalsClient, dbx, athleteId: env.intervalsAthleteId });
 
   const crono = env.cronometerUsername && env.cronometerPassword
     ? makeCronometerTools({
@@ -424,6 +427,30 @@ export function registerCoachTools(server: McpServer): void {
       },
     },
     async (args) => text(JSON.stringify(await notes.create_note(args)))
+  );
+
+  server.registerTool(
+    "log_wellness",
+    {
+      description:
+        "Log how Brian feels on a given day to intervals.icu wellness: soreness, fatigue, stress, mood, motivation, injury, sleep quality, weight, body fat, and a comment. Only the fields passed are changed (HRV/RHR/sleep from the watch are untouched). Comments append to any existing comment unless replace_comment=true. Logged values can be overwritten later but NOT cleared via the API, so double-check the date. NOT confirmation-gated — log when Brian reports how he feels. Returns before/after.",
+      inputSchema: {
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        soreness: z.enum(WELLNESS_SCALES.soreness).optional(),
+        fatigue: z.enum(WELLNESS_SCALES.fatigue).optional(),
+        stress: z.enum(WELLNESS_SCALES.stress).optional(),
+        mood: z.enum(WELLNESS_SCALES.mood).optional(),
+        motivation: z.enum(WELLNESS_SCALES.motivation).optional(),
+        injury: z.enum(WELLNESS_SCALES.injury).optional(),
+        sleep_quality: z.enum(WELLNESS_SCALES.sleep_quality).optional(),
+        weight_kg: z.number().min(30).max(200).optional(),
+        weight_lb: z.number().min(66).max(440).optional(),
+        body_fat_pct: z.number().min(2).max(60).optional(),
+        comment: z.string().max(2000).optional(),
+        replace_comment: z.boolean().optional(),
+      },
+    },
+    async (args) => text(JSON.stringify(await wellnessWrite.log_wellness(args)))
   );
 
   server.registerTool(

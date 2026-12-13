@@ -7,6 +7,17 @@ export type DropboxConfig = {
   coachRoot: string;
 };
 
+// The Dropbox SDK calls res.buffer() (node-fetch API) on downloads outside the
+// browser. Native fetch doesn't have it, so add it when missing.
+const dropboxFetch: typeof fetch = async (input, init) => {
+  const res = await fetch(input, init);
+  const r = res as Response & { buffer?: () => Promise<Buffer> };
+  if (typeof r.buffer !== "function") {
+    r.buffer = async () => Buffer.from(await res.arrayBuffer());
+  }
+  return res;
+};
+
 export class CoachDropbox {
   private client: Dropbox;
   readonly coachRoot: string;
@@ -16,7 +27,7 @@ export class CoachDropbox {
       refreshToken: config.dropboxRefreshToken,
       clientId: config.dropboxAppKey,
       clientSecret: config.dropboxAppSecret,
-      fetch,
+      fetch: dropboxFetch,
     });
     this.coachRoot = config.coachRoot;
   }
