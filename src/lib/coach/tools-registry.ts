@@ -50,6 +50,7 @@ export const ALL_TOOL_NAMES = [
   "propose_update_athlete_profile",
   "append_session_note",
   "propose_update_activity",
+  "propose_match_activity",
   "create_note",
   "log_wellness",
   "delete_note",
@@ -672,6 +673,20 @@ export function registerCoachTools(server: McpServer, opts: { guest?: GuestConne
       async (args) => text(JSON.stringify(await crono.remove_food_entry(args)))
     );
   }
+
+  register(
+    "propose_match_activity",
+    {
+      description:
+        "Match a completed activity to its planned workout on intervals.icu (marks the plan done). Unmatched planned workouts keep counting toward that day's load, inflating fatigue and making form look worse. Omit event_id to auto-pick the day's single unmatched planned workout of the same type; if several qualify, returns candidates to choose from. Spot candidates via get_planned_workouts (paired_activity_id null) vs get_recent_activities (paired_event_id null). REQUIRES explicit user confirmation in chat first.",
+      inputSchema: {
+        activity_id: z.string(),
+        event_id: z.number().int().optional(),
+      },
+      annotations: { destructiveHint: true },
+    },
+    async (args) => text(JSON.stringify(await calendar.propose_match_activity(args)))
+  );
 
   register(
     "propose_update_activity",

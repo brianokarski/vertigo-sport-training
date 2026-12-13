@@ -135,4 +135,35 @@ describe("calendar write tools", () => {
     expect(updateEvent).toHaveBeenCalledWith({ athleteId: "i1", eventId: 99, tags: ["ga"] });
     expect(result).toMatchObject({ deleted: 1, kept_other_events: 2, created: 1 });
   });
+
+  it("propose_match_activity auto-picks the day's unmatched run workout", async () => {
+    const getActivity = vi.fn().mockResolvedValue({ id: "i9", start_date_local: "2026-12-13T09:33:48", type: "Run", name: "swag back" });
+    const getEvents = vi.fn().mockResolvedValue([
+      { id: 5, start_date_local: "2026-12-13T00:00:00", name: "📋 Nutrition", category: "NOTE" },
+      { id: 7, start_date_local: "2026-12-13T08:00:00", name: "Long Run (10mi)", category: "WORKOUT", type: "Run" },
+      { id: 8, start_date_local: "2026-12-13T18:00:00", name: "Strength", category: "WORKOUT", type: "WeightTraining" },
+    ]);
+    const updateActivity = vi.fn().mockResolvedValue({ id: "i9", start_date_local: "x" });
+    const client = fakeClient({ getActivity, getEvents, updateActivity });
+    const tools = makeCalendarWriteTools({ client, dbx: fakeDbx(), athleteId: "i1" });
+    const res = await tools.propose_match_activity({ activity_id: "i9" });
+    expect(updateActivity).toHaveBeenCalledWith({ activityId: "i9", pairedEventId: 7 });
+    expect(res).toMatchObject({ matched: true, event_id: 7, event: "Long Run (10mi)" });
+  });
+
+  it("propose_match_activity returns candidates when ambiguous and errors when none", async () => {
+    const getActivity = vi.fn().mockResolvedValue({ id: "i9", start_date_local: "2026-12-13T09:33:48", type: "Run" });
+    const two = vi.fn().mockResolvedValue([
+      { id: 7, start_date_local: "2026-12-13T08:00:00", name: "AM", category: "WORKOUT", type: "Run" },
+      { id: 8, start_date_local: "2026-12-13T18:00:00", name: "PM", category: "WORKOUT", type: "Run" },
+    ]);
+    const updateActivity = vi.fn();
+    const tools = makeCalendarWriteTools({ client: fakeClient({ getActivity, getEvents: two, updateActivity }), dbx: fakeDbx(), athleteId: "i1" });
+    const res = await tools.propose_match_activity({ activity_id: "i9" });
+    expect(res).toMatchObject({ matched: false, reason: "multiple_candidates" });
+    expect(updateActivity).not.toHaveBeenCalled();
+
+    const none = makeCalendarWriteTools({ client: fakeClient({ getActivity, getEvents: vi.fn().mockResolvedValue([]) }), dbx: fakeDbx(), athleteId: "i1" });
+    await expect(none.propose_match_activity({ activity_id: "i9" })).rejects.toThrow(/No unmatched planned workout/);
+  });
 });

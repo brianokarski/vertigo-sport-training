@@ -111,6 +111,45 @@ export function makeCalendarWriteTools({
       }
     },
 
+    /**
+     * Match a completed activity to its planned workout. Unmatched plans keep
+     * counting toward load/fitness on top of the real activity.
+     */
+    async propose_match_activity(args: { activity_id: string; event_id?: number }) {
+      try {
+        const activity = await client.getActivity({ activityId: args.activity_id });
+        const day = activity.start_date_local.slice(0, 10);
+        let eventId = args.event_id;
+        let event: { id: number; name?: string | null } | undefined;
+        if (eventId === undefined) {
+          const events = await client.getEvents({ athleteId, oldest: day, newest: day });
+          const candidates = events.filter(
+            (e) =>
+              (e.category ?? "WORKOUT") === "WORKOUT" &&
+              !e.paired_activity_id &&
+              (!e.type || !activity.type || e.type === activity.type || (e.type === "Run" && /Run$/.test(activity.type)))
+          );
+          if (candidates.length === 0) throw new Error(`No unmatched planned workout on ${day} to match ${activity.name ?? args.activity_id} to`);
+          if (candidates.length > 1) {
+            return {
+              matched: false,
+              reason: "multiple_candidates",
+              candidates: candidates.map((e) => ({ event_id: e.id, name: e.name, type: e.type })),
+            };
+          }
+          event = candidates[0];
+          eventId = event.id;
+        }
+        await client.updateActivity({ activityId: args.activity_id, pairedEventId: eventId });
+        await writeAuditEntry(dbx, audit("propose_match_activity", { ...args, event_id: eventId }, "ok"), now());
+        return { matched: true, activity_id: args.activity_id, activity: activity.name, date: day, event_id: eventId, event: event?.name ?? null };
+      } catch (err: unknown) {
+        const msg = (err as Error).message ?? String(err);
+        await writeAuditEntry(dbx, audit("propose_match_activity", args as unknown as Record<string, unknown>, "error", msg), now());
+        throw err;
+      }
+    },
+
     async propose_replace_week(args: {
       week_start_date: string;
       workouts: { date: string; name: string; type?: string; description: string; time_local?: string; color?: string; tags?: string[] }[];

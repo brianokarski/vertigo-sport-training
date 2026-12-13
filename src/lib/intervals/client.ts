@@ -254,9 +254,11 @@ export class IntervalsClient {
     description?: string;
     type?: string;
     color?: string;
+    pairedEventId?: number; // link to a planned workout (intervals "matched")
   }): Promise<IntervalsActivity> {
     const url = `${apiBase()}/activity/${args.activityId}`;
     const payload: Record<string, unknown> = {};
+    if (args.pairedEventId !== undefined) payload.paired_event_id = args.pairedEventId;
     if (args.name !== undefined) payload.name = args.name;
     if (args.description !== undefined) payload.description = args.description;
     if (args.type !== undefined) payload.type = args.type;
