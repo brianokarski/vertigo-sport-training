@@ -487,7 +487,7 @@ export function registerCoachTools(server: McpServer, opts: { guest?: GuestConne
   register(
     "propose_replace_week",
     {
-      description: "Replace ALL planned workouts in a 7-day window starting at week_start_date. REQUIRES explicit user confirmation in chat first.",
+      description: "Replace all planned WORKOUT events in a 7-day window starting at week_start_date (notes, races and other events are kept). Each workout can carry tags. REQUIRES explicit user confirmation in chat first.",
       inputSchema: {
         week_start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         workouts: z.array(
@@ -498,6 +498,7 @@ export function registerCoachTools(server: McpServer, opts: { guest?: GuestConne
             description: z.string(),
             time_local: z.string().regex(/^\d{2}:\d{2}:\d{2}$/).optional(),
             color: z.string().optional(),
+            tags: z.array(z.string()).optional(),
           })
         ).min(1, "must include at least one workout").max(14, "at most 14 workouts per week (2/day)"),
       },

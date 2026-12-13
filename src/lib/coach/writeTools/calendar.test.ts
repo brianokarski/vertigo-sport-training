@@ -114,4 +114,25 @@ describe("calendar write tools", () => {
     expect(result.created).toBe(2);
     expect(dbx.append).toHaveBeenCalledTimes(1); // single audit entry for whole week
   });
+
+  it("propose_replace_week keeps notes and tags new workouts", async () => {
+    const getEvents = vi.fn().mockResolvedValue([
+      { id: 1, start_date_local: "2026-05-12T08:00:00", name: "Old run", category: "WORKOUT" },
+      { id: 2, start_date_local: "2026-05-12T00:00:00", name: "📋 Nutrition", category: "NOTE" },
+      { id: 3, start_date_local: "2026-05-17T00:00:00", name: "Race", category: "RACE_A" },
+    ]);
+    const deleteEvent = vi.fn().mockResolvedValue(undefined);
+    const createEvent = vi.fn().mockResolvedValue({ id: 99, start_date_local: "2026-05-12T08:00:00", name: "New" });
+    const updateEvent = vi.fn().mockResolvedValue({ id: 99, start_date_local: "2026-05-12T08:00:00" });
+    const client = fakeClient({ getEvents, deleteEvent, createEvent, updateEvent });
+    const tools = makeCalendarWriteTools({ client, dbx: fakeDbx(), athleteId: "i1" });
+    const result = await tools.propose_replace_week({
+      week_start_date: "2026-05-12",
+      workouts: [{ date: "2026-05-12", name: "GA 6mi", description: "Run\n- 6mi 70-81% HR", tags: ["ga"] }],
+    });
+    expect(deleteEvent).toHaveBeenCalledTimes(1);
+    expect(deleteEvent).toHaveBeenCalledWith({ athleteId: "i1", eventId: 1 });
+    expect(updateEvent).toHaveBeenCalledWith({ athleteId: "i1", eventId: 99, tags: ["ga"] });
+    expect(result).toMatchObject({ deleted: 1, kept_other_events: 2, created: 1 });
+  });
 });

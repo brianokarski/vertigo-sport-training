@@ -113,7 +113,7 @@ export function makeCalendarWriteTools({
 
     async propose_replace_week(args: {
       week_start_date: string;
-      workouts: { date: string; name: string; type?: string; description: string; time_local?: string; color?: string }[];
+      workouts: { date: string; name: string; type?: string; description: string; time_local?: string; color?: string; tags?: string[] }[];
     }) {
       const weekEnd = new Date(args.week_start_date);
       weekEnd.setUTCDate(weekEnd.getUTCDate() + 6);
@@ -124,12 +124,14 @@ export function makeCalendarWriteTools({
           oldest: args.week_start_date,
           newest: weekEndStr,
         });
-        for (const e of existing) {
+        // Only planned workouts are replaced — notes, races and other events stay
+        const workouts = existing.filter((e) => (e.category ?? "WORKOUT") === "WORKOUT");
+        for (const e of workouts) {
           await client.deleteEvent({ athleteId, eventId: e.id });
         }
         let created = 0;
         for (const w of args.workouts) {
-          await client.createEvent({
+          const evt = await client.createEvent({
             athleteId,
             startDateLocal: isoLocal(w.date, w.time_local ?? defaultWorkoutTimeLocal),
             name: w.name,
@@ -137,6 +139,9 @@ export function makeCalendarWriteTools({
             type: w.type ?? "Run",
             color: w.color,
           });
+          if (w.tags && w.tags.length > 0) {
+            await client.updateEvent({ athleteId, eventId: evt.id, tags: w.tags });
+          }
           created++;
         }
         await writeAuditEntry(
@@ -148,7 +153,7 @@ export function makeCalendarWriteTools({
           ),
           now()
         );
-        return { deleted: existing.length, created };
+        return { deleted: workouts.length, kept_other_events: existing.length - workouts.length, created };
       } catch (err: unknown) {
         const msg = (err as Error).message ?? String(err);
         await writeAuditEntry(
