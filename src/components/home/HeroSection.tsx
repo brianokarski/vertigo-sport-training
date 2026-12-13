@@ -42,8 +42,8 @@ export function HeroSection() {
         </h1>
 
         <p className="mt-[14px] max-w-[318px] text-[16px] md:max-w-[600px] leading-[24px] text-neutral-500 md:mt-[22px] md:text-[20px] md:leading-[30px]">
-          You just keep waking up to chase it. DreamLab writes the whole block — every interval, every easy morning — quietly onto
-          your watch.
+          Wake up and chase it. DreamLab writes your plan for you. Every interval, every easy morning, synced to Intervals.icu
+          and pushed to your watch.
         </p>
 
         <div className="mt-[22px] flex gap-[10px] md:mt-[24px]">

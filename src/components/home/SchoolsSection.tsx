@@ -21,7 +21,7 @@ export function SchoolsSection() {
             the greats.
           </h2>
           <p className="mt-[16px] text-[16px] leading-[24px] text-neutral-500 md:mt-[30px] md:text-[20px] md:leading-[28px]">
-            Four ways to get faster. None of them new. All of them work.
+            Pick your poison.
           </p>
         </FadeUp>
 
