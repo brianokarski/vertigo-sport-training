@@ -49,7 +49,7 @@ export function HeroSection() {
         <div className="mt-[22px] flex gap-[10px] md:mt-[24px]">
           <BeginButton className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]" />
           <OutlineButton href="/connect" className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]">
-            Meet the coach
+            Connect Claude
           </OutlineButton>
         </div>
       </div>

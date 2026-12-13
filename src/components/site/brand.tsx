@@ -1,10 +1,10 @@
 // Server-safe shared nav data + wordmark (no "use client" — importable from server and client components).
 
 export const NAV_LINKS = [
-  { href: "/build", label: "Plans" },
-  { href: "/connect", label: "Coach" },
+  { href: "/build", label: "Training Planner" },
   { href: "/knowledge", label: "Methods" },
-  { href: "/2026-training-plan", label: "The sample" },
+  { href: "/2026-training-plan", label: "Sample" },
+  { href: "/connect", label: "Connect Claude" },
 ] as const;
 
 export function Wordmark({ className = "", size = 22 }: { className?: string; size?: number }) {

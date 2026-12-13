@@ -43,16 +43,6 @@ export function SiteNav({ variant = "default" }: { variant?: "default" | "overla
 
         <div className="flex items-center gap-2.5">
           <Link
-            href="/connect"
-            className={`hidden lg:inline-flex whitespace-nowrap heading-lg text-[13px] px-4 py-2.5 border transition-all ${
-              overlay
-                ? "border-white/40 text-white hover:bg-white hover:text-neutral-900"
-                : "border-neutral-200 text-neutral-900 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white"
-            }`}
-          >
-            Meet the coach
-          </Link>
-          <Link
             href="/build"
             className={`heading-lg text-[12px] md:text-[13px] px-3.5 md:px-[18px] py-2 md:py-2.5 transition-opacity hover:opacity-85 ${
               overlay ? "bg-white text-neutral-900" : "bg-neutral-900 text-white"
@@ -89,9 +79,6 @@ export function SiteNav({ variant = "default" }: { variant?: "default" | "overla
             </Link>
           ))}
           <div className="mt-auto flex flex-col gap-3">
-            <Link href="/connect" onClick={() => setOpen(false)} className="heading-lg text-center text-[15px] py-4 border border-neutral-200">
-              Meet the coach
-            </Link>
             <Link href="/build" onClick={() => setOpen(false)} className="heading-lg text-center text-[15px] py-4 bg-neutral-900 text-white">
               Begin
             </Link>
