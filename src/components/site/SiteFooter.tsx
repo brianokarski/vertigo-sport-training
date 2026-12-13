@@ -8,8 +8,15 @@ export function SiteFooter() {
         <Link href="/" className="text-neutral-900 hover:opacity-70 transition-opacity">
           <Wordmark size={18} />
         </Link>
-        <span className="label-uppercase">Made somewhere cold</span>
         <span className="label-uppercase">P.ositive M.ental A.ttitude</span>
+        <a
+          href="https://www.brianokarski.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="label-uppercase hover:text-neutral-900 transition-colors"
+        >
+          B.O.S(S.)
+        </a>
       </div>
     </footer>
   );
