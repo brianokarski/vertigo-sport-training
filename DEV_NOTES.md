@@ -1,38 +1,59 @@
 # Developer Notes — Session History & Current State
 
-**Last Updated:** February 19, 2026
-**Last Git Commit:** `722cb3d` — Shorten Pfitz description
+**Last Updated:** December 13, 2026
 
 ---
 
 ## Current State Summary
 
-Everything is functional and deployed. The app generates Pfitz Base (60mpw), SWAP Base (12-week), and SWAP 50mi Ultra plans. The knowledge wiki page is live at `/knowledge`. Strength training can be added as an overlay to any plan.
+Live at **www.vertigorunning.com** (Vercel, auto-deploys from `main`). Three parts:
 
-### ✅ Working
-- Pfitz Base 60mpw — correct `% HR` zones, exact structure, strides in total mileage, LT warmup+tempo+cooldown=total
-- SWAP Base 12-week — vert targets, Hill Fast/Repeat labels, M-effort long runs, TrailRun shown as `(Trail)` in name
-- Strength training toggle — creates separate calendar entries styled in amber/orange
-- BASE COMPLETE banner — full-width at bottom of calendar (not replacing last run)
-- Multiple workouts per day render correctly on calendar
-- Knowledge wiki page (`/knowledge`) with footer + `2.jpg` background
-- Methodology-specific intensity inputs (Max HR for Pfitz/SWAP, VDOT for Daniels, LTHR for 80/20)
-- Intervals.icu sync working (Run type only — TrailRun rejected by API)
-- SWAP 50mi Ultra plan (legacy, still works)
-- Vercel auto-deploys from `main`
+- **DreamLab generator** (`/`): Hal Higdon (half + full, all levels), Pfitz base + race-specific, SWAP base + 50mi, Daniels Foundation + 2Q. Syncs to Intervals.icu (cross-training → `Workout`, strength → `WeightTraining`), `.ics` / CSV download.
+- **VertigoMCP** (`/api/mcp`): Claude connector. Owner = full toolset (Intervals.icu + Dropbox coach files + Stronglifts + Cronometer); guests via `/connect` = Intervals.icu + knowledge tools. Server instructions carry the persona; first reply opens with a snapshot + rundown (`get_started`).
+- **Knowledge base** (`knowledge/`, `/knowledge` page): methodologies incl. `HIGDON.md`, skills incl. `build-training-plan`.
 
-### 🔄 Stubs / Not Implemented
-- Daniels VDOT generator (stub only)
-- 80/20 Polarized generator (stub only)
-- SWAP race plans (placeholder button, greyed out)
-- Pfitz race plans (partial)
-- Athlete profile/settings page
-- Saved plans dashboard
-- PDF export
+### 🔄 Not implemented yet
+- Norwegian Singles (spec approved: `docs/superpowers/specs/2026-03-30-norwegian-singles-design.md`)
+- Parameterized Pfitz base (30-90 mpw, 6-16 wk) — currently fixed 10 wk / 60 mpw
+- 80/20 generator (`polarized.ts` stub)
+- OAuth "log in with Intervals.icu" for VertigoMCP (routes exist, unused)
+- Athlete profiles / saved plans on the site
 
 ---
 
-## Session Log — Feb 2026 (Major Work Done)
+## Session Log — Dec 2026 (VertigoMCP + Higdon)
+
+### Intervals.icu data
+- **Fixed zones:** the API returns snake_case sport settings (`max_hr`, `hr_zones`, `threshold_pace`, `pace_zones`); the schema expected camelCase so zones came back empty.
+- **Fixed pace:** activities have `pace` / `average_speed`, not `icu_pace` (pace was always null).
+- Schemas are `.loose()` so all ~185 activity / ~47 wellness fields pass through.
+- New read tools: activity raw/streams/intervals, best efforts (pace/HR/power curves), weekly training summary, gear; unlimited date ranges; fitness series up to 10 years (weekly beyond 180 days).
+- Strava-sourced activities come back as id-only stubs (Strava API terms) → summarized under `strava_only`.
+- `log_wellness`: partial PUT `/athlete/{id}/wellness/{date}`. **intervals.icu ignores `null` — fields can't be cleared via API.** Never PUT a full record (pins carried-forward weight).
+
+### VertigoMCP
+- Renamed server to `VertigoMCP`.
+- `/connect` + `/api/connect`: API key → `athlete/0` lookup → AES-256-GCM token (`vg1.…`) in the connector URL; owner-only tools hidden for guests.
+- `instructions.ts` (persona + opener), `get_started` (brief/full).
+- Plan tools: `list_plan_options`, `generate_training_plan`, `propose_sync_plan` (shared `intervals/syncPlan.ts` with the site; skips past dates).
+- Dropbox SDK calls `res.buffer()` on downloads → shim in `dropbox.ts` for native fetch.
+
+### Hal Higdon
+- `planEngine/methodologies/higdon.ts`: 11 programs from halhigdon.com encoded as Mon→Sun tables; cells parsed to Intervals.icu workouts; dates anchored to race day.
+- Paces from goal time via Riegel; HR fallback. Distances in `km` (`m` = minutes), durations `1h45m`.
+- Tests in `higdon.test.ts` check every cell of every program in mi + km.
+
+### Site
+- Headline scale: sub-pages 36/48/60px, home 1.25× (45/60/75px), consistent hero spacing.
+- Knowledge Base refreshed (Higdon, Daniels live, Norwegian Singles, VertigoMCP card).
+- Sample plan shows a completed state after race day; athlete shown as "John McClane".
+
+### Known
+- `src/lib/planEngine/generate.test.ts` "deterministic ids" test was already failing before this session (expects 3 weeks, Pfitz base returns 10).
+
+---
+
+## Session Log — Feb 2026 (Initial build)
 
 ### Knowledge Base Created
 Built a structured `knowledge/` directory as the single source of truth for all training methodology logic:

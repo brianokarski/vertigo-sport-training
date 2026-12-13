@@ -7,22 +7,32 @@ This folder contains structured knowledge for an AI agent that generates and man
 ```
 knowledge/
 ├── README.md                    # This file
-├── methodologies/               # Training philosophy docs
+├── AGENT_INSTRUCTIONS.md        # How to generate plans correctly
+├── methodologies/               # Training philosophy docs (get_methodology)
+│   ├── HIGDON.md               # Hal Higdon half + full (all levels)
 │   ├── PFITZ.md                # Pfitzinger (HR-based)
 │   ├── SWAP.md                 # SWAP Ultra (vert, time-on-feet)
 │   ├── DANIELS.md              # Jack Daniels (VDOT/pace)
 │   ├── 80-20.md                # 80/20 Polarized
 │   └── plans/                  # Specific plan templates
-│       └── PFITZ-BASE-60.md    # Pfitz Base Building 60mpw
-├── strength-training/          # Cross-training protocols
-│   └── RUNNERS.md              # PT-recommended runner's routine
-├── intervals-syntax/           # Intervals.icu format rules
-│   └── SYNTAX.md               # Workout description format
-├── athlete-profiles/           # Individual athlete data (gitignored)
-│   └── brian-okarski.md        # Zones, thresholds, history
-└── roadmap/                    # Future feature planning
-    └── DREAMLAB-2.0.md         # Athlete Profiles & Saved Plans
+│       ├── PFITZ-BASE-60.md    # Pfitz Base Building 60mpw
+│       └── SWAP-BASE-12.md     # SWAP 12-week base
+├── skills/                      # Coaching procedures (get_skill) — see skills/README.md
+│   ├── build-training-plan.md  # Methodology/level → preview → sync
+│   ├── daily-readiness-action.md, compute-readiness.md, spiral-detection.md
+│   └── weekly-review.md, workout-debrief.md, training-load-analysis.md, plan-reconciliation.md
+├── persona/
+│   └── coach.md                 # VertigoMCP coach persona (sent as server instructions)
+├── strength-training/
+│   └── RUNNERS.md               # PT-recommended runner's routine
+├── intervals-syntax/
+│   └── SYNTAX.md                # Workout description format
+├── reference/                   # Source material (books, prototype)
+└── roadmap/
+    └── DREAMLAB-2.0.md          # Athlete Profiles & Saved Plans
 ```
+
+VertigoMCP reads this folder live: `list_methodologies` / `get_methodology`, `list_skills` / `get_skill`, `get_intervals_syntax`, `get_runner_strength_protocol`. Adding a markdown file here makes it available to the coach on the next deploy.
 
 ## Agent Capabilities
 
@@ -49,9 +59,8 @@ Each methodology translates differently:
 - All must follow Intervals.icu syntax for Garmin sync
 
 ### 4. Write to Intervals.icu
-- API integration via `intervals-sync-skill/`
-- Create, update, delete planned workouts
-- Sync with athlete's calendar
+- Website: `src/lib/intervals/syncPlan.ts` (via `/api/intervals/sync`)
+- VertigoMCP: `propose_*` tools + `propose_sync_plan` (always confirmed in chat)
 
 ## Usage
 
