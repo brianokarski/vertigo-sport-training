@@ -31,11 +31,10 @@ const methodologies: Methodology[] = [
     plans: [
       { name: "Base Building 60mpw (10 weeks)", status: "live", description: "Progressive aerobic base with LT introduction" },
       { name: "22/66 Ultra Race Plan (Saddles 50)", status: "live", description: "22-week Pfitz 18/66 adapted for 50mi ultra with trail vert" },
+      { name: "Race-Specific (5K → Marathon)", status: "live", description: "More LT + VO2max work, distance-specific length, taper" },
       { name: "Base Building 30-90mpw (scalable)", status: "planned", description: "Formula-based scaling for any peak mileage" },
       { name: "Base Building 6-16 weeks (variable)", status: "planned", description: "Flexible duration options" },
-      { name: "Marathon Race Plan", status: "planned" },
-      { name: "Half Marathon Race Plan", status: "planned" },
-      { name: "10K/5K Race Plan", status: "planned" },
+      { name: "18/55 Marathon (Advanced Marathoning)", status: "planned", description: "Book plan, day-by-day" },
     ],
     features: [
       "Recovery: <76% HR",
@@ -50,11 +49,11 @@ const methodologies: Methodology[] = [
     name: "SWAP Running",
     subtitle: "Ultra-Focused Training",
     intensityType: "RPE + Heart Rate",
-    completionPercent: 70,
+    completionPercent: 85,
     description: "From Jason Koop's ultra training philosophy. Emphasizes time-on-feet, vertical gain, M-effort blocks, and trail-specific adaptations. Hills as core component with progressive vert targets.",
     plans: [
       { name: "Base Building 12 weeks (Int/Adv)", status: "live", description: "Hills fast, strides, M-effort long runs, vert progression" },
-      { name: "50-Mile Ultra (12 weeks)", status: "in_progress", description: "Race simulation, mountain running emphasis" },
+      { name: "50-Mile Ultra (12 weeks)", status: "live", description: "Week 8 race simulation, mountain running, taper" },
       { name: "100K Ultra", status: "planned" },
       { name: "100-Mile Ultra", status: "planned" },
     ],
@@ -71,12 +70,12 @@ const methodologies: Methodology[] = [
     name: "Daniels",
     subtitle: "VDOT Pace-Based",
     intensityType: "Pace Zones (VDOT)",
-    completionPercent: 15,
+    completionPercent: 50,
     description: "Jack Daniels' Running Formula. Uses VDOT score to calculate precise training paces. Four-phase periodization: Foundation, Early Quality, Transition Quality, Final Quality.",
     plans: [
-      { name: "Foundation Phase", status: "planned" },
-      { name: "2Q (Two Quality) Race Plan", status: "planned" },
-      { name: "Marathon Plan", status: "planned" },
+      { name: "Foundation Phase", status: "live", description: "E runs + strides, building volume" },
+      { name: "2Q (Two Quality) Race Plan", status: "live", description: "Alternating I and T sessions, 5K → Marathon" },
+      { name: "Four-Phase Season Plan", status: "planned", description: "Foundation → Early → Transition → Final Quality" },
     ],
     features: [
       "E Pace: Easy/Long runs",
@@ -84,6 +83,27 @@ const methodologies: Methodology[] = [
       "T Pace: Threshold (cruise intervals)",
       "I Pace: Interval training",
       "R Pace: Repetitions (speed)",
+    ],
+  },
+  {
+    id: "norwegian",
+    name: "Norwegian Singles",
+    subtitle: "Sub-Threshold Method",
+    intensityType: "LT1 / LT2 Heart Rate",
+    completionPercent: 10,
+    description: "Simplified from the Norwegian double-threshold model for runners training 5-9 hours a week. Three sub-threshold sessions per week between LT1 and LT2, everything else easy. No periodization phases, no taper — consistent, repeatable load right up to race day.",
+    plans: [
+      { name: "5K / 10K Race Plan", status: "in_progress", description: "Design spec approved" },
+      { name: "Half Marathon Race Plan", status: "in_progress", description: "Design spec approved" },
+      { name: "Marathon Race Plan", status: "in_progress", description: "Adds long run progression to 18mi" },
+    ],
+    features: [
+      "Easy: below LT1 HR",
+      "Sub-threshold: LT1–LT2 HR",
+      "Short: 8-10×1000m",
+      "Medium: 4-5×2000m",
+      "Long: 3×3000m",
+      "3 quality days / week",
     ],
   },
   {
@@ -203,7 +223,7 @@ export default function KnowledgePage() {
           </h1>
           <p className="text-neutral-500 text-lg max-w-3xl mx-auto mb-8">
             How DreamLab works + training plans are structured.<br />
-            Methodologies, workout formats, and future plans.
+            Methodologies, workout formats, the Claude coach, and what&apos;s next.
           </p>
           
           {/* Quick Stats */}
@@ -420,9 +440,9 @@ Cooldown
         {/* Architecture Overview */}
         <section className="mb-16">
           <h2 className="heading-lg text-2xl mb-2">System Architecture</h2>
-          <p className="text-neutral-500 mb-8">How DreamLab structures and generates training plans.</p>
+          <p className="text-neutral-500 mb-8">How DreamLab structures, generates, and coaches training plans.</p>
           
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="border border-neutral-200 p-6">
               <div className="heading-lg text-lg mb-3">1. Knowledge Base</div>
               <p className="text-sm text-neutral-600 mb-4">
@@ -455,6 +475,21 @@ Cooldown
                 /src/lib/intervals/client.ts
               </div>
             </div>
+
+            <div className="border border-neutral-200 p-6">
+              <div className="heading-lg text-lg mb-3">4. Claude Coach</div>
+              <p className="text-sm text-neutral-600 mb-4">
+                MCP server that plugs Intervals.icu into Claude. Reads activities, laps, zones, wellness, and fitness;
+                writes workouts, notes, and wellness logs. Anyone can connect their own account.
+              </p>
+              <Link
+                href="/connect"
+                className="text-[11px] text-neutral-400 underline hover:text-neutral-900"
+                style={{ fontFamily: 'var(--font-mono)' }}
+              >
+                /connect
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -465,17 +500,29 @@ Cooldown
           <h2 className="heading-lg text-2xl mb-2">Coming Soon</h2>
           <p className="text-neutral-500 mb-8">Features in development and planned updates.</p>
           
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             <div className="border border-amber-200 bg-amber-50 p-6">
               <div className="flex items-center gap-2 mb-3">
                 <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-                <div className="heading-lg text-lg">Parameterized Generators</div>
+                <div className="heading-lg text-lg">Norwegian Singles</div>
               </div>
               <p className="text-sm text-neutral-600 mb-4">
-                Custom peak mileage (30-100mpw) and variable duration (6-16 weeks) for Pfitz Base Building. 
-                Formula-based scaling that maintains methodology principles.
+                Sub-threshold race plans for 5K to marathon. LT1 + LT2 heart rate inputs, a 3-week interval rotation,
+                and rep counts that scale with peak mileage.
               </p>
-              <div className="label-uppercase">Next Update</div>
+              <div className="label-uppercase">Spec Approved</div>
+            </div>
+
+            <div className="border border-neutral-200 p-6">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="w-2 h-2 bg-neutral-400 rounded-full" />
+                <div className="heading-lg text-lg">Parameterized Pfitz Base</div>
+              </div>
+              <p className="text-sm text-neutral-600 mb-4">
+                Custom peak mileage (30-90mpw) and variable duration (6-16 weeks) for Pfitz Base Building.
+                Formula-based scaling that keeps the methodology intact.
+              </p>
+              <div className="label-uppercase">Planned</div>
             </div>
             
             <div className="border border-neutral-200 p-6">
@@ -484,7 +531,7 @@ Cooldown
                 <div className="heading-lg text-lg">Athlete Profiles & Saved Plans</div>
               </div>
               <p className="text-sm text-neutral-600 mb-4">
-                Save Max HR, LTHR, and Intervals.icu credentials. Store generated plans for later viewing, 
+                Save Max HR, LTHR, and Intervals.icu credentials. Store generated plans for later viewing,
                 editing, and one-click sync.
               </p>
               <div className="label-uppercase">Future Update</div>

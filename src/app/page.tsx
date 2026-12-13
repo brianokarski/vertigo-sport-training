@@ -590,7 +590,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white text-neutral-900">
       {/* Top Header */}
-      <header className="py-6 px-6 border-b border-neutral-100">
+      <header className="py-6 px-6 border-b border-neutral-200">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="text-[22px] tracking-tight text-neutral-900">
             <span className="heading-lg">VERTIGO</span>
@@ -622,8 +622,8 @@ export default function Home() {
 
       <main className="mx-auto max-w-7xl px-6 py-12">
         {/* Hero */}
-        <div className="py-16 mb-16 text-center">
-          <h1 className="heading-xl text-5xl md:text-6xl lg:text-7xl mb-6">
+        <div className="py-12 mb-12 text-center">
+          <h1 className="heading-xl text-[45px] md:text-[60px] lg:text-[75px] mb-4">
             DreamLab
           </h1>
           <p className="text-neutral-500 text-lg max-w-4xl mx-auto">

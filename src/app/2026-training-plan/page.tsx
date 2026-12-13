@@ -401,9 +401,9 @@ export default function BaseBuildingPage() {
 
       <main className="max-w-5xl mx-auto px-6 py-12">
         {/* Hero */}
-        <div className="py-8 mb-8">
+        <div className="py-12 mb-12">
           <div className="label-uppercase mb-4">{basePlan.athlete} — Saddles 50 Training</div>
-          <h1 className="heading-xl text-4xl md:text-6xl lg:text-7xl mb-6">
+          <h1 className="heading-xl text-4xl md:text-5xl lg:text-6xl mb-4">
             Base → Race
           </h1>
           <div className="text-sm text-neutral-500 mb-6" style={{ fontFamily: 'var(--font-mono)' }}>
