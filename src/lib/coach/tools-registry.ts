@@ -14,8 +14,10 @@ import { makeWellnessWriteTools, WELLNESS_SCALES } from "./writeTools/wellness";
 import { makeCronometerTools, makeCronometerClient } from "./tools/cronometer";
 import { makePlanTools, COACH_PLAN_METHODS } from "./tools/plans";
 import { writeAuditEntry } from "./auditLog";
+import { getStarted } from "./tools/getStarted";
 
 export const ALL_TOOL_NAMES = [
+  "get_started",
   "get_recent_activities",
   "get_activity_detail",
   "get_wellness",
@@ -129,6 +131,25 @@ export function registerCoachTools(server: McpServer, opts: { guest?: GuestConne
     : null;
 
   // ===== Read tools =====
+
+  register(
+    "get_started",
+    {
+      description:
+        "Overview of everything VertigoMCP can do: the data it reads, what it can change, every training plan it can build (Hal Higdon half/full levels, Pfitzinger, SWAP), the methodology library, coaching routines, and example prompts. Call at the start of every conversation (format 'brief' for the opener) and when the user asks what you can help with, which plans you know, or how to start (format 'full').",
+      inputSchema: { format: z.enum(["brief", "full"]).optional().describe("brief = 7-bullet opener rundown; full (default) = everything") },
+    },
+    async (args) =>
+      text(
+        await getStarted({
+          guest: Boolean(guest),
+          format: args?.format ?? "full",
+          hasNutrition: Boolean(crono),
+          listSkills: () => docs.listSkills(),
+          listMethodologies: () => docs.listMethodologies(),
+        })
+      )
+  );
 
   register(
     "get_recent_activities",

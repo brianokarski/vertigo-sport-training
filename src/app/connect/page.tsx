@@ -30,8 +30,9 @@ const capabilities = [
   {
     title: "Writes to your calendar",
     status: "Write",
-    description: "Builds structured workouts that sync to Garmin. Asks before changing anything.",
+    description: "Builds structured workouts that sync to Garmin, or a whole training plan at once. Asks before changing anything.",
     items: [
+      "Full training plans",
       "Create workouts",
       "Edit / delete workouts",
       "Replace a week",
@@ -44,7 +45,7 @@ const capabilities = [
     title: "Knows the methods",
     status: "Knowledge",
     description: "The same methodology docs and coaching procedures behind DreamLab.",
-    items: ["Pfitzinger", "SWAP", "Daniels", "80/20", "Runner strength", "Workout syntax", "Weekly review", "Readiness"],
+    items: ["Hal Higdon", "Pfitzinger", "SWAP", "Daniels", "80/20", "Runner strength", "Workout syntax", "Weekly review", "Readiness"],
   },
 ];
 
@@ -165,7 +166,7 @@ export default function ConnectPage() {
               <a href="https://intervals.icu/settings" target="_blank" rel="noopener noreferrer" className="underline">
                 intervals.icu/settings
               </a>{" "}
-              → Developer Settings → API Key.
+              → Developer Settings → API Key. Paste it only here — never into a chat.
             </p>
 
             <div className="pt-6">
@@ -235,7 +236,7 @@ export default function ConnectPage() {
                 ["Open Claude", <>On the web at <span style={{ fontFamily: "var(--font-mono)" }}>claude.ai</span> or the desktop app.</>],
                 ["Settings → Connectors", <>Choose <strong>Add custom connector</strong>.</>],
                 ["Name it + paste the link", <>Call it <strong>VertigoMCP</strong>, paste your connector URL, and leave OAuth blank.</>],
-                ["Turn it on in a chat", <>Enable it from the tools menu. It syncs to the Claude phone app too.</>],
+                ["Turn it on and say hi", <>Enable it from the tools menu in a new chat and say hey. Your coach opens with a snapshot of your training and a rundown of what it can do. It syncs to the Claude phone app too.</>],
               ].map(([title, body], i) => (
                 <div key={i} className={`p-4 flex gap-4 ${i > 0 ? "border-t border-neutral-100" : ""}`}>
                   <span className="label-uppercase pt-0.5 w-6 shrink-0">0{i + 1}</span>
@@ -249,7 +250,7 @@ export default function ConnectPage() {
             <div className="mt-4 p-4 bg-neutral-50 border border-neutral-200">
               <div className="label-uppercase mb-2">Try asking</div>
               <div className="flex flex-wrap gap-2">
-                {["How did my long run go?", "Am I recovered enough for intervals?", "Build my workouts for next week", "What are my HR zones?"].map((q) => (
+                {["Hey — what can you do?", "How did my long run go?", "Am I recovered enough for intervals?", "Build me a Hal Higdon half plan", "What are my HR zones?"].map((q) => (
                   <span
                     key={q}
                     className="px-2 py-1 text-[11px] bg-white text-neutral-600 border border-neutral-200"

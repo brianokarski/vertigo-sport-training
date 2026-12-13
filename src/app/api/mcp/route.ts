@@ -3,15 +3,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { registerCoachTools, type GuestConnection } from "@/lib/coach/tools-registry";
 import { decodeGuestToken, isGuestToken } from "@/lib/coach/guestToken";
+import { guestInstructions, ownerInstructions } from "@/lib/coach/instructions";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-
-const GUEST_INSTRUCTIONS = `You are connected to the user's own intervals.icu account through VertigoMCP.
-- Read tools cover activities (with laps, zones, streams), wellness, fitness/form, planned workouts, zones, best efforts, weekly summaries and gear.
-- Knowledge tools (list_methodologies, get_methodology, list_skills, get_skill, get_intervals_syntax) hold training methodologies and coaching procedures. Read get_intervals_syntax before writing any workout.
-- Skills and methodologies were written for the site owner (Brian). Apply them to this user: ignore personal references and steps that use tools not available here (athlete profile, lifting, nutrition). There is no stored profile, so ask about goals, race dates and context, and use get_athlete_zones for thresholds.
-- Tools named propose_* change the user's intervals.icu calendar or activities: describe the exact change and get explicit confirmation in chat before calling them.`;
 
 function presentedCredential(req: Request): string {
   // Accept `Authorization: Bearer <secret>` (curl/programmatic), `?mcp_secret=<secret>`
@@ -54,8 +49,8 @@ async function authedHandler(req: Request): Promise<Response> {
   });
 
   const server = new McpServer(
-    { name: "VertigoMCP", version: "1.2.0" },
-    guest ? { instructions: GUEST_INSTRUCTIONS } : undefined
+    { name: "VertigoMCP", version: "1.3.0" },
+    { instructions: guest ? guestInstructions() : ownerInstructions() }
   );
 
   registerCoachTools(server, { guest });
