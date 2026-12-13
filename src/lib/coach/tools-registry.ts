@@ -12,6 +12,8 @@ import { makeProfileWriteTools } from "./writeTools/profile";
 import { makeNotesWriteTools } from "./writeTools/notes";
 import { makeWellnessWriteTools, WELLNESS_SCALES } from "./writeTools/wellness";
 import { makeCronometerTools, makeCronometerClient } from "./tools/cronometer";
+import { makePlanTools, COACH_PLAN_METHODS } from "./tools/plans";
+import { writeAuditEntry } from "./auditLog";
 
 export const ALL_TOOL_NAMES = [
   "get_recent_activities",
@@ -26,6 +28,9 @@ export const ALL_TOOL_NAMES = [
   "get_best_efforts",
   "get_training_summary",
   "get_gear",
+  "list_plan_options",
+  "generate_training_plan",
+  "propose_sync_plan",
   "get_recent_lifts",
   "get_pr_history",
   "get_program_summary",
@@ -110,6 +115,7 @@ export function registerCoachTools(server: McpServer, opts: { guest?: GuestConne
   const profile = dbx ? makeProfileWriteTools({ dbx }) : null;
   const notes = makeNotesWriteTools({ dbx, client: intervalsClient, athleteId });
   const wellnessWrite = makeWellnessWriteTools({ client: intervalsClient, dbx, athleteId });
+  const plans = makePlanTools({ client: intervalsClient, athleteId });
 
   const crono = env && dbx && env.cronometerUsername && env.cronometerPassword
     ? makeCronometerTools({
@@ -252,6 +258,75 @@ export function registerCoachTools(server: McpServer, opts: { guest?: GuestConne
       inputSchema: { include_retired: z.boolean().optional() },
     },
     async (args) => text(JSON.stringify(await intervals.getGear(args ?? {})))
+  );
+
+  register(
+    "list_plan_options",
+    {
+      description:
+        "Training plan methodologies VertigoMCP can generate (Hal Higdon half/full with all levels, Pfitzinger race + base, SWAP ultra) and the inputs each needs. Call before generate_training_plan.",
+    },
+    async () => text(JSON.stringify(plans.listPlanOptions()))
+  );
+
+  register(
+    "generate_training_plan",
+    {
+      description:
+        "Build a full training plan with the DreamLab plan engine (read-only preview, nothing is written). Returns every week and workout. Set include_descriptions=true to see the exact intervals.icu workout text. Follow the build-training-plan skill: confirm methodology/level/race date with the athlete, preview, then propose_sync_plan.",
+      inputSchema: {
+        methodology: z.enum(COACH_PLAN_METHODS),
+        race_type: z.enum(["5k", "10k", "half_marathon", "marathon", "ultra_50k", "ultra_50mi"]),
+        race_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Race day. Required for race plans."),
+        start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Base plans (pfitz_base, swap_base): first day."),
+        level: z.enum(["novice_1", "novice_2", "intermediate_1", "intermediate_2", "advanced", "advanced_1", "advanced_2"]).optional().describe("Higdon level. Half: novice_1, novice_2, intermediate_1, intermediate_2, advanced. Full: novice_1, novice_2, intermediate_1, intermediate_2, advanced_1, advanced_2."),
+        goal_time: z.string().regex(/^\d{1,2}:\d{2}(:\d{2})?$/).optional().describe("Higdon: goal finish time h:mm:ss → race/10K/5K pace targets. Omit to use HR."),
+        weeks: z.number().int().min(6).max(24).optional().describe("pfitz_race only; others are fixed length."),
+        unit: z.enum(["mi", "km"]).optional(),
+        peak_weekly_distance: z.number().min(10).max(150).optional().describe("pfitz_race only."),
+        max_hr: z.number().int().min(120).max(220).optional().describe("Defaults to the athlete's intervals.icu running max HR."),
+        include_strength: z.boolean().optional(),
+        include_descriptions: z.boolean().optional(),
+      },
+    },
+    async (args) => text(JSON.stringify(await plans.generateTrainingPlan(args)))
+  );
+
+  register(
+    "propose_sync_plan",
+    {
+      description:
+        "Write a generated training plan to the athlete's intervals.icu calendar (same inputs as generate_training_plan). REQUIRES explicit user confirmation in chat first — show the date range and weekly outline. mode 'upsert' (default) skips workouts already synced from this plan; 'replace' recreates them. Never touches other calendar events.",
+      inputSchema: {
+        methodology: z.enum(COACH_PLAN_METHODS),
+        race_type: z.enum(["5k", "10k", "half_marathon", "marathon", "ultra_50k", "ultra_50mi"]),
+        race_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Race day. Required for race plans."),
+        start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Base plans (pfitz_base, swap_base): first day."),
+        level: z.enum(["novice_1", "novice_2", "intermediate_1", "intermediate_2", "advanced", "advanced_1", "advanced_2"]).optional().describe("Higdon level. Half: novice_1, novice_2, intermediate_1, intermediate_2, advanced. Full: novice_1, novice_2, intermediate_1, intermediate_2, advanced_1, advanced_2."),
+        goal_time: z.string().regex(/^\d{1,2}:\d{2}(:\d{2})?$/).optional().describe("Higdon: goal finish time h:mm:ss → race/10K/5K pace targets. Omit to use HR."),
+        weeks: z.number().int().min(6).max(24).optional().describe("pfitz_race only; others are fixed length."),
+        unit: z.enum(["mi", "km"]).optional(),
+        peak_weekly_distance: z.number().min(10).max(150).optional().describe("pfitz_race only."),
+        max_hr: z.number().int().min(120).max(220).optional().describe("Defaults to the athlete's intervals.icu running max HR."),
+        include_strength: z.boolean().optional(),
+        mode: z.enum(["upsert", "replace"]).optional(),
+        include_past: z.boolean().optional().describe("Also write workouts dated before today (default false)."),
+        start_time_local: z.string().regex(/^\d{2}:\d{2}:\d{2}$/).optional(),
+      },
+      annotations: { destructiveHint: true },
+    },
+    async (args) => {
+      const ts = new Date().toISOString();
+      try {
+        const result = await plans.proposeSyncPlan(args);
+        await writeAuditEntry(dbx, { ts, tool: "propose_sync_plan", args: { ...args, result }, result: "ok" });
+        return text(JSON.stringify(result));
+      } catch (err) {
+        const msg = (err as Error).message ?? String(err);
+        await writeAuditEntry(dbx, { ts, tool: "propose_sync_plan", args, result: "error", error: msg });
+        throw err;
+      }
+    }
   );
 
   register(

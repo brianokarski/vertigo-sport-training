@@ -20,7 +20,17 @@ export type PlanStyle =
   | "daniels_base"      // Daniels foundation phase (Pace)
   | "daniels_2q"        // Daniels 2Q style (Pace)
   | "swap_base"         // SWAP 12-week base building (HR)
-  | "swap_50mi";        // SWAP Int/Adv 50-mile ultra plan (HR)
+  | "swap_50mi"         // SWAP Int/Adv 50-mile ultra plan (HR)
+  | "higdon";           // Hal Higdon half / full marathon programs (HR + goal pace)
+
+export type HigdonLevel =
+  | "novice_1"
+  | "novice_2"
+  | "intermediate_1"
+  | "intermediate_2"
+  | "advanced"      // half marathon only
+  | "advanced_1"    // marathon only
+  | "advanced_2";   // marathon only
 
 export interface HRZoneConfig {
   mode: "hr";
@@ -65,6 +75,8 @@ export interface PlanParams {
   maxHR?: number; // For Pfitz/SWAP (% of max HR)
   lthr?: number;  // For 80/20 (% of LTHR)
   vdot?: number;  // For Daniels (pace zones)
+  higdonLevel?: HigdonLevel; // For Higdon
+  goalTime?: string;         // For Higdon: goal finish time "h:mm:ss" or "h:mm" → race/5K/10K paces
   intensity: IntensityConfig;
 }
 
@@ -78,6 +90,7 @@ export type WorkoutType =
   | "trail_long_run"
   | "hill_strength"
   | "strength"
+  | "cross_train"
   | "rest"
   | "race";
 

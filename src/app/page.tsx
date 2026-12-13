@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { DatePicker } from "@/components/ui/date-picker";
+import { HIGDON_PROGRAMS, HIGDON_WEEKS, parseGoalTime, type HigdonDistance } from "@/lib/planEngine/methodologies/higdon";
+import type { HigdonLevel } from "@/lib/planEngine/types";
 
 type Plan = any;
 
@@ -17,6 +19,14 @@ interface PlanOption {
 }
 
 function getPlanOptions(raceType: string, style: string, goal: "base_building" | "race_training"): PlanOption[] {
+  // Hal Higdon: 12-week half, 18-week full
+  if (style === "higdon") {
+    const weeks = raceType === "marathon" ? HIGDON_WEEKS.marathon : HIGDON_WEEKS.half_marathon;
+    return [
+      { weeks, label: `${weeks} weeks`, description: "Higdon", phases: raceType === "marathon" ? "15 wks build (3-wk cycles) → 3 wk taper" : "11 wks build → 1 wk taper" },
+    ];
+  }
+
   // SWAP 50mi plan: always 12 weeks, race training only
   if (style === "swap_50mi") {
     return [
@@ -191,12 +201,21 @@ export default function Home() {
   const [preferTrailsOnWeekend, setPreferTrailsOnWeekend] = useState(true);
   const [includeStrength, setIncludeStrength] = useState(false);
   const [strengthDaysPerWeek, setStrengthDaysPerWeek] = useState<1 | 2>(1);
+  const [higdonLevel, setHigdonLevel] = useState<HigdonLevel>("intermediate_1");
+  const [goalTime, setGoalTime] = useState("");
+  const higdonDistance: HigdonDistance | null =
+    raceType === "half_marathon" || raceType === "marathon" ? raceType : null;
+  const higdonPrograms = higdonDistance ? HIGDON_PROGRAMS[higdonDistance] : [];
+  // Plans with a fixed schedule: peak, long run day and rest days come from the plan
+  const isPrescribed = style === "swap_50mi" || style === "higdon";
   
   // Update style when goal changes
   useEffect(() => {
     if (goal === "base_building") {
       // Default to base building style
-      if (!style.includes("_base")) {
+      if (style === "higdon") {
+        setStyle("pfitz_base");
+      } else if (!style.includes("_base")) {
         setStyle(style.startsWith("daniels") ? "daniels_base" : "pfitz_base");
       }
     } else {
@@ -230,6 +249,18 @@ export default function Home() {
     }
   }, [raceType, style, goal]);
 
+  // Higdon: only half/full; keep the level valid for the distance
+  useEffect(() => {
+    if (style !== "higdon") return;
+    if (!higdonDistance) {
+      setStyle("pfitz_race");
+      return;
+    }
+    if (!HIGDON_PROGRAMS[higdonDistance].some((p) => p.level === higdonLevel)) {
+      setHigdonLevel(higdonDistance === "marathon" ? "novice_1" : "intermediate_1");
+    }
+  }, [raceType, style]);
+
   // Methodology-specific intensity inputs
   // Pfitz & SWAP: Max HR based
   const [maxHR, setMaxHR] = useState<number | string>("");
@@ -253,6 +284,7 @@ export default function Home() {
     if (style.startsWith("pfitz_") || style.startsWith("swap_")) return "maxhr";
     if (style.startsWith("daniels_")) return "vdot";
     if (style.startsWith("80_20_")) return "lthr";
+    if (style === "higdon") return "goal";
     return "maxhr"; // default
   };
   const intensitySystem = getIntensitySystem();
@@ -430,10 +462,12 @@ export default function Home() {
     maxHR: Number(maxHR) || undefined,
     lthr: Number(lthr) || undefined,
     vdot: Number(vdot) || undefined,
+    higdonLevel: style === "higdon" ? higdonLevel : undefined,
+    goalTime: style === "higdon" && parseGoalTime(goalTime) ? goalTime.trim() : undefined,
     intensity: intensityMode === "hr" 
       ? { mode: "hr" as const, easy, aerobic, endurance, tempo, fast }
       : { mode: "pace" as const, easy: paceEasy, aerobic: paceMarathon, endurance: paceThreshold, tempo: paceInterval, fast: paceRep },
-  }), [goal, raceType, endDate, startDate, weeks, unit, peak, aggressiveness, style, longRunDay, restDays, preferTrailsOnWeekend, includeStrength, strengthDaysPerWeek, maxHR, lthr, vdot, intensityMode, easy, aerobic, endurance, tempo, fast, paceEasy, paceMarathon, paceThreshold, paceInterval, paceRep]);
+  }), [goal, raceType, endDate, startDate, weeks, unit, peak, aggressiveness, style, longRunDay, restDays, preferTrailsOnWeekend, includeStrength, strengthDaysPerWeek, maxHR, lthr, vdot, higdonLevel, goalTime, intensityMode, easy, aerobic, endurance, tempo, fast, paceEasy, paceMarathon, paceThreshold, paceInterval, paceRep]);
 
 
   // Format date for display
@@ -465,6 +499,11 @@ export default function Home() {
       // Daniels: require VDOT
       if (!vdot || Number(vdot) < 30 || Number(vdot) > 85) {
         errors.vdot = "Enter VDOT (30-85) or calculate from race";
+      }
+    } else if (intensitySystem === "goal") {
+      // Higdon: goal time optional, but must parse if entered
+      if (goalTime.trim() && !parseGoalTime(goalTime)) {
+        errors.goalTime = "Use h:mm:ss, e.g. 1:59:00";
       }
     } else if (intensitySystem === "lthr") {
       // 80/20: require LTHR
@@ -821,6 +860,22 @@ export default function Home() {
                   </button>
                 )}
 
+                {/* Hal Higdon (half / full marathon, race training only) */}
+                {goal === "race_training" && higdonDistance && (
+                  <button
+                    type="button"
+                    onClick={() => setStyle("higdon")}
+                    className={`px-5 py-3 text-left border transition-all ${
+                      style === "higdon"
+                        ? "bg-neutral-900 text-white border-neutral-900"
+                        : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
+                    }`}
+                  >
+                    <div className="heading-lg text-[13px]">Higdon</div>
+                    <div className="text-[10px] uppercase tracking-wide opacity-60">Novice → Advanced</div>
+                  </button>
+                )}
+
                 {/* Fitzgerald 80/20 (coming soon) */}
                 <button
                   type="button"
@@ -893,6 +948,20 @@ export default function Home() {
                     </p>
                   </div>
                 )}
+                {style === "higdon" && (
+                  <div>
+                    <div className="heading-lg text-[14px] text-neutral-900 mb-2">
+                      Hal Higdon {raceType === "marathon" ? "Marathon" : "Half Marathon"}
+                    </div>
+                    <p className="text-sm text-neutral-600 leading-relaxed">
+                      The most popular plans in running. The long run is the backbone: it builds every week
+                      {raceType === "marathon"
+                        ? " in 3-week cycles (two up, one step-back) to 20 miles, then a 3-week taper."
+                        : ", with 5K and 10K tune-up races along the way and a 1-week taper."}{" "}
+                      Easy days are conversational; &quot;pace&quot; days are your goal race pace.
+                    </p>
+                  </div>
+                )}
                 {style === "swap_50mi" && (
                   <div>
                     <div className="heading-lg text-[14px] text-neutral-900 mb-2">SWAP 50-Mile Ultra Plan</div>
@@ -906,6 +975,35 @@ export default function Home() {
                 )}
               </div>
               
+              {/* Higdon level picker */}
+              {style === "higdon" && (
+                <div className="mt-4">
+                  <label className="label-uppercase block mb-3">Program Level</label>
+                  <div className="grid md:grid-cols-2 gap-2">
+                    {higdonPrograms.map((p) => (
+                      <button
+                        key={p.level}
+                        type="button"
+                        onClick={() => setHigdonLevel(p.level)}
+                        className={`p-3 border text-left transition-all ${
+                          higdonLevel === p.level
+                            ? "border-neutral-900 bg-neutral-50"
+                            : "border-neutral-200 hover:border-neutral-400"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="heading-lg text-[13px]">{p.label}</span>
+                          <span className="text-[10px] uppercase tracking-wide text-neutral-400">
+                            {p.daysPerWeek} · {p.peakLongRun}
+                          </span>
+                        </div>
+                        <div className="text-xs text-neutral-500">{p.summary}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Not Sure Helper */}
               <div className="mt-4 p-3 bg-white border border-neutral-200">
                 <details className="text-sm">
@@ -1012,6 +1110,7 @@ export default function Home() {
                   <label className="label-uppercase block mb-2">
                     Peak Weekly Miles
                     {style === "swap_50mi" && <span className="text-[10px] text-neutral-400 ml-2 font-normal">(Flexible: 18-101mi based on approach)</span>}
+                    {style === "higdon" && <span className="text-[10px] text-neutral-400 ml-2 font-normal">(Set by program level)</span>}
                   </label>
                   <input 
                     type="text" 
@@ -1022,8 +1121,8 @@ export default function Home() {
                       clearError("peak");
                     }} 
                     onBlur={(e) => setPeak(Number(e.target.value) || 60)}
-                    disabled={style === "swap_50mi"}
-                    className={`${fieldErrors.peak ? inputErrorClass : inputClass} ${style === "swap_50mi" ? "opacity-50 cursor-not-allowed" : ""}`} 
+                    disabled={isPrescribed}
+                    className={`${fieldErrors.peak ? inputErrorClass : inputClass} ${isPrescribed ? "opacity-50 cursor-not-allowed" : ""}`} 
                   />
                   <FieldError field="peak" />
                 </div>
@@ -1040,8 +1139,8 @@ export default function Home() {
                   <select 
                     value={longRunDay} 
                     onChange={(e) => setLongRunDay(Number(e.target.value))} 
-                    disabled={style === "swap_50mi"}
-                    className={`${selectClass} ${style === "swap_50mi" ? "opacity-50 cursor-not-allowed" : ""}`}
+                    disabled={isPrescribed}
+                    className={`${selectClass} ${isPrescribed ? "opacity-50 cursor-not-allowed" : ""}`}
                   >
                     {dayLabels.map((label, idx) => (<option key={label} value={idx}>{label}</option>))}
                   </select>
@@ -1052,12 +1151,12 @@ export default function Home() {
               <div className="mb-8">
                 <label className="label-uppercase block mb-4">
                   Rest Days
-                  {style === "swap_50mi" && <span className="text-[10px] text-neutral-400 ml-2 font-normal">(Prescribed in plan)</span>}
+                  {isPrescribed && <span className="text-[10px] text-neutral-400 ml-2 font-normal">(Prescribed in plan)</span>}
                 </label>
                 <div className="flex gap-2">
                   {dayLabels.map((label, idx) => {
                     const on = restDays.includes(idx);
-                    const disabled = style === "swap_50mi";
+                    const disabled = isPrescribed;
                     return (
                       <button
                         key={label}
@@ -1084,20 +1183,20 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => style !== "swap_50mi" && style !== "swap_base" && setPreferTrailsOnWeekend(!preferTrailsOnWeekend)}
-                  disabled={style === "swap_50mi" || style === "swap_base"}
+                  disabled={isPrescribed || style === "swap_base"}
                   className={`w-10 h-5 rounded-full transition-colors ${
-                    style === "swap_50mi" || style === "swap_base"
+                    isPrescribed || style === "swap_base"
                       ? "bg-neutral-200 opacity-50 cursor-not-allowed" 
                       : preferTrailsOnWeekend ? "bg-neutral-900" : "bg-neutral-200"
                   }`}
                 >
                   <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                    style === "swap_50mi" || style === "swap_base" || !preferTrailsOnWeekend ? "translate-x-0.5" : "translate-x-5"
+                    isPrescribed || style === "swap_base" || !preferTrailsOnWeekend ? "translate-x-0.5" : "translate-x-5"
                   }`} />
                 </button>
-                <span className={`text-sm ${style === "swap_50mi" || style === "swap_base" ? "text-neutral-400" : "text-neutral-600"}`}>
+                <span className={`text-sm ${isPrescribed || style === "swap_base" ? "text-neutral-400" : "text-neutral-600"}`}>
                   Trail runs on weekends
-                  {(style === "swap_50mi" || style === "swap_base") && <span className="text-[10px] ml-2">(Built into plan)</span>}
+                  {(isPrescribed || style === "swap_base") && <span className="text-[10px] ml-2">(Built into plan)</span>}
                 </span>
               </div>
 
@@ -1290,6 +1389,50 @@ export default function Home() {
                 </div>
               )}
               
+              {/* Higdon: goal finish time → pace targets */}
+              {intensitySystem === "goal" && (() => {
+                const secs = parseGoalTime(goalTime);
+                const raceKm = raceType === "marathon" ? 42.195 : 21.0975;
+                const perUnit = unit === "mi" ? 1.609344 : 1;
+                const fmt = (s: number) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
+                const paceAt = (km: number) => secs ? fmt((secs * Math.pow(km / raceKm, 1.06) / km) * perUnit) : "—";
+                return (
+                  <div className="p-4 bg-neutral-50 border border-neutral-200">
+                    <div className="heading-lg text-[14px] text-neutral-900 mb-2">Higdon Paces</div>
+                    <p className="text-sm text-neutral-600 leading-relaxed mb-4">
+                      Easy and long runs use 65-75% of max HR (from your Intervals.icu settings).
+                      Enter a goal finish time to set exact race-pace, 10K and 5K targets; leave it blank to use heart rate for those too.
+                    </p>
+                    <div className="flex items-center gap-4 mb-6">
+                      <label className="label-uppercase">Goal {raceType === "marathon" ? "Marathon" : "Half"} Time</label>
+                      <input
+                        type="text"
+                        value={goalTime}
+                        onChange={(e) => { setGoalTime(e.target.value.replace(/[^0-9:]/g, "")); clearError("goalTime"); }}
+                        placeholder={raceType === "marathon" ? "3:45:00" : "1:59:00"}
+                        className={`w-28 border border-dashed ${fieldErrors.goalTime ? "border-red-400 bg-red-50" : "border-neutral-300 bg-white"} px-3 py-2 text-sm outline-none focus:border-neutral-900 text-center`}
+                      />
+                      <span className="text-xs text-neutral-400">(optional)</span>
+                    </div>
+                    <FieldError field="goalTime" />
+                    <div className="grid grid-cols-4 gap-3">
+                      {[
+                        { label: "Easy / Long", value: "65-75%", sub: "max HR" },
+                        { label: "Race Pace", value: paceAt(raceKm), sub: `/${unit}` },
+                        { label: "10K Pace", value: paceAt(10), sub: `/${unit}` },
+                        { label: "5K Pace", value: paceAt(5), sub: `/${unit}` },
+                      ].map((z) => (
+                        <div key={z.label} className="p-3 bg-white border border-neutral-200 text-center">
+                          <div className="text-[10px] text-neutral-500 uppercase tracking-wide mb-1">{z.label}</div>
+                          <div className="heading-lg text-[14px] text-neutral-900">{z.value}</div>
+                          <div className="text-[10px] text-neutral-400">{z.sub}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* 80/20: LTHR based */}
               {intensitySystem === "lthr" && (
                 <div className="p-4 bg-neutral-50 border border-neutral-200">
@@ -1532,7 +1675,7 @@ export default function Home() {
                       }
                       
                       // Only show race day styling for RACE plans (not base building)
-                      const isRaceDay = goal === "race_training" && (slotDateISO === endDate || primaryWorkout.workoutType === "race");
+                      const isRaceDay = goal === "race_training" && (slotDateISO === endDate || (primaryWorkout.workoutType === "race" && !/tune-up/i.test(primaryWorkout.name ?? "")));
                       
                       if (isRaceDay) {
                         const raceDistance = primaryWorkout.distance > 0 ? `${primaryWorkout.distance}${unit}` : "";

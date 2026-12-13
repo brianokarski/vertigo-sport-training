@@ -55,10 +55,6 @@ function paceStr(mps: number | null | undefined, per: "mi" | "km" | "100m" = "mi
   return mss(meters / mps);
 }
 
-function minutes(sec: number | null | undefined): number | null {
-  return sec == null ? null : r(sec / 60, 1);
-}
-
 function labelZoneTimes(times: unknown, names?: string[] | null) {
   if (!Array.isArray(times) || times.length === 0) return null;
   return times

@@ -4,6 +4,7 @@ import { addDays, clamp, round1, stableHash } from "./utils";
 import { getSWAPWeekWorkouts } from "./swap50mi";
 import { generatePfitzBasePlan } from "./methodologies/pfitz";
 import { generateSwapBasePlan } from "./methodologies/swapBase";
+import { generateHigdonPlan } from "./methodologies/higdon";
 
 // ============================================================
 // TAPER CONFIGURATION BY RACE TYPE
@@ -286,6 +287,11 @@ export function generatePlan(params: PlanParams): GeneratedPlan {
     return generateSwapBasePlan(params);
   }
   
+  // Hal Higdon: prescriptive half (12wk) / full (18wk) programs
+  if (params.style === "higdon") {
+    return generateHigdonPlan(params);
+  }
+
   // SWAP 50mi plan: completely prescriptive, bypass normal generation
   if (params.style === "swap_50mi") {
     return generateSWAP50miPlan(params);

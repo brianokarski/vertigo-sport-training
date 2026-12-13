@@ -12,7 +12,7 @@ const ParamsSchema = z.object({
   distanceUnit: z.enum(["mi", "km"]),
   peakWeeklyDistance: z.number().min(10).max(200),
   aggressiveness: z.enum(["conservative", "moderate", "aggressive"]),
-  style: z.enum(["pfitz_base", "pfitz_race", "daniels_base", "daniels_2q", "swap_base", "swap_50mi"]),
+  style: z.enum(["pfitz_base", "pfitz_race", "daniels_base", "daniels_2q", "swap_base", "swap_50mi", "higdon"]),
   longRunDay: z.number().int().min(0).max(6),
   restDays: z.array(z.number().int().min(0).max(6)).default([]),
   preferTrailsOnWeekend: z.boolean().default(false),
@@ -21,6 +21,8 @@ const ParamsSchema = z.object({
   maxHR: z.number().min(100).max(220).optional(),
   lthr: z.number().min(100).max(200).optional(),
   vdot: z.number().min(30).max(85).optional(),
+  higdonLevel: z.enum(["novice_1", "novice_2", "intermediate_1", "intermediate_2", "advanced", "advanced_1", "advanced_2"]).optional(),
+  goalTime: z.string().regex(/^\d{1,2}:\d{2}(:\d{2})?$/).optional(),
   intensity: z.discriminatedUnion("mode", [
     z.object({
       mode: z.literal("hr"),
