@@ -91,10 +91,14 @@ export function registerCoachTools(server: McpServer): void {
     "get_recent_activities",
     {
       description:
-        "Activities from the last N days (default 14). Per activity: date/time, type, distance (mi+km), moving/elapsed time, pace & GAP per mi, HR avg/max, cadence, TSS, HR load, pace load, TRIMP, intensity, RPE, feel, decoupling, efficiency factor, calories, CTL/ATL at the time, interval summary, tags, race flag, notes. Use get_activity_detail for zones + laps.",
-      inputSchema: { days: z.number().int().min(1).max(365).optional() },
+        "Activities from the last N days (default 14), or any date range via start_date/end_date (no limit on how far back). Activities imported from Strava can't be read through the API; they're listed under strava_only. Per activity: date/time, type, distance (mi+km), moving/elapsed time, pace & GAP per mi, HR avg/max, cadence, TSS, HR load, pace load, TRIMP, intensity, RPE, feel, decoupling, efficiency factor, calories, CTL/ATL at the time, interval summary, tags, race flag, notes. Use get_activity_detail for zones + laps.",
+      inputSchema: {
+        days: z.number().int().min(1).max(3650).optional(),
+        start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      },
     },
-    async (args) => text(JSON.stringify(await intervals.getRecentActivities(args ?? {})))
+    async (args) => text(JSON.stringify(await intervals.listActivities(args ?? {})))
   );
 
   server.registerTool(
@@ -146,8 +150,12 @@ export function registerCoachTools(server: McpServer): void {
 
   server.registerTool(
     "get_fitness_form",
-    { description: "Latest CTL/ATL/TSB plus ramp_rate and 90-day series." },
-    async () => text(JSON.stringify(await intervals.getFitnessForm()))
+    {
+      description:
+        "Latest CTL/ATL/TSB and ramp rate, plus a fitness/fatigue/form series for the last N days (default 90, up to 10 years). Daily points up to 180 days; weekly points beyond that.",
+      inputSchema: { days: z.number().int().min(7).max(3650).optional() },
+    },
+    async (args) => text(JSON.stringify(await intervals.getFitnessForm(args ?? {})))
   );
 
   server.registerTool(
@@ -212,8 +220,15 @@ export function registerCoachTools(server: McpServer): void {
   server.registerTool(
     "search_activities",
     {
-      description: "Search past 365 days of activities by name/description/tag text. Returns up to `limit` matches (default 10).",
-      inputSchema: { query: z.string(), limit: z.number().int().min(1).max(50).optional() },
+      description:
+        "Search activities by name/description/tag text. Defaults to the past 365 days; set days (up to 3650) or start_date/end_date to search further back. Returns up to `limit` matches (default 10).",
+      inputSchema: {
+        query: z.string(),
+        limit: z.number().int().min(1).max(50).optional(),
+        days: z.number().int().min(1).max(3650).optional(),
+        start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      },
     },
     async (args) => text(JSON.stringify(await intervals.searchActivities(args)))
   );

@@ -186,4 +186,32 @@ describe("intervals tools", () => {
     expect("steps" in w).toBe(false);
     expect("locked" in w).toBe(false);
   });
+
+  it("listActivities separates Strava-only stubs and honors date range", async () => {
+    const getActivities = vi.fn().mockResolvedValue([
+      { id: "i1", start_date_local: "2025-06-01T08:00:00", type: "Run", distance: 5000 },
+      { id: "999", start_date_local: "2025-06-02T08:00:00", source: "STRAVA", _note: "STRAVA activities are not available via the API" },
+    ]);
+    const tools = makeIntervalsTools({ client: fakeClient({ getActivities }), athleteId: "i1" });
+    const res = await tools.listActivities({ start_date: "2025-01-01", end_date: "2025-12-31" });
+    expect(getActivities).toHaveBeenCalledWith({ athleteId: "i1", oldest: "2025-01-01", newest: "2025-12-31" });
+    expect(res.count).toBe(1);
+    expect(res.activities[0].id).toBe("i1");
+    expect(res.strava_only?.count).toBe(1);
+    expect(res.strava_only?.dates).toEqual(["2025-06-02"]);
+  });
+
+  it("getFitnessForm returns weekly points for long ranges", async () => {
+    const recs = Array.from({ length: 365 }, (_, i) => ({
+      id: new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10),
+      ctl: 40,
+      atl: 45,
+    }));
+    const tools = makeIntervalsTools({ client: fakeClient({ getWellness: vi.fn().mockResolvedValue(recs) }), athleteId: "i1" });
+    const res = await tools.getFitnessForm({ days: 365 });
+    expect(res.resolution).toBe("weekly");
+    expect(res.series.length).toBe(53);
+    expect(res.series[res.series.length - 1].date).toBe(recs[364].id);
+    expect(res.series_90d).toBeUndefined();
+  });
 });

@@ -199,13 +199,19 @@ export type CoachWellness = {
   [extra: string]: unknown;
 };
 
+type FitnessPoint = { date: string; ctl: number | null; atl: number | null; tsb: number | null };
+
 export type CoachFitnessForm = {
   ctl: number | null;
   atl: number | null;
   tsb: number | null;
   ramp_rate: number | null;
   last_updated: string | null;
-  series_90d: { date: string; ctl: number | null; atl: number | null; tsb: number | null }[];
+  days: number;
+  resolution: "daily" | "weekly";
+  series: FitnessPoint[];
+  /** @deprecated alias of `series`, kept for older prompts */
+  series_90d?: FitnessPoint[];
 };
 
 export type CoachPlannedWorkout = {
@@ -383,6 +389,33 @@ function downsample(arr: (number | null)[], n: number): (number | null)[] {
   return out;
 }
 
+function isStravaStub(a: IntervalsActivity): boolean {
+  const o = a as unknown as Record<string, unknown>;
+  return !a.type && (o.source === "STRAVA" || typeof o._note === "string");
+}
+
+export type ActivityList = {
+  range: { oldest: string; newest: string };
+  count: number;
+  activities: CoachActivity[];
+  strava_only?: { count: number; dates: string[]; note: string };
+};
+
+function toActivityList(acts: IntervalsActivity[], oldest: string, newest: string): ActivityList {
+  const stubs = acts.filter(isStravaStub);
+  const real = acts.filter((a) => !isStravaStub(a)).map(toCoachActivity);
+  const out: ActivityList = { range: { oldest, newest }, count: real.length, activities: real };
+  if (stubs.length) {
+    out.strava_only = {
+      count: stubs.length,
+      dates: stubs.map((a) => a.start_date_local.slice(0, 10)),
+      note:
+        "These activities were imported from Strava. Strava's API terms block intervals.icu from sharing them, so no data is available. Sync the watch (Garmin) directly to intervals.icu to make them visible.",
+    };
+  }
+  return out;
+}
+
 // ---------- tools ----------
 
 export function makeIntervalsTools({ client, athleteId, now = () => new Date() }: Deps) {
@@ -394,7 +427,20 @@ export function makeIntervalsTools({ client, athleteId, now = () => new Date() }
         oldest: isoDate(shiftDays(today, -days)),
         newest: isoDate(today),
       });
-      return acts.map(toCoachActivity);
+      return acts.filter((a) => !isStravaStub(a)).map(toCoachActivity);
+    },
+
+    /** Activities for the last N days or an explicit date range, with Strava-only stubs summarized separately. */
+    async listActivities({
+      days = 14,
+      start_date,
+      end_date,
+    }: { days?: number; start_date?: string; end_date?: string } = {}): Promise<ActivityList> {
+      const today = now();
+      const newest = end_date ?? isoDate(today);
+      const oldest = start_date ?? isoDate(shiftDays(new Date(`${newest}T00:00:00Z`), -days));
+      const acts = await client.getActivities({ athleteId, oldest, newest });
+      return toActivityList(acts, oldest, newest);
     },
 
     async getActivityDetail({ activity_id, include_intervals = true }: { activity_id: string; include_intervals?: boolean }) {
@@ -580,11 +626,11 @@ export function makeIntervalsTools({ client, athleteId, now = () => new Date() }
       });
     },
 
-    async getFitnessForm(): Promise<CoachFitnessForm> {
+    async getFitnessForm({ days = 90 }: { days?: number } = {}): Promise<CoachFitnessForm> {
       const today = now();
       const records = await client.getWellness({
         athleteId,
-        oldest: isoDate(shiftDays(today, -90)),
+        oldest: isoDate(shiftDays(today, -days)),
         newest: isoDate(today),
       });
       const sorted = [...records].sort((a, b) => a.id.localeCompare(b.id));
@@ -592,18 +638,26 @@ export function makeIntervalsTools({ client, athleteId, now = () => new Date() }
       const ctl = latest?.ctl ?? null;
       const atl = latest?.atl ?? null;
       const tsb = ctl != null && atl != null ? Math.round((ctl - atl) * 10) / 10 : null;
+      const daily: FitnessPoint[] = sorted.map((w) => ({
+        date: w.id,
+        ctl: r(w.ctl, 1),
+        atl: r(w.atl, 1),
+        tsb: w.ctl != null && w.atl != null ? Math.round((w.ctl - w.atl) * 10) / 10 : null,
+      }));
+      // Long ranges: one point per week (every 7th day counting back from the latest) to keep payloads small.
+      const resolution: "daily" | "weekly" = days > 180 ? "weekly" : "daily";
+      const series =
+        resolution === "weekly" ? daily.filter((_, i) => (daily.length - 1 - i) % 7 === 0) : daily;
       return {
         ctl: r(ctl, 1),
         atl: r(atl, 1),
         tsb,
         ramp_rate: r(latest?.rampRate, 2),
         last_updated: latest?.id ?? null,
-        series_90d: sorted.map((w) => ({
-          date: w.id,
-          ctl: r(w.ctl, 1),
-          atl: r(w.atl, 1),
-          tsb: w.ctl != null && w.atl != null ? Math.round((w.ctl - w.atl) * 10) / 10 : null,
-        })),
+        days,
+        resolution,
+        series,
+        ...(days === 90 ? { series_90d: series } : {}),
       };
     },
 
@@ -785,13 +839,23 @@ export function makeIntervalsTools({ client, athleteId, now = () => new Date() }
         );
     },
 
-    async searchActivities({ query, limit = 10 }: { query: string; limit?: number }): Promise<CoachActivity[]> {
+    async searchActivities({
+      query,
+      limit = 10,
+      days = 365,
+      start_date,
+      end_date,
+    }: {
+      query: string;
+      limit?: number;
+      days?: number;
+      start_date?: string;
+      end_date?: string;
+    }): Promise<CoachActivity[]> {
       const today = now();
-      const acts = await client.getActivities({
-        athleteId,
-        oldest: isoDate(shiftDays(today, -365)),
-        newest: isoDate(today),
-      });
+      const newest = end_date ?? isoDate(today);
+      const oldest = start_date ?? isoDate(shiftDays(new Date(`${newest}T00:00:00Z`), -days));
+      const acts = (await client.getActivities({ athleteId, oldest, newest })).filter((a) => !isStravaStub(a));
       const q = query.toLowerCase();
       return acts
         .filter(
