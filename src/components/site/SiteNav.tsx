@@ -28,8 +28,8 @@ export function SiteNav({ variant = "default" }: { variant?: "default" | "overla
   const skin = overlay ? (pinned ? "bg-neutral-950" : "") : "bg-white border-b border-neutral-200";
   return (
     <header className={`${position} ${skin}`}>
-      <div className="mx-auto flex h-16 md:h-[76px] max-w-[1440px] items-center justify-between px-5 md:px-12">
-        <Link href="/" aria-label="Vertigo Sport home" className={`${ink} hover:opacity-70 transition-opacity`}>
+      <div className="mx-auto flex lg:grid lg:grid-cols-[1fr_auto_1fr] h-16 md:h-[76px] max-w-[1440px] items-center justify-between px-5 md:px-12">
+        <Link href="/" aria-label="Vertigo Sport home" className={`${ink} justify-self-start hover:opacity-70 transition-opacity`}>
           <Wordmark size={20} className="md:text-[22px]" />
         </Link>
 
@@ -41,7 +41,7 @@ export function SiteNav({ variant = "default" }: { variant?: "default" | "overla
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 justify-self-end">
           <Link
             href="/build"
             className={`heading-lg text-[12px] md:text-[13px] px-3.5 md:px-[18px] py-2 md:py-2.5 transition-opacity hover:opacity-85 ${
