@@ -831,14 +831,14 @@ export default function Home() {
                   <div className="text-[10px] uppercase tracking-wide opacity-60">80/20 · Coming Soon</div>
                 </button>
                 
-                {/* SWAP Ultra (coming soon) */}
+                {/* SWAP longer ultras (coming soon) — 50mi + base are live above */}
                 <button
                   type="button"
                   disabled
                   className="px-5 py-3 text-left border border-dashed border-neutral-300 text-neutral-400 bg-neutral-50 cursor-not-allowed"
                 >
                   <div className="heading-lg text-[13px]">SWAP</div>
-                  <div className="text-[10px] uppercase tracking-wide opacity-60">Ultra 50k/50mi · Coming Soon</div>
+                  <div className="text-[10px] uppercase tracking-wide opacity-60">100K / 100mi · Coming Soon</div>
                 </button>
               </div>
 

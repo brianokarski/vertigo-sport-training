@@ -53,9 +53,16 @@ const phaseColors: Record<string, { bg: string; text: string; border: string }> 
   'Taper':               { bg: 'bg-purple-100', text: 'text-purple-800', border: 'border-purple-300' },
 };
 
-// ── Current week helper ──
-function getCurrentWeekIndex(allWeeks: { dateRange: string; year: number }[]): number | null {
+// ── Plan progress helper ──
+type PlanProgress = {
+  currentIndex: number | null; // week in progress today, if any
+  completedWeeks: number;
+  status: 'upcoming' | 'active' | 'complete';
+};
+
+function getPlanProgress(allWeeks: { dateRange: string; year: number }[]): PlanProgress {
   const today = new Date();
+  let completedWeeks = 0;
 
   for (let i = 0; i < allWeeks.length; i++) {
     const { dateRange, year } = allWeeks[i];
@@ -65,10 +72,12 @@ function getCurrentWeekIndex(allWeeks: { dateRange: string; year: number }[]): n
     endDate.setHours(23, 59, 59, 999);
 
     if (today >= startDate && today <= endDate) {
-      return i;
+      return { currentIndex: i, completedWeeks: i, status: 'active' };
     }
+    if (today > endDate) completedWeeks = i + 1;
   }
-  return null;
+  if (completedWeeks === allWeeks.length) return { currentIndex: null, completedWeeks, status: 'complete' };
+  return { currentIndex: null, completedWeeks, status: completedWeeks > 0 ? 'active' : 'upcoming' };
 }
 
 function WorkoutBadge({ type }: { type: WorkoutType }) {
@@ -225,8 +234,12 @@ function WeekCard({ week, isCurrent, isPast, scrollRef }: { week: Week; isCurren
 }
 
 // ── Progress bar ──
-function ProgressBar({ currentIndex, totalWeeks }: { currentIndex: number | null; totalWeeks: number }) {
-  const completedWeeks = currentIndex !== null ? currentIndex : 0;
+function ProgressBar({ completedWeeks, totalWeeks, complete, raceLabel }: {
+  completedWeeks: number;
+  totalWeeks: number;
+  complete: boolean;
+  raceLabel: string;
+}) {
   const pct = Math.round((completedWeeks / totalWeeks) * 100);
 
   return (
@@ -234,7 +247,9 @@ function ProgressBar({ currentIndex, totalWeeks }: { currentIndex: number | null
       <div className="flex items-center justify-between mb-2">
         <div className="label-uppercase">Progress</div>
         <div className="text-[12px] text-neutral-500" style={{ fontFamily: 'var(--font-mono)' }}>
-          {completedWeeks}/{totalWeeks} weeks completed ({pct}%)
+          {complete
+            ? `Plan complete — ${raceLabel}`
+            : `${completedWeeks}/${totalWeeks} weeks completed (${pct}%)`}
         </div>
       </div>
       <div className="h-2 bg-neutral-100 w-full">
@@ -248,11 +263,12 @@ function ProgressBar({ currentIndex, totalWeeks }: { currentIndex: number | null
 }
 
 // ── Plan section ──
-function PlanSection({ plan, label, globalOffset, currentGlobalIndex, scrollRef }: {
+function PlanSection({ plan, label, globalOffset, currentGlobalIndex, completedWeeks, scrollRef }: {
   plan: TrainingPlan;
   label: string;
   globalOffset: number;
   currentGlobalIndex: number | null;
+  completedWeeks: number;
   scrollRef?: React.RefObject<HTMLDivElement | null>;
 }) {
   const totalMiles = plan.weeks.reduce((sum, w) => sum + w.targetMiles, 0);
@@ -345,7 +361,7 @@ function PlanSection({ plan, label, globalOffset, currentGlobalIndex, scrollRef 
               key={week.weekNumber}
               week={week}
               isCurrent={currentGlobalIndex === globalIndex}
-              isPast={currentGlobalIndex !== null && globalIndex < currentGlobalIndex}
+              isPast={globalIndex < completedWeeks}
               scrollRef={currentGlobalIndex === globalIndex ? scrollRef : undefined}
             />
           );
@@ -369,7 +385,12 @@ export default function BaseBuildingPage() {
     ...basePlan.weeks.map(w => ({ dateRange: w.dateRange, year: parseInt(basePlan.startDate.split('-')[0]) })),
     ...racePlan.weeks.map(w => ({ dateRange: w.dateRange, year: parseInt(racePlan.startDate.split('-')[0]) })),
   ];
-  const currentGlobalIndex = getCurrentWeekIndex(allWeeks);
+  const progress = getPlanProgress(allWeeks);
+  const currentGlobalIndex = progress.currentIndex;
+  const race = racePlan.race ?? { name: 'Race', date: racePlan.startDate };
+  const raceDay = new Date(`${race.date}T12:00:00`);
+  const raceDayShort = raceDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const raceLabel = `${race.name}, ${raceDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
   // Auto-scroll to current week on mount
   useEffect(() => {
@@ -402,7 +423,15 @@ export default function BaseBuildingPage() {
       <main className="max-w-5xl mx-auto px-6 py-12">
         {/* Hero */}
         <div className="py-12 mb-12">
-          <div className="label-uppercase mb-4">{basePlan.athlete} — Saddles 50 Training</div>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="label-uppercase">{basePlan.athlete} — {race.name} Training</div>
+            {progress.status === 'complete' && (
+              <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide border bg-green-100 text-green-700 border-green-300">
+                <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5" />
+                Completed
+              </span>
+            )}
+          </div>
           <h1 className="heading-xl text-4xl md:text-5xl lg:text-6xl mb-4">
             Base → Race
           </h1>
@@ -426,7 +455,7 @@ export default function BaseBuildingPage() {
             </div>
             <div className="h-10 w-px bg-neutral-200" />
             <div>
-              <div className="heading-lg text-2xl">Oct 3</div>
+              <div className="heading-lg text-2xl">{raceDayShort}</div>
               <div className="label-uppercase">Race Day</div>
             </div>
           </div>
@@ -435,7 +464,12 @@ export default function BaseBuildingPage() {
         <div className="divider mb-8" />
 
         {/* Overall Progress */}
-        <ProgressBar currentIndex={currentGlobalIndex} totalWeeks={totalWeeks} />
+        <ProgressBar
+          completedWeeks={progress.completedWeeks}
+          totalWeeks={totalWeeks}
+          complete={progress.status === 'complete'}
+          raceLabel={raceLabel}
+        />
 
         {/* Plan 1: Base Building */}
         <PlanSection
@@ -443,6 +477,7 @@ export default function BaseBuildingPage() {
           label="Phase 1 — Base Building"
           globalOffset={0}
           currentGlobalIndex={currentGlobalIndex}
+          completedWeeks={progress.completedWeeks}
           scrollRef={currentWeekRef}
         />
 
@@ -454,6 +489,7 @@ export default function BaseBuildingPage() {
           label="Phase 2 — Race Training"
           globalOffset={basePlan.weeks.length}
           currentGlobalIndex={currentGlobalIndex}
+          completedWeeks={progress.completedWeeks}
           scrollRef={currentWeekRef}
         />
       </main>
