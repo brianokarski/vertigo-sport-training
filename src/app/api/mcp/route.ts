@@ -7,7 +7,7 @@ import { decodeGuestToken, isGuestToken } from "@/lib/coach/guestToken";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const GUEST_INSTRUCTIONS = `You are connected to the user's own intervals.icu account through the Vertigo Sport coach.
+const GUEST_INSTRUCTIONS = `You are connected to the user's own intervals.icu account through VertigoMCP.
 - Read tools cover activities (with laps, zones, streams), wellness, fitness/form, planned workouts, zones, best efforts, weekly summaries and gear.
 - Knowledge tools (list_methodologies, get_methodology, list_skills, get_skill, get_intervals_syntax) hold training methodologies and coaching procedures. Read get_intervals_syntax before writing any workout.
 - Skills and methodologies were written for the site owner (Brian). Apply them to this user: ignore personal references and steps that use tools not available here (athlete profile, lifting, nutrition). There is no stored profile, so ask about goals, race dates and context, and use get_athlete_zones for thresholds.
@@ -54,7 +54,7 @@ async function authedHandler(req: Request): Promise<Response> {
   });
 
   const server = new McpServer(
-    { name: "vertigo-coach", version: "1.1.0" },
+    { name: "VertigoMCP", version: "1.2.0" },
     guest ? { instructions: GUEST_INSTRUCTIONS } : undefined
   );
 

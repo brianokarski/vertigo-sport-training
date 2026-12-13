@@ -7,7 +7,7 @@ import type { TrainingPlan } from './types'
 
 export const SADDLES_2026_PLAN: TrainingPlan = {
   name: 'Pfitz 22/66',
-  athlete: 'Brian Okarski',
+  athlete: 'John McClane',
   race: {
     name: 'Saddles 50',
     date: '2026-10-03',

@@ -234,7 +234,7 @@ export default function ConnectPage() {
               {[
                 ["Open Claude", <>On the web at <span style={{ fontFamily: "var(--font-mono)" }}>claude.ai</span> or the desktop app.</>],
                 ["Settings → Connectors", <>Choose <strong>Add custom connector</strong>.</>],
-                ["Name it + paste the link", <>Call it <strong>Vertigo Coach</strong>, paste your connector URL, and leave OAuth blank.</>],
+                ["Name it + paste the link", <>Call it <strong>VertigoMCP</strong>, paste your connector URL, and leave OAuth blank.</>],
                 ["Turn it on in a chat", <>Enable it from the tools menu. It syncs to the Claude phone app too.</>],
               ].map(([title, body], i) => (
                 <div key={i} className={`p-4 flex gap-4 ${i > 0 ? "border-t border-neutral-100" : ""}`}>

@@ -477,7 +477,7 @@ Cooldown
             </div>
 
             <div className="border border-neutral-200 p-6">
-              <div className="heading-lg text-lg mb-3">4. Claude Coach</div>
+              <div className="heading-lg text-lg mb-3">4. VertigoMCP</div>
               <p className="text-sm text-neutral-600 mb-4">
                 MCP server that plugs Intervals.icu into Claude. Reads activities, laps, zones, wellness, and fitness;
                 writes workouts, notes, and wellness logs. Anyone can connect their own account.

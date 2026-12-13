@@ -7,7 +7,7 @@ import type { TrainingPlan } from './types'
 
 export const PFITZ_BASE_60_PLAN: TrainingPlan = {
   name: 'Pfitz Base 60',
-  athlete: 'Brian Okarski',
+  athlete: 'John McClane',
   startDate: '2026-02-09',
   weeks: [
     // ──────────────────────────────────────────────
