@@ -5,7 +5,7 @@ import type { CoachDropbox } from "../dropbox";
 const SAFE_NAME = /^[\w\-]+$/;
 
 type Deps = {
-  dbx: CoachDropbox;
+  dbx: CoachDropbox | null;
   knowledgeRoot: string;
 };
 
@@ -23,6 +23,7 @@ function summaryFromMarkdown(md: string): string {
 export function makeDocsTools({ dbx, knowledgeRoot }: Deps) {
   return {
     async getAthleteProfile(): Promise<string> {
+      if (!dbx) throw new Error("get_athlete_profile is not available on this connection");
       return await dbx.download(`${dbx.coachRoot}/profile.md`);
     },
 

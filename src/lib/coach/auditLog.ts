@@ -16,10 +16,11 @@ export function auditLogPath(coachRoot: string, when: Date): string {
 }
 
 export async function writeAuditEntry(
-  dbx: CoachDropbox,
+  dbx: CoachDropbox | null,
   entry: AuditEntry,
   when: Date = new Date()
 ): Promise<void> {
+  if (!dbx) return; // guest connections have no Dropbox audit log
   const path = auditLogPath(dbx.coachRoot, when);
   const line = JSON.stringify(entry) + "\n";
   await dbx.append(path, line);

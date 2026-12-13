@@ -4,7 +4,7 @@ import { writeAuditEntry } from "../auditLog";
 
 type Deps = {
   client: IntervalsClient;
-  dbx: CoachDropbox;
+  dbx: CoachDropbox | null;
   athleteId: string;
   now?: () => Date;
 };

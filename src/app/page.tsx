@@ -610,6 +610,12 @@ export default function Home() {
             >
               Knowledge Base
             </Link>
+            <Link
+              href="/connect"
+              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
+            >
+              Connect Claude
+            </Link>
           </div>
         </div>
       </header>

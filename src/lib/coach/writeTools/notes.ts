@@ -2,7 +2,7 @@ import type { IntervalsClient } from "../../intervals/client";
 import type { CoachDropbox } from "../dropbox";
 
 type Deps = {
-  dbx: CoachDropbox;
+  dbx: CoachDropbox | null;
   client: IntervalsClient;
   athleteId: string;
   now?: () => Date;
@@ -28,6 +28,7 @@ export function makeNotesWriteTools({ dbx, client, athleteId, now = () => new Da
     },
 
     async append_session_note(args: { date: string; text: string; tags?: string[] }) {
+      if (!dbx) throw new Error("append_session_note is not available on this connection");
       const at = now();
       const hh = String(at.getUTCHours()).padStart(2, "0");
       const mm = String(at.getUTCMinutes()).padStart(2, "0");

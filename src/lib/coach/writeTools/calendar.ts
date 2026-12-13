@@ -4,7 +4,7 @@ import { writeAuditEntry, type AuditEntry } from "../auditLog";
 
 type Deps = {
   client: IntervalsClient;
-  dbx: CoachDropbox;
+  dbx: CoachDropbox | null;
   athleteId: string;
   defaultWorkoutTimeLocal?: string; // HH:mm:ss, default "08:00:00"
   now?: () => Date;

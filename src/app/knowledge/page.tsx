@@ -178,12 +178,20 @@ export default function KnowledgePage() {
             <span className="inline-block w-4"></span>
             <span style={{ fontFamily: "'Van Dijk', serif", fontWeight: 400, fontStyle: "italic" }}>sport</span>
           </Link>
-          <Link 
-            href="/"
-            className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
-          >
-            ← Back to Generator
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/connect"
+              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
+            >
+              Connect Claude
+            </Link>
+            <Link 
+              href="/"
+              className="heading-lg text-[12px] px-4 py-2 border border-neutral-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-all"
+            >
+              ← Back to Generator
+            </Link>
+          </div>
         </div>
       </header>
 

@@ -64,20 +64,54 @@ function knowledgeRoot(): string {
 
 const text = (s: string) => ({ content: [{ type: "text" as const, text: s }] });
 
-export function registerCoachTools(server: McpServer): void {
-  const env = getCoachEnv();
-  const intervalsClient = new IntervalsClient(env.intervalsApiKey);
-  const dbx = new CoachDropbox(env);
+/** Tools that need Brian's Dropbox / Cronometer — never exposed to guest connections. */
+export const OWNER_ONLY_TOOL_NAMES = new Set<string>([
+  "get_recent_lifts",
+  "get_pr_history",
+  "get_program_summary",
+  "get_athlete_profile",
+  "propose_update_athlete_profile",
+  "append_session_note",
+  "get_food_log",
+  "get_daily_nutrition",
+  "get_micronutrients",
+  "search_foods",
+  "add_food_entry",
+  "remove_food_entry",
+]);
 
-  const intervals = makeIntervalsTools({ client: intervalsClient, athleteId: env.intervalsAthleteId });
-  const lifts = makeLiftsTools({ dbx });
+export function listGuestToolNames(): string[] {
+  return ALL_TOOL_NAMES.filter((n) => !OWNER_ONLY_TOOL_NAMES.has(n));
+}
+
+export type GuestConnection = { apiKey: string; athleteId: string };
+
+/**
+ * Owner mode (no `guest`): Brian's env-configured intervals.icu + Dropbox + Cronometer.
+ * Guest mode: a friend's own intervals.icu credentials; intervals + knowledge tools only.
+ */
+export function registerCoachTools(server: McpServer, opts: { guest?: GuestConnection } = {}): void {
+  const guest = opts.guest ?? null;
+  const env = guest ? null : getCoachEnv();
+  const athleteId = guest ? guest.athleteId : env!.intervalsAthleteId;
+  const intervalsClient = new IntervalsClient(guest ? guest.apiKey : env!.intervalsApiKey);
+  const dbx = env ? new CoachDropbox(env) : null;
+
+  // Skip owner-only tools on guest connections.
+  const register = ((name: string, config: unknown, cb: unknown) => {
+    if (guest && OWNER_ONLY_TOOL_NAMES.has(name)) return undefined;
+    return (server.registerTool as (n: string, c: unknown, f: unknown) => unknown).call(server, name, config, cb);
+  }) as typeof server.registerTool;
+
+  const intervals = makeIntervalsTools({ client: intervalsClient, athleteId });
+  const lifts = dbx ? makeLiftsTools({ dbx }) : null;
   const docs = makeDocsTools({ dbx, knowledgeRoot: knowledgeRoot() });
-  const calendar = makeCalendarWriteTools({ client: intervalsClient, dbx, athleteId: env.intervalsAthleteId });
-  const profile = makeProfileWriteTools({ dbx });
-  const notes = makeNotesWriteTools({ dbx, client: intervalsClient, athleteId: env.intervalsAthleteId });
-  const wellnessWrite = makeWellnessWriteTools({ client: intervalsClient, dbx, athleteId: env.intervalsAthleteId });
+  const calendar = makeCalendarWriteTools({ client: intervalsClient, dbx, athleteId });
+  const profile = dbx ? makeProfileWriteTools({ dbx }) : null;
+  const notes = makeNotesWriteTools({ dbx, client: intervalsClient, athleteId });
+  const wellnessWrite = makeWellnessWriteTools({ client: intervalsClient, dbx, athleteId });
 
-  const crono = env.cronometerUsername && env.cronometerPassword
+  const crono = env && dbx && env.cronometerUsername && env.cronometerPassword
     ? makeCronometerTools({
         client: makeCronometerClient({
           username: env.cronometerUsername,
@@ -90,7 +124,7 @@ export function registerCoachTools(server: McpServer): void {
 
   // ===== Read tools =====
 
-  server.registerTool(
+  register(
     "get_recent_activities",
     {
       description:
@@ -104,7 +138,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.listActivities(args ?? {})))
   );
 
-  server.registerTool(
+  register(
     "get_activity_detail",
     {
       description:
@@ -117,7 +151,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.getActivityDetail(args)))
   );
 
-  server.registerTool(
+  register(
     "get_activity_raw",
     {
       description:
@@ -127,7 +161,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.getActivityRaw(args)))
   );
 
-  server.registerTool(
+  register(
     "get_activity_streams",
     {
       description:
@@ -141,7 +175,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.getActivityStreams(args)))
   );
 
-  server.registerTool(
+  register(
     "get_wellness",
     {
       description:
@@ -151,7 +185,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.getWellness(args ?? {})))
   );
 
-  server.registerTool(
+  register(
     "get_fitness_form",
     {
       description:
@@ -161,7 +195,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.getFitnessForm(args ?? {})))
   );
 
-  server.registerTool(
+  register(
     "get_planned_workouts",
     {
       description:
@@ -176,7 +210,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.getPlannedWorkouts(args ?? {})))
   );
 
-  server.registerTool(
+  register(
     "get_athlete_zones",
     {
       description:
@@ -185,7 +219,7 @@ export function registerCoachTools(server: McpServer): void {
     async () => text(JSON.stringify(await intervals.getAthleteZones()))
   );
 
-  server.registerTool(
+  register(
     "get_best_efforts",
     {
       description:
@@ -201,7 +235,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.getBestEfforts(args ?? {})))
   );
 
-  server.registerTool(
+  register(
     "get_training_summary",
     {
       description:
@@ -211,7 +245,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.getTrainingSummary(args ?? {})))
   );
 
-  server.registerTool(
+  register(
     "get_gear",
     {
       description: "Shoes and other gear with mileage, hours, activity count, and reminders.",
@@ -220,7 +254,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.getGear(args ?? {})))
   );
 
-  server.registerTool(
+  register(
     "search_activities",
     {
       description:
@@ -236,43 +270,43 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await intervals.searchActivities(args)))
   );
 
-  server.registerTool(
+  register(
     "get_recent_lifts",
     {
       description: "Lifting sessions from the Stronglifts CSV(s) in Dropbox /Coach/lifting/, last N days (default 30).",
       inputSchema: { days: z.number().int().min(1).max(365).optional() },
     },
-    async (args) => text(JSON.stringify(await lifts.getRecentLifts(args ?? {})))
+    async (args) => text(JSON.stringify(await lifts!.getRecentLifts(args ?? {})))
   );
 
-  server.registerTool(
+  register(
     "get_pr_history",
     {
       description: "All-time max, current working weight, estimated 1RM (Epley), and per-session history for an exercise.",
       inputSchema: { exercise: z.string() },
     },
-    async (args) => text(JSON.stringify(await lifts.getPrHistory(args)))
+    async (args) => text(JSON.stringify(await lifts!.getPrHistory(args)))
   );
 
-  server.registerTool(
+  register(
     "get_program_summary",
     { description: "Lifting program summary: program_name, last_session_date, session_count_30d, unique_dates_30d." },
-    async () => text(JSON.stringify(await lifts.getProgramSummary()))
+    async () => text(JSON.stringify(await lifts!.getProgramSummary()))
   );
 
-  server.registerTool(
+  register(
     "get_athlete_profile",
     { description: "Full markdown of Brian's current athlete profile (from Dropbox /Coach/profile.md). CALL AT START OF EVERY CONVERSATION." },
     async () => text(await docs.getAthleteProfile())
   );
 
-  server.registerTool(
+  register(
     "list_methodologies",
     { description: "Names + summaries of available training methodology docs." },
     async () => text(JSON.stringify(await docs.listMethodologies()))
   );
 
-  server.registerTool(
+  register(
     "get_methodology",
     {
       description: "Full markdown of a methodology doc by name (e.g. 'PFITZ', 'PFITZ-BASE-60').",
@@ -281,25 +315,25 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(await docs.getMethodology(args))
   );
 
-  server.registerTool(
+  register(
     "get_runner_strength_protocol",
     { description: "Runner-specific strength training protocol." },
     async () => text(await docs.getRunnerStrengthProtocol())
   );
 
-  server.registerTool(
+  register(
     "get_intervals_syntax",
     { description: "intervals.icu workout description syntax — required reading before writing workouts." },
     async () => text(await docs.getIntervalsSyntax())
   );
 
-  server.registerTool(
+  register(
     "list_skills",
     { description: "Names + summaries of available coach skills (procedures)." },
     async () => text(JSON.stringify(await docs.listSkills()))
   );
 
-  server.registerTool(
+  register(
     "get_skill",
     { description: "Full markdown of a skill by name.", inputSchema: { name: z.string().regex(/^[\w\-]+$/, "alphanumeric, hyphen, underscore only") } },
     async (args) => text(await docs.getSkill(args))
@@ -307,7 +341,7 @@ export function registerCoachTools(server: McpServer): void {
 
   // ===== Write tools (destructive — must be confirmed in chat per persona) =====
 
-  server.registerTool(
+  register(
     "propose_create_workout",
     {
       description: "Create a planned workout on intervals.icu. REQUIRES explicit user confirmation in chat first.",
@@ -325,7 +359,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await calendar.propose_create_workout(args)))
   );
 
-  server.registerTool(
+  register(
     "propose_update_workout",
     {
       description: "Modify a planned workout. REQUIRES explicit user confirmation in chat first.",
@@ -344,7 +378,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await calendar.propose_update_workout(args)))
   );
 
-  server.registerTool(
+  register(
     "propose_delete_workout",
     {
       description: "Delete a planned workout. REQUIRES explicit user confirmation in chat first.",
@@ -354,7 +388,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await calendar.propose_delete_workout(args)))
   );
 
-  server.registerTool(
+  register(
     "propose_replace_week",
     {
       description: "Replace ALL planned workouts in a 7-day window starting at week_start_date. REQUIRES explicit user confirmation in chat first.",
@@ -376,7 +410,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await calendar.propose_replace_week(args)))
   );
 
-  server.registerTool(
+  register(
     "propose_update_athlete_profile",
     {
       description: "Update Dropbox /Coach/profile.md. Either patch one section by title or replace the whole markdown. REQUIRES explicit user confirmation in chat first.",
@@ -397,13 +431,13 @@ export function registerCoachTools(server: McpServer): void {
         throw new Error("propose_update_athlete_profile cannot accept both {section, new_content} and {full_markdown}; pick one");
       }
       if (hasFull) {
-        return text(JSON.stringify(await profile.propose_update_athlete_profile({ full_markdown: args.full_markdown! })));
+        return text(JSON.stringify(await profile!.propose_update_athlete_profile({ full_markdown: args.full_markdown! })));
       }
-      return text(JSON.stringify(await profile.propose_update_athlete_profile({ section: args.section!, new_content: args.new_content! })));
+      return text(JSON.stringify(await profile!.propose_update_athlete_profile({ section: args.section!, new_content: args.new_content! })));
     }
   );
 
-  server.registerTool(
+  register(
     "append_session_note",
     {
       description: "Append a timestamped journal entry to /Coach/data/session-notes/{date}.md. NOT confirmation-gated — append freely.",
@@ -416,7 +450,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await notes.append_session_note(args)))
   );
 
-  server.registerTool(
+  register(
     "create_note",
     {
       description: "Create a free-text note on the intervals.icu calendar. NOT confirmation-gated — write freely.",
@@ -429,11 +463,11 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await notes.create_note(args)))
   );
 
-  server.registerTool(
+  register(
     "log_wellness",
     {
       description:
-        "Log how Brian feels on a given day to intervals.icu wellness: soreness, fatigue, stress, mood, motivation, injury, sleep quality, weight, body fat, and a comment. Only the fields passed are changed (HRV/RHR/sleep from the watch are untouched). Comments append to any existing comment unless replace_comment=true. Logged values can be overwritten later but NOT cleared via the API, so double-check the date. NOT confirmation-gated — log when Brian reports how he feels. Returns before/after.",
+        "Log how the athlete feels on a given day to intervals.icu wellness: soreness, fatigue, stress, mood, motivation, injury, sleep quality, weight, body fat, and a comment. Only the fields passed are changed (HRV/RHR/sleep from the watch are untouched). Comments append to any existing comment unless replace_comment=true. Logged values can be overwritten later but NOT cleared via the API, so double-check the date. NOT confirmation-gated — log when the athlete reports how he feels. Returns before/after.",
       inputSchema: {
         date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         soreness: z.enum(WELLNESS_SCALES.soreness).optional(),
@@ -453,7 +487,7 @@ export function registerCoachTools(server: McpServer): void {
     async (args) => text(JSON.stringify(await wellnessWrite.log_wellness(args)))
   );
 
-  server.registerTool(
+  register(
     "delete_note",
     {
       description: "Delete a note (or any calendar event) from intervals.icu by event ID. NOT confirmation-gated.",
@@ -468,7 +502,7 @@ export function registerCoachTools(server: McpServer): void {
   // ===== Cronometer nutrition tools (only registered when creds are set) =====
 
   if (crono) {
-    server.registerTool(
+    register(
       "get_food_log",
       {
         description: "Detailed food log from Cronometer: every food entry with macros and micros. Defaults to last 7 days.",
@@ -480,7 +514,7 @@ export function registerCoachTools(server: McpServer): void {
       async (args) => text(JSON.stringify(await crono.get_food_log(args)))
     );
 
-    server.registerTool(
+    register(
       "get_daily_nutrition",
       {
         description: "Daily macro totals from Cronometer (calories, protein, carbs, fat, fiber). Defaults to last 7 days.",
@@ -492,7 +526,7 @@ export function registerCoachTools(server: McpServer): void {
       async (args) => text(JSON.stringify(await crono.get_daily_nutrition(args)))
     );
 
-    server.registerTool(
+    register(
       "get_micronutrients",
       {
         description: "Detailed micronutrient breakdown from Cronometer (vitamins, minerals) with period averages. Defaults to last 7 days.",
@@ -504,7 +538,7 @@ export function registerCoachTools(server: McpServer): void {
       async (args) => text(JSON.stringify(await crono.get_micronutrients(args)))
     );
 
-    server.registerTool(
+    register(
       "search_foods",
       {
         description: "Search Cronometer's food database. Returns food_id, food_source_id, and measure info needed for add_food_entry.",
@@ -513,7 +547,7 @@ export function registerCoachTools(server: McpServer): void {
       async (args) => text(JSON.stringify(await crono.search_foods(args)))
     );
 
-    server.registerTool(
+    register(
       "add_food_entry",
       {
         description: "Add a food entry to the Cronometer diary. Use search_foods first to get food_id and food_source_id.",
@@ -531,7 +565,7 @@ export function registerCoachTools(server: McpServer): void {
       async (args) => text(JSON.stringify(await crono.add_food_entry(args)))
     );
 
-    server.registerTool(
+    register(
       "remove_food_entry",
       {
         description: "Remove a food entry from the Cronometer diary by serving_id (returned by add_food_entry).",
@@ -542,7 +576,7 @@ export function registerCoachTools(server: McpServer): void {
     );
   }
 
-  server.registerTool(
+  register(
     "propose_update_activity",
     {
       description: "Edit a completed activity on intervals.icu (name/description/type/color). Changes push back to Strava if configured. REQUIRES explicit user confirmation in chat first.",
