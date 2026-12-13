@@ -107,10 +107,10 @@ describe("IntervalsClient", () => {
             types: ["Run"],
             ftp: null,
             lthr: 175,
-            maxHr: 185,
-            thresholdPace: 4.05,
-            hrZones: [147, 156, 165, 174, 179, 184, 200],
-            paceZones: [3.21, 3.99, 4.36, 4.66, 4.84, 5.06, 6.0],
+            max_hr: 185,
+            threshold_pace: 4.05,
+            hr_zones: [147, 156, 165, 174, 179, 184, 200],
+            pace_zones: [77.5, 87.7, 94.3, 100, 103.4, 111.5, 999],
           },
         ],
       })
@@ -119,7 +119,8 @@ describe("IntervalsClient", () => {
     const result = await client.getAthlete({ athleteId: "i1" });
     expect(result.id).toBe("i1");
     expect(result.sportSettings[0].lthr).toBe(175);
-    expect(result.sportSettings[0].hrZones).toHaveLength(7);
+    expect(result.sportSettings[0].max_hr).toBe(185);
+    expect(result.sportSettings[0].hr_zones).toHaveLength(7);
   });
 
   it("getActivities throws with status on failure", async () => {

@@ -20,6 +20,11 @@ export const ALL_TOOL_NAMES = [
   "get_planned_workouts",
   "get_athlete_zones",
   "search_activities",
+  "get_activity_raw",
+  "get_activity_streams",
+  "get_best_efforts",
+  "get_training_summary",
+  "get_gear",
   "get_recent_lifts",
   "get_pr_history",
   "get_program_summary",
@@ -85,7 +90,8 @@ export function registerCoachTools(server: McpServer): void {
   server.registerTool(
     "get_recent_activities",
     {
-      description: "Activities from the last N days (default 14): date, type, distance_km, elevation, HR, GAP, RPE, TSS.",
+      description:
+        "Activities from the last N days (default 14). Per activity: date/time, type, distance (mi+km), moving/elapsed time, pace & GAP per mi, HR avg/max, cadence, TSS, HR load, pace load, TRIMP, intensity, RPE, feel, decoupling, efficiency factor, calories, CTL/ATL at the time, interval summary, tags, race flag, notes. Use get_activity_detail for zones + laps.",
       inputSchema: { days: z.number().int().min(1).max(365).optional() },
     },
     async (args) => text(JSON.stringify(await intervals.getRecentActivities(args ?? {})))
@@ -94,16 +100,45 @@ export function registerCoachTools(server: McpServer): void {
   server.registerTool(
     "get_activity_detail",
     {
-      description: "Full activity detail including time-in-zones (uses athlete's custom HR zones).",
-      inputSchema: { activity_id: z.string() },
+      description:
+        "Deep dive on one activity: everything in get_recent_activities plus labeled time-in-zone minutes (HR, pace, GAP, power — using the athlete's zone names), HR recovery, running dynamics (stance time, vertical oscillation/ratio, stride), weather, elevation, power metrics, gear, device, and the lap/interval breakdown (pace, GAP, HR, cadence, gradient, zone per interval).",
+      inputSchema: {
+        activity_id: z.string(),
+        include_intervals: z.boolean().optional().describe("Include lap/interval breakdown (default true)."),
+      },
     },
     async (args) => text(JSON.stringify(await intervals.getActivityDetail(args)))
   );
 
   server.registerTool(
+    "get_activity_raw",
+    {
+      description:
+        "Every field intervals.icu stores for an activity (~185 raw fields, nulls dropped, raw units: meters, m/s, seconds). Use only when get_activity_detail lacks something.",
+      inputSchema: { activity_id: z.string() },
+    },
+    async (args) => text(JSON.stringify(await intervals.getActivityRaw(args)))
+  );
+
+  server.registerTool(
+    "get_activity_streams",
+    {
+      description:
+        "Downsampled time-series for an activity (HR, pace, cadence, altitude, distance over time) — for HR drift, pacing, and fade analysis. Common stream types: time, distance, heartrate, velocity_smooth, cadence, altitude, watts, grade_smooth, temp.",
+      inputSchema: {
+        activity_id: z.string(),
+        types: z.array(z.string()).optional(),
+        max_points: z.number().int().min(10).max(1000).optional().describe("Default 150."),
+      },
+    },
+    async (args) => text(JSON.stringify(await intervals.getActivityStreams(args)))
+  );
+
+  server.registerTool(
     "get_wellness",
     {
-      description: "Wellness records for the last N days (default 30): sleep_h, sleep_score, hrv, rhr, weight_kg, mood, fatigue, soreness, vo2max.",
+      description:
+        "Wellness records for the last N days (default 30): sleep_h, sleep_score, hrv, rhr, weight_kg, mood, fatigue, soreness, vo2max, plus every other field present (e.g. sleep_quality, avg_sleeping_hr, readiness, stress, motivation, injury, steps, sp_o2, respiration, hrv_sdnn, body_fat, kcal_consumed, comments, ctl/atl). Subjective 1–4 scales: 1 = best (low fatigue/soreness/stress, great mood/sleep quality, high motivation, no injury).",
       inputSchema: { days: z.number().int().min(1).max(365).optional() },
     },
     async (args) => text(JSON.stringify(await intervals.getWellness(args ?? {})))
@@ -118,22 +153,66 @@ export function registerCoachTools(server: McpServer): void {
   server.registerTool(
     "get_planned_workouts",
     {
-      description: "Planned workouts on the calendar for the next N days (default 14).",
-      inputSchema: { days_ahead: z.number().int().min(1).max(365).optional() },
+      description:
+        "Calendar events. Defaults to the next N days (days_ahead, default 14) from today; pass start_date/end_date for any range (past or future). Returns id, date/time, category, name, type, description, planned duration/distance/load/intensity, tags, color, and paired_activity_id (set when a completed activity matched it). Filter with categories e.g. ['WORKOUT'], ['NOTE'], ['RACE_A','RACE_B','RACE_C'].",
+      inputSchema: {
+        days_ahead: z.number().int().min(1).max(365).optional(),
+        start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        categories: z.array(z.string()).optional(),
+      },
     },
     async (args) => text(JSON.stringify(await intervals.getPlannedWorkouts(args ?? {})))
   );
 
   server.registerTool(
     "get_athlete_zones",
-    { description: "Athlete's HR / pace zones from intervals.icu (running)." },
+    {
+      description:
+        "Athlete thresholds and zone tables from intervals.icu: LTHR, max HR, resting HR, weight, threshold pace, FTP. `running` has readable HR zones (name + bpm range), pace zones (name + pace range per mile) and power zones; `sports` has the same for every sport (Ride, Swim, Other).",
+    },
     async () => text(JSON.stringify(await intervals.getAthleteZones()))
+  );
+
+  server.registerTool(
+    "get_best_efforts",
+    {
+      description:
+        "Best efforts from intervals.icu curves: fastest times for key distances (400m … marathon) with activity IDs, critical speed (CS/D') model, best sustained HR for 1–120 min, and power bests if any.",
+      inputSchema: {
+        sport: z.string().optional().describe("Default 'Run'. E.g. Run, Ride, Swim."),
+        period: z
+          .string()
+          .optional()
+          .describe("Default '90d'. Examples: '42d', '90d', '1y', 's0' (this season), 'all', or 'r.2026-01-01.2026-06-30'."),
+      },
+    },
+    async (args) => text(JSON.stringify(await intervals.getBestEfforts(args ?? {})))
+  );
+
+  server.registerTool(
+    "get_training_summary",
+    {
+      description:
+        "Weekly totals for the last N weeks (default 8): count, hours, distance, elevation, load, sRPE, CTL/ATL/TSB, ramp rate, time in zones, and a per-sport breakdown.",
+      inputSchema: { weeks: z.number().int().min(1).max(104).optional() },
+    },
+    async (args) => text(JSON.stringify(await intervals.getTrainingSummary(args ?? {})))
+  );
+
+  server.registerTool(
+    "get_gear",
+    {
+      description: "Shoes and other gear with mileage, hours, activity count, and reminders.",
+      inputSchema: { include_retired: z.boolean().optional() },
+    },
+    async (args) => text(JSON.stringify(await intervals.getGear(args ?? {})))
   );
 
   server.registerTool(
     "search_activities",
     {
-      description: "Search past 365 days of activities by name/description text. Returns up to `limit` matches (default 10).",
+      description: "Search past 365 days of activities by name/description/tag text. Returns up to `limit` matches (default 10).",
       inputSchema: { query: z.string(), limit: z.number().int().min(1).max(50).optional() },
     },
     async (args) => text(JSON.stringify(await intervals.searchActivities(args)))

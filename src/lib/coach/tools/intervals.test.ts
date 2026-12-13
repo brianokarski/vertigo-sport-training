@@ -115,27 +115,75 @@ describe("intervals tools", () => {
     expect(result[0].name).toBe("GA 8mi");
   });
 
-  it("getAthleteZones returns running zones", async () => {
+  it("getAthleteZones returns running zones (snake_case API) with readable tables", async () => {
     const client = fakeClient({
       getAthlete: vi.fn().mockResolvedValue({
         id: "i1",
+        icu_resting_hr: 51,
         sportSettings: [
           {
-            types: ["Run"],
-            lthr: 175,
-            maxHr: 185,
-            thresholdPace: 4.05,
-            hrZones: [147, 156, 165, 174, 179, 184, 200],
-            paceZones: [3.21, 3.99, 4.36, 4.66, 4.84, 5.06, 6.0],
+            types: ["Ride"],
+            ftp: 250,
+            lthr: 172,
+            max_hr: 190,
+            hr_zones: [138, 153, 160, 171, 176, 181, 190],
+            power_zones: [55, 75, 90, 105, 120, 150, 999],
+          },
+          {
+            types: ["Run", "TrailRun"],
+            lthr: 172,
+            max_hr: 185,
+            threshold_pace: 4.0846195,
+            pace_units: "MINS_MILE",
+            hr_zones: [130, 150, 172, 173, 176, 181, 185],
+            hr_zone_names: ["Recovery", "Aerobic / LT1", "Tempo", "SubThreshold", "SuperThreshold", "Aerobic Capacity", "Anaerobic"],
+            pace_zones: [77.5, 87.7, 94.3, 100.0, 103.4, 111.5, 999.0],
           },
         ],
       }),
     });
     const tools = makeIntervalsTools({ client, athleteId: "i1" });
     const result = await tools.getAthleteZones();
-    expect(result.lthr).toBe(175);
+    expect(result.lthr).toBe(172);
     expect(result.max_hr).toBe(185);
+    expect(result.resting_hr).toBe(51);
     expect(result.hr_zones).toHaveLength(7);
     expect(result.pace_zones).toHaveLength(7);
+    expect(result.threshold_pace_per_mi).toBe("6:34");
+    expect(result.running?.hr_zones[1]).toEqual({ zone: 2, name: "Aerobic / LT1", min_bpm: 131, max_bpm: 150 });
+    expect(result.running?.pace_zones[3].pace_fastest).toBe("6:34");
+    expect(result.running?.pace_zones[6].pace_fastest).toBeNull();
+    expect(result.sports).toHaveLength(2);
+    expect(result.sports[0].power_zones[1]).toMatchObject({ min_w: 138, max_w: 188 });
+  });
+
+  it("getRecentActivities derives pace from `pace`/average_speed (no icu_pace in API)", async () => {
+    const client = fakeClient({
+      getActivities: vi.fn().mockResolvedValue([
+        { id: "i1", start_date_local: "2026-12-13T08:00:00", type: "Run", distance: 16093.4, pace: 3.0051994, gap: 2.98, hr_load: 93, trimp: 179.8 },
+      ]),
+    });
+    const tools = makeIntervalsTools({ client, athleteId: "i1" });
+    const [a] = await tools.getRecentActivities({ days: 7 });
+    expect(a.pace_per_mi).toBe("8:56");
+    expect(a.pace_avg_min_per_km).not.toBeNull();
+    expect(a.distance_mi).toBe(10);
+    expect(a.hr_load).toBe(93);
+    expect(a.trimp).toBe(180);
+  });
+
+  it("getWellness passes through extra non-null fields snake_cased", async () => {
+    const client = fakeClient({
+      getWellness: vi.fn().mockResolvedValue([
+        { id: "2026-12-13", sleepSecs: 27000, avgSleepingHR: 49, readiness: 72, steps: null, locked: false },
+      ]),
+    });
+    const tools = makeIntervalsTools({ client, athleteId: "i1" });
+    const [w] = await tools.getWellness({ days: 1 });
+    expect(w.sleep_h).toBe(7.5);
+    expect(w.avg_sleeping_hr).toBe(49);
+    expect(w.readiness).toBe(72);
+    expect("steps" in w).toBe(false);
+    expect("locked" in w).toBe(false);
   });
 });

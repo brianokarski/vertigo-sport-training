@@ -1,73 +1,125 @@
 import { z } from "zod";
 
-const EventSchema = z.object({
-  id: z.number(),
-  start_date_local: z.string(),
-  name: z.string().nullable().optional(),
-  description: z.string().nullable().optional(),
-  category: z.string().nullable().optional(),
-  type: z.string().nullable().optional(),
-  external_id: z.string().nullable().optional(),
-  show_on_ctl_line: z.boolean().nullable().optional(),
-});
+// Schemas use .loose() so every field intervals.icu returns is preserved
+// (it sends ~185 activity fields and ~47 wellness fields). Only the fields we
+// rely on are typed explicitly.
+
+const EventSchema = z
+  .object({
+    id: z.number(),
+    start_date_local: z.string(),
+    name: z.string().nullable().optional(),
+    description: z.string().nullable().optional(),
+    category: z.string().nullable().optional(),
+    type: z.string().nullable().optional(),
+    external_id: z.string().nullable().optional(),
+    show_on_ctl_line: z.boolean().nullable().optional(),
+    moving_time: z.number().nullable().optional(),
+    distance: z.number().nullable().optional(),
+    icu_training_load: z.number().nullable().optional(),
+    icu_intensity: z.number().nullable().optional(),
+    tags: z.array(z.string()).nullable().optional(),
+    color: z.string().nullable().optional(),
+    paired_activity_id: z.string().nullable().optional(),
+  })
+  .loose();
 
 export type IntervalsEvent = z.infer<typeof EventSchema>;
 
-const ActivitySchema = z.object({
-  id: z.union([z.string(), z.number()]).transform((v) => String(v)),
-  start_date_local: z.string(),
-  name: z.string().optional().nullable(),
-  type: z.string().optional().nullable(),
-  moving_time: z.number().optional().nullable(),
-  distance: z.number().optional().nullable(),
-  total_elevation_gain: z.number().optional().nullable(),
-  average_heartrate: z.number().optional().nullable(),
-  max_heartrate: z.number().optional().nullable(),
-  icu_average_watts: z.number().optional().nullable(),
-  icu_pace: z.number().optional().nullable(),
-  gap: z.number().optional().nullable(),
-  icu_training_load: z.number().optional().nullable(),
-  icu_intensity: z.number().optional().nullable(),
-  icu_rpe: z.number().optional().nullable(),
-  description: z.string().optional().nullable(),
-  icu_hr_zone_times: z.array(z.number()).optional().nullable(),
-});
+const num = z.number().optional().nullable();
+
+const ActivitySchema = z
+  .object({
+    id: z.union([z.string(), z.number()]).transform((v) => String(v)),
+    start_date_local: z.string(),
+    name: z.string().optional().nullable(),
+    type: z.string().optional().nullable(),
+    moving_time: num,
+    elapsed_time: num,
+    distance: num,
+    total_elevation_gain: num,
+    average_heartrate: num,
+    max_heartrate: num,
+    icu_average_watts: num,
+    icu_pace: num,
+    pace: num,
+    average_speed: num,
+    gap: num,
+    icu_training_load: num,
+    icu_intensity: num,
+    icu_rpe: num,
+    description: z.string().optional().nullable(),
+    icu_hr_zone_times: z.array(z.number()).optional().nullable(),
+    icu_hr_zones: z.array(z.number()).optional().nullable(),
+    pace_zone_times: z.array(z.number()).optional().nullable(),
+    gap_zone_times: z.array(z.number()).optional().nullable(),
+    icu_zone_times: z.array(z.unknown()).optional().nullable(),
+    tags: z.array(z.string()).optional().nullable(),
+    interval_summary: z.array(z.string()).optional().nullable(),
+  })
+  .loose();
 
 export type IntervalsActivity = z.infer<typeof ActivitySchema> & { rpe?: number | null };
 
-const WellnessSchema = z.object({
-  id: z.string(),
-  ctl: z.number().optional().nullable(),
-  atl: z.number().optional().nullable(),
-  rampRate: z.number().optional().nullable(),
-  sleepSecs: z.number().optional().nullable(),
-  sleepScore: z.number().optional().nullable(),
-  hrv: z.number().optional().nullable(),
-  restingHR: z.number().optional().nullable(),
-  weight: z.number().optional().nullable(),
-  mood: z.number().optional().nullable(),
-  fatigue: z.number().optional().nullable(),
-  soreness: z.number().optional().nullable(),
-  vo2max: z.number().optional().nullable(),
-});
+const WellnessSchema = z
+  .object({
+    id: z.string(),
+    ctl: num,
+    atl: num,
+    rampRate: num,
+    sleepSecs: num,
+    sleepScore: num,
+    hrv: num,
+    restingHR: num,
+    weight: num,
+    mood: num,
+    fatigue: num,
+    soreness: num,
+    vo2max: num,
+  })
+  .loose();
 
 export type IntervalsWellness = z.infer<typeof WellnessSchema>;
 
-const SportSettingsSchema = z.object({
-  types: z.array(z.string()),
-  ftp: z.number().nullable().optional(),
-  lthr: z.number().nullable().optional(),
-  maxHr: z.number().nullable().optional(),
-  thresholdPace: z.number().nullable().optional(),
-  hrZones: z.array(z.number()).optional(),
-  paceZones: z.array(z.number()).optional(),
-});
+// NOTE: intervals.icu returns snake_case here (max_hr, hr_zones, ...).
+const SportSettingsSchema = z
+  .object({
+    types: z.array(z.string()),
+    ftp: num,
+    indoor_ftp: num,
+    lthr: num,
+    max_hr: num,
+    threshold_pace: num, // m/s
+    pace_units: z.string().nullable().optional(),
+    hr_zones: z.array(z.number()).nullable().optional(), // bpm upper bounds
+    hr_zone_names: z.array(z.string()).nullable().optional(),
+    pace_zones: z.array(z.number()).nullable().optional(), // % of threshold speed (upper bounds)
+    pace_zone_names: z.array(z.string()).nullable().optional(),
+    power_zones: z.array(z.number()).nullable().optional(), // % of FTP (upper bounds)
+    power_zone_names: z.array(z.string()).nullable().optional(),
+    w_prime: num,
+    p_max: num,
+    use_gap_zone_times: z.boolean().nullable().optional(),
+    hr_load_type: z.string().nullable().optional(),
+    pace_load_type: z.string().nullable().optional(),
+  })
+  .loose();
 
-const AthleteSchema = z.object({
-  id: z.string(),
-  name: z.string().optional(),
-  sportSettings: z.array(SportSettingsSchema),
-});
+export type IntervalsSportSettings = z.infer<typeof SportSettingsSchema>;
+
+const AthleteSchema = z
+  .object({
+    id: z.string(),
+    name: z.string().optional().nullable(),
+    timezone: z.string().optional().nullable(),
+    icu_resting_hr: num,
+    icu_weight: num,
+    sex: z.string().optional().nullable(),
+    icu_date_of_birth: z.string().optional().nullable(),
+    measurement_preference: z.string().optional().nullable(),
+    sportSettings: z.array(SportSettingsSchema),
+  })
+  .loose();
 
 export type IntervalsAthlete = z.infer<typeof AthleteSchema>;
 
@@ -87,10 +139,25 @@ export class IntervalsClient {
     };
   }
 
-  async getEvents(args: { athleteId: string; oldest: string; newest: string }): Promise<IntervalsEvent[]> {
+  private async getJson(pathAndQuery: string, label: string): Promise<unknown> {
+    const res = await fetch(`${apiBase()}${pathAndQuery}`, { headers: this.headers(), cache: "no-store" });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`${label} failed (${res.status}): ${text.slice(0, 200)}`);
+    }
+    return res.json();
+  }
+
+  async getEvents(args: {
+    athleteId: string;
+    oldest: string;
+    newest: string;
+    category?: string[];
+  }): Promise<IntervalsEvent[]> {
     const url = new URL(`${apiBase()}/athlete/${args.athleteId}/events`);
     url.searchParams.set("oldest", args.oldest);
     url.searchParams.set("newest", args.newest);
+    if (args.category?.length) url.searchParams.set("category", args.category.join(","));
     const res = await fetch(url, { headers: this.headers(), cache: "no-store" });
     if (!res.ok) throw new Error(`getEvents failed (${res.status})`);
     const json = await res.json();
@@ -222,5 +289,80 @@ export class IntervalsClient {
     const json = await res.json();
     return AthleteSchema.parse(json);
   }
-}
 
+  /** Raw activity JSON — every field intervals.icu has. */
+  async getActivityRaw(args: { activityId: string }): Promise<Record<string, unknown>> {
+    return (await this.getJson(`/activity/${args.activityId}`, "getActivityRaw")) as Record<string, unknown>;
+  }
+
+  /** Laps / detected intervals for an activity. */
+  async getActivityIntervals(args: { activityId: string }): Promise<{
+    icu_intervals?: Record<string, unknown>[] | null;
+    icu_groups?: Record<string, unknown>[] | null;
+  }> {
+    return (await this.getJson(`/activity/${args.activityId}/intervals`, "getActivityIntervals")) as {
+      icu_intervals?: Record<string, unknown>[] | null;
+      icu_groups?: Record<string, unknown>[] | null;
+    };
+  }
+
+  /** Time-series streams (heartrate, velocity_smooth, cadence, altitude, distance, time, watts, ...). */
+  async getActivityStreams(args: {
+    activityId: string;
+    types: string[];
+  }): Promise<{ type: string; data: (number | null)[] | null }[]> {
+    const q = new URLSearchParams({ types: args.types.join(",") });
+    return (await this.getJson(`/activity/${args.activityId}/streams.json?${q}`, "getActivityStreams")) as {
+      type: string;
+      data: (number | null)[] | null;
+    }[];
+  }
+
+  /** Best-pace curve(s). `curves` like "90d", "1y", "s0" (this season), "all", or "r.2026-01-01.2026-06-01". */
+  async getPaceCurves(args: { athleteId: string; type: string; curves: string }): Promise<{
+    list: {
+      id: string;
+      label?: string;
+      start_date_local?: string;
+      end_date_local?: string;
+      distance: number[];
+      values: number[]; // seconds to cover distance[i]
+      activity_id?: string[];
+      paceModels?: Record<string, unknown>[];
+    }[];
+  }> {
+    const q = new URLSearchParams({ type: args.type, curves: args.curves });
+    return (await this.getJson(`/athlete/${args.athleteId}/pace-curves.json?${q}`, "getPaceCurves")) as never;
+  }
+
+  /** Best sustained HR curve(s) by duration. */
+  async getHrCurves(args: { athleteId: string; type: string; curves: string }): Promise<{
+    list: { id: string; label?: string; secs: number[]; values: number[]; activity_id?: string[] }[];
+  }> {
+    const q = new URLSearchParams({ type: args.type, curves: args.curves });
+    return (await this.getJson(`/athlete/${args.athleteId}/hr-curves.json?${q}`, "getHrCurves")) as never;
+  }
+
+  /** Best power curve(s) by duration. */
+  async getPowerCurves(args: { athleteId: string; type: string; curves: string }): Promise<{
+    list: { id: string; label?: string; secs: number[]; values: number[]; activity_id?: string[] }[];
+  }> {
+    const q = new URLSearchParams({ type: args.type, curves: args.curves });
+    return (await this.getJson(`/athlete/${args.athleteId}/power-curves.json?${q}`, "getPowerCurves")) as never;
+  }
+
+  /** Weekly training summaries (totals, by sport, time in zones, fitness). */
+  async getAthleteSummary(args: { athleteId: string; start: string; end: string }): Promise<Record<string, unknown>[]> {
+    const q = new URLSearchParams({ start: args.start, end: args.end });
+    const rows = (await this.getJson(`/athlete/${args.athleteId}/athlete-summary.json?${q}`, "getAthleteSummary")) as Record<
+      string,
+      unknown
+    >[];
+    // Coaches also get their athletes' rows — keep only this athlete.
+    return rows.filter((r) => r.athlete_id === undefined || r.athlete_id === args.athleteId);
+  }
+
+  async getGear(args: { athleteId: string }): Promise<Record<string, unknown>[]> {
+    return (await this.getJson(`/athlete/${args.athleteId}/gear.json`, "getGear")) as Record<string, unknown>[];
+  }
+}
