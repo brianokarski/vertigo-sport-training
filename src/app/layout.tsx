@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const description = "Custom running plans from proven methodologies — Hal Higdon, Pfitzinger, SWAP, Daniels — built straight into Intervals.icu. Plus VertigoMCP, a Claude coach for your training.";
+const description = "Custom running plans from proven methodologies — Hal Higdon, Pfitzinger, SWAP, Daniels — synced to Intervals.icu and pushed to your watch. Plus the Vertigo MCP for Claude.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.vertigorunning.com"),

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-const title = "Knowledge Base";
-const description = "How DreamLab works: training methodologies (Hal Higdon, Pfitzinger, SWAP, Daniels), workout formats, and the VertigoMCP coach.";
+const title = "Methods";
+const description = "Borrowed from the greats. Hal Higdon, Pfitzinger, SWAP and Daniels, and how every plan is built.";
 
 export const metadata: Metadata = {
   title,

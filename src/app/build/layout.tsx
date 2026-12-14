@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-const title = "Plan Builder";
-const description = "Custom running plans from proven methodologies — Hal Higdon, Pfitzinger, SWAP, Daniels — built straight into Intervals.icu.";
+const title = "Training Planner";
+const description = "Pick your poison. Hal Higdon, Pfitzinger, SWAP or Daniels plans, synced to Intervals.icu and pushed to your watch.";
 
 export const metadata: Metadata = {
   title,

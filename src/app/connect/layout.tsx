@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 const title = "Connect Claude";
-const description = "Plug your Intervals.icu into Claude with VertigoMCP — a running coach that reads your training, checks readiness, and builds plans on your calendar.";
+const description = "Connect to the Vertigo MCP. A coach that reads your training and builds workouts on your calendar, synced to Intervals.icu and your Garmin or Coros.";
 
 export const metadata: Metadata = {
   title,

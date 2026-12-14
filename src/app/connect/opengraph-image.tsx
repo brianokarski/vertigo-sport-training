@@ -7,9 +7,10 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return renderCard({
     title: "Connect Claude",
-    subtitle: "Plug your Intervals.icu into Claude. A coach that reads your training and builds your plan.",
-    label: "VertigoMCP",
+    subtitle: "Connect to the Vertigo MCP. It reads your training and builds workouts on your calendar.",
+    label: "Vertigo MCP",
     photo: "3.jpg",
     size: "page",
+    titleSize: 86,
   });
 }

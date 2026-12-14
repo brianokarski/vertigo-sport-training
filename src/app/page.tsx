@@ -7,7 +7,7 @@ import { StartTodaySection } from "@/components/home/StartTodaySection";
 
 const title = "DreamLab · Vertigo Sport";
 const description =
-  "The dream is always the same. DreamLab writes the whole training block — every interval, every easy morning — quietly onto your watch.";
+  "The dream is always the same. Wake up and chase it. DreamLab writes your plan for you, synced to Intervals.icu and pushed to your watch.";
 
 export const metadata: Metadata = {
   title: { absolute: title },

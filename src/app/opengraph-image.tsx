@@ -7,7 +7,7 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return renderCard({
     title: "The dream is always the same.",
-    subtitle: "Every interval, quietly onto your watch.",
+    subtitle: "Wake up and chase it. Every interval, pushed to your watch.",
     label: "DreamLab · Running plans",
     photo: "2.jpg",
     size: "page",

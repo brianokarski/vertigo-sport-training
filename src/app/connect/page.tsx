@@ -114,9 +114,10 @@ export default function ConnectPage() {
         {/* Hero */}
         <div className="py-8 mb-8 md:py-12 md:mb-12 text-center">
           <h1 className="heading-xl text-4xl md:text-5xl lg:text-6xl mb-4">Connect Claude</h1>
-          <p className="text-neutral-500 text-base md:text-lg max-w-3xl mx-auto">
-            Plug your Intervals.icu into Claude.<br className="hidden md:block" />{" "}
-            A coach that reads your training and builds workouts on your calendar.
+          <p className="heading-lg text-xl md:text-2xl text-neutral-900 mb-3">Connect to the Vertigo MCP</p>
+          <p className="text-neutral-500 text-base md:text-lg max-w-2xl mx-auto">
+            A coach that reads your training and builds workouts on your calendar. Sync straight to Intervals.icu and to your
+            Garmin / Coros watch.
           </p>
         </div>
 

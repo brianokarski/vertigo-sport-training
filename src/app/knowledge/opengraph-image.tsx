@@ -6,10 +6,10 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return renderCard({
-    title: "Knowledge Base",
-    subtitle: "How DreamLab works: methodologies, workout formats and the coach behind it.",
+    title: "Methods",
+    subtitle: "Borrowed from the greats. How every plan is built, week by week.",
     label: "Higdon · Pfitz · SWAP · Daniels",
-    photo: "2.jpg",
+    photo: "4.jpg",
     size: "page",
   });
 }
