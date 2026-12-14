@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { SiteNav } from "@/components/site/SiteNav";
 import PromptPill from "./PromptPill";
-import ParallaxPhoto from "./ParallaxPhoto";
+import Image from "next/image";
 
 export const WARM_BLACK = "#14120f";
 
@@ -18,7 +18,8 @@ export function HeroSection() {
       className="relative -mb-px h-[100lvh] min-h-[600px] overflow-hidden"
       style={{ background: WARM_BLACK }}
     >
-      <ParallaxPhoto />
+      {/* peak sits at ~47% across: keep it centred on narrow screens */}
+      <Image src="/2.jpg" alt="" fill priority sizes="100vw" className="object-cover object-[46%_30%] md:object-[50%_35%]" />
       {/* top: a little shade for the nav · bottom: dissolve into warm black */}
       <div
         className="absolute inset-0"
