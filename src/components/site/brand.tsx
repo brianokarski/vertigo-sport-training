@@ -3,9 +3,11 @@
 export const NAV_LINKS = [
   { href: "/build", label: "Training Planner" },
   { href: "/knowledge", label: "Methods" },
-  { href: "/2026-training-plan", label: "Sample" },
   { href: "/connect", label: "Connect Claude" },
 ] as const;
+
+/** Right-hand nav button. */
+export const SAMPLE_LINK = { href: "/2026-training-plan", label: "Sample plan" } as const;
 
 export function Wordmark({ className = "", size = 22 }: { className?: string; size?: number }) {
   return (

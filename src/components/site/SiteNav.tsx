@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { NAV_LINKS, Wordmark } from "./brand";
+import { NAV_LINKS, SAMPLE_LINK, Wordmark } from "./brand";
 
 export { NAV_LINKS, Wordmark };
 
@@ -43,12 +43,12 @@ export function SiteNav({ variant = "default" }: { variant?: "default" | "overla
 
         <div className="flex items-center gap-2.5 justify-self-end">
           <Link
-            href="/build"
-            className={`heading-lg text-[12px] md:text-[13px] px-3.5 md:px-[18px] py-2 md:py-2.5 transition-opacity hover:opacity-85 ${
+            href={SAMPLE_LINK.href}
+            className={`whitespace-nowrap heading-lg text-[12px] md:text-[13px] px-3.5 md:px-[18px] py-2 md:py-2.5 transition-opacity hover:opacity-85 ${
               overlay ? "bg-white text-neutral-900" : "bg-neutral-900 text-white"
             }`}
           >
-            Begin
+            {SAMPLE_LINK.label}
           </Link>
           <button
             type="button"
@@ -79,8 +79,8 @@ export function SiteNav({ variant = "default" }: { variant?: "default" | "overla
             </Link>
           ))}
           <div className="mt-auto flex flex-col gap-3">
-            <Link href="/build" onClick={() => setOpen(false)} className="heading-lg text-center text-[15px] py-4 bg-neutral-900 text-white">
-              Begin
+            <Link href={SAMPLE_LINK.href} onClick={() => setOpen(false)} className="heading-lg text-center text-[15px] py-4 bg-neutral-900 text-white">
+              {SAMPLE_LINK.label}
             </Link>
           </div>
         </div>
