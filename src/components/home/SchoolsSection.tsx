@@ -318,7 +318,7 @@ export function SchoolsSection() {
                 <AnimatePresence mode="wait" initial={false}>
                   <m.div
                     key={active}
-                    className="origin-center scale-[1.3] xl:scale-[1.75]"
+                    className="origin-center scale-[1.3] xl:scale-[1.43]"
                     initial={reduce ? false : { opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduce ? undefined : { opacity: 0, y: -12 }}
