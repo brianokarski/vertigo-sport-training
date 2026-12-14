@@ -38,20 +38,8 @@ export function HeroSection() {
         <h1 className="heading-xl mt-[14px] text-[40px] !leading-[0.95] text-neutral-950 md:mt-[22px] md:text-[80px] lg:text-[104px]">
           The dream is
           <br />
-          always the same.
+          the easy part.
         </h1>
-
-        <p className="mt-[14px] max-w-[318px] text-[16px] md:max-w-[600px] leading-[24px] text-neutral-500 md:mt-[22px] md:text-[20px] md:leading-[30px]">
-          Wake up and chase it. Vertigo writes your plan for you. Every interval, every easy morning, synced to Intervals.icu
-          and pushed to your watch.
-        </p>
-
-        <div className="mt-[22px] flex gap-[10px] md:mt-[24px]">
-          <BeginButton className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]" />
-          <OutlineButton href="/connect" className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]">
-            Connect Claude
-          </OutlineButton>
-        </div>
       </div>
 
       {/* Product: the builder, rising out of the fade. Native 1120×520, scaled per breakpoint. */}
@@ -66,6 +54,21 @@ export function HeroSection() {
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[60px] md:h-[150px]"
           style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.35) 45%, #fff 100%)" }}
         />
+      </div>
+
+      {/* What's happening above */}
+      <div className="relative flex flex-col items-center px-5 pb-[8px] pt-[12px] text-center md:pt-[56px]">
+        <div className="label-uppercase !text-[11px] text-neutral-600">The planner</div>
+        <p className="mt-[14px] max-w-[340px] text-[18px] leading-[27px] text-neutral-700 md:mt-[18px] md:max-w-[640px] md:text-[24px] md:leading-[34px]">
+          Wake up and chase it. Vertigo writes your plan for you. Every interval, every easy morning, synced to Intervals.icu
+          and pushed to your watch.
+        </p>
+        <div className="mt-[24px] flex gap-[10px] md:mt-[30px]">
+          <BeginButton className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]" />
+          <OutlineButton href="/connect" className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]">
+            Connect Claude
+          </OutlineButton>
+        </div>
       </div>
     </section>
   );
