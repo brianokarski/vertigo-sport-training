@@ -1,19 +1,29 @@
 import Link from "next/link";
 import { Wordmark } from "./brand";
 
+/**
+ * Mobile: wordmark centered on top, PMA left + B.O.S(S.) right on one line.
+ * md+: wordmark left · PMA center · B.O.S(S.) right.
+ */
 export function SiteFooter() {
   return (
     <footer className="border-t border-neutral-200 bg-white">
-      <div className="mx-auto max-w-[1440px] px-5 md:px-12 py-7 grid grid-cols-1 gap-3 md:grid-cols-3 md:items-center">
-        <Link href="/" className="justify-self-start text-neutral-900 hover:opacity-70 transition-opacity">
+      <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_auto] items-center gap-x-4 gap-y-5 px-5 py-7 md:grid-cols-3 md:px-12">
+        <Link
+          href="/"
+          className="col-span-2 justify-self-center text-neutral-900 transition-opacity hover:opacity-70 md:col-span-1 md:justify-self-start"
+        >
           <Wordmark size={18} />
         </Link>
-        <span className="label-uppercase md:justify-self-center">P.ositive M.ental A.ttitude</span>
+        <span className="label-uppercase whitespace-nowrap justify-self-start md:justify-self-center">
+          <span className="md:hidden">P.M.A.</span>
+          <span className="hidden md:inline">P.ositive M.ental A.ttitude</span>
+        </span>
         <a
           href="https://www.brianokarski.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="label-uppercase md:justify-self-end hover:text-neutral-900 transition-colors"
+          className="label-uppercase whitespace-nowrap justify-self-end transition-colors hover:text-neutral-900"
         >
           B.O.S(S.)
         </a>
