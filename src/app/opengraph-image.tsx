@@ -7,7 +7,7 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return renderCard({
     title: "The dream is just the beginning.",
-    subtitle: "Wake up and chase it. Every interval, pushed to your watch.",
+    subtitle: "Wake up and get it. Your plan, written for you and synced to your watch.",
     label: "Running plans",
     photo: "2.jpg",
     size: "page",

@@ -58,7 +58,7 @@ export default function CoachStage() {
     <LazyMotion features={domAnimation}>
       <div
         ref={ref}
-        className="relative h-[600px] overflow-hidden md:h-[434px] lg:h-[525px] xl:h-[622px] min-[90rem]:h-[700px]"
+        className="relative h-[572px] overflow-hidden md:h-[424px] lg:h-[513px] xl:h-[607px] min-[90rem]:h-[684px]"
       >
         {/* Photo, fading in from the section's black and back down at the bottom */}
         <div className="absolute inset-x-0 bottom-0 top-[30px] md:top-[10px] lg:top-[12px] xl:top-[14px] min-[90rem]:top-[16px]">
@@ -73,22 +73,22 @@ export default function CoachStage() {
         </div>
 
         {/* Design canvas */}
-        <div className="absolute left-1/2 top-0 h-[600px] w-[390px] -translate-x-1/2 origin-top md:h-[700px] md:w-[1440px] md:scale-[.62] lg:scale-75 xl:scale-[.889] min-[90rem]:scale-100">
-          <div className="absolute left-[153px] top-0 z-10 origin-top-left scale-[.91] md:left-[170px] md:top-[120px] md:scale-[.82]" aria-hidden>
+        <div className="absolute left-1/2 top-0 h-[572px] w-[390px] -translate-x-1/2 origin-top md:h-[684px] md:w-[1440px] md:scale-[.62] lg:scale-75 xl:scale-[.889] min-[90rem]:scale-100">
+          <div className="absolute left-[153px] top-0 z-10 origin-top-left scale-[.91] md:left-[170px] md:top-[64px] md:scale-[.82]" aria-hidden>
             <CalendarMock play={play} reduce={reduce} />
           </div>
 
-          <div className="absolute left-[26px] top-[40px] z-20 origin-top-left scale-[.8] md:left-[930px] md:top-0 md:scale-100" aria-hidden>
+          <div className="absolute left-[26px] top-[20px] z-20 origin-top-left scale-[.8] md:left-[930px] md:top-0 md:scale-100" aria-hidden>
             <PhoneMock play={play} reduce={reduce} />
           </div>
 
-          <Chip play={play} reduce={reduce} delay={0.55} className="left-[329px] top-[468px] md:left-[146px] md:top-[354px]">
+          <Chip play={play} reduce={reduce} delay={0.55} className="left-[329px] top-[448px] md:left-[146px] md:top-[298px]">
             Tomorrow should hurt.
           </Chip>
-          <Chip play={play} reduce={reduce} delay={0.85} className="left-[14px] top-[412px] md:left-[814px] md:top-[534px]">
+          <Chip play={play} reduce={reduce} delay={0.85} className="left-[14px] top-[392px] md:left-[814px] md:top-[534px]">
             HRV 66 · You&apos;re fine
           </Chip>
-          <Chip play={play} reduce={reduce} delay={1.55} amber desktopOnly className="md:left-[734px] md:top-[105px]">
+          <Chip play={play} reduce={reduce} delay={1.55} amber desktopOnly className="md:left-[734px] md:top-[49px]">
             Go easy today
           </Chip>
         </div>

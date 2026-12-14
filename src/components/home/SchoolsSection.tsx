@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PixelGrid, rows, type Frame } from "./PixelMark";
 
 /* ── Plan UI cards shown in the showcase panel ───────────────────────── */
 
@@ -124,33 +125,23 @@ function EightyTwentyCard() {
   );
 }
 
-/* ── Icons (1.5px line, 20px) ─────────────────────────────────────────── */
+/* ── Icons: drawn on the same round LED as the prompt pill ─────────────── */
 
-const ico = "h-[20px] w-[20px] shrink-0";
+const pie = (easy: number): Frame => {
+  // a disc read clockwise from 12: the first `easy` share dim, the rest lit
+  const f: Frame = [];
+  for (let i = 0; i < 81; i++) {
+    const r = Math.floor(i / 9) - 4, c = (i % 9) - 4;
+    const turn = ((Math.atan2(c, -r) / (Math.PI * 2)) + 1) % 1;
+    f.push(Math.hypot(r, c) > 3.6 ? 0.1 : turn < easy ? 0.4 : 1);
+  }
+  return f;
+};
 const Icons = {
-  heart: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className={ico}>
-      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
-      <path d="M5.5 12h3l1.5-2.5 2 5 1.5-2.5h5" />
-    </svg>
-  ),
-  stopwatch: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className={ico}>
-      <circle cx="12" cy="13.5" r="7" />
-      <path d="M12 13.5V9.5M10 3h4M18 7l1.5-1.5" />
-    </svg>
-  ),
-  road: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className={ico}>
-      <path d="M8 21 10.5 3M16 21 13.5 3M12 7v2M12 12.5v2M12 18v2" />
-    </svg>
-  ),
-  split: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className={ico}>
-      <circle cx="12" cy="12" r="8" />
-      <path d="M12 4v8l6.8 4.2" />
-    </svg>
-  ),
+  heart: rows("_________", ".##...##.", "####.####", "#########", "#########", ".#######.", "..#####..", "...###...", "....#...."),
+  stopwatch: rows("...###...", "....#....", "..#####..", ".#..#..#.", ".#..#..#.", ".#..##.#.", ".#.....#.", "..#####..", "_________"),
+  road: rows("....#....", "...#.#...", "...#.#...", "..#.#.#..", "..#...#..", ".#..#..#.", "#.......#", "....#....", "....#...."),
+  split: pie(0.8),
 };
 
 const SCHOOLS = [
@@ -225,10 +216,10 @@ export function SchoolsSection() {
 
   return (
     <LazyMotion features={domAnimation}>
-      <section ref={root} className="bg-white px-5 pb-[64px] pt-[56px] md:px-12 md:pb-[130px] md:pt-[140px]">
+      <section ref={root} className="bg-white px-5 pb-[40px] pt-[36px] md:px-12 md:pb-[96px] md:pt-[96px]">
         <div className="mx-auto max-w-[1344px]">
           <span className="inline-flex border border-neutral-200 bg-neutral-50 px-[10px] py-[6px] font-mono text-[10px] uppercase tracking-[0.08em] text-neutral-600">
-            The schools
+            Knowledge base
           </span>
           <div className="mt-[16px] flex items-end justify-between gap-6 md:mt-[28px]">
             <h2 className="heading-xl text-[32px] !leading-[0.95] md:text-[64px]">
@@ -258,7 +249,7 @@ export function SchoolsSection() {
                       aria-expanded={on}
                       className="flex w-full items-center gap-[14px] px-[16px] py-[13px] text-left md:px-[22px] md:py-[20px]"
                     >
-                      <span className={on ? "text-neutral-900" : "text-neutral-500"}>{x.icon}</span>
+                      <PixelGrid frame={x.icon} className={on ? "text-neutral-900" : "text-neutral-400"} />
                       <span className={`heading-lg text-[18px] md:text-[22px] ${on ? "text-neutral-900" : "text-neutral-700"}`}>{x.name}</span>
                     </button>
                     <AnimatePresence initial={false}>

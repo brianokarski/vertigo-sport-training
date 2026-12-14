@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from "react";
  */
 export type MarkPhase = "typing" | "ready" | "sending" | "thinking";
 
-type Frame = number[]; // N*N opacities, row-major
+export type Frame = number[]; // N*N opacities, row-major
 type Track = { f: Frame; ms: number }[];
 
 const N = 9;
@@ -23,7 +23,7 @@ const dist = (i: number) => Math.hypot(Math.floor(i / N) - C, (i % N) - C);
 const LIT = Array.from({ length: N * N }, (_, i) => dist(i) <= 4.5);
 
 const LV: Record<string, number> = { "#": 1, o: 0.55, "-": 0.3, ".": BASE };
-const rows = (...r: string[]): Frame => {
+export const rows = (...r: string[]): Frame => {
   if (r.length !== N || r.some((x) => x.length !== N)) throw new Error("PixelMark frame must be 9×9");
   return r.join("").split("").map((ch) => LV[ch] ?? BASE);
 };

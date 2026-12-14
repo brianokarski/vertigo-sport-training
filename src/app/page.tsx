@@ -8,7 +8,7 @@ import { StartTodaySection } from "@/components/home/StartTodaySection";
 
 const title = "Vertigo Sport";
 const description =
-  "The dream is just the beginning. Wake up and chase it. Vertigo writes your plan for you, synced to Intervals.icu and pushed to your watch.";
+  "The dream is just the beginning. Pick your race date and your plan, and Vertigo writes it for you, synced straight to Intervals.icu and your watch.";
 
 export const metadata: Metadata = {
   title: { absolute: title },

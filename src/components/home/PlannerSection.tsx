@@ -11,14 +11,14 @@ const FADE_MASK =
 export function PlannerSection() {
   return (
     <section
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-x-clip pb-[64px] pt-[120px] text-white md:pb-[56px] md:pt-[56px]"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-x-clip pb-[56px] pt-[64px] text-white md:pb-[56px] md:pt-[56px]"
       style={{ background: WARM_BLACK }}
     >
       <div className="flex flex-col items-center px-5 text-center">
         <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/50">The planner</div>
         <p className="mt-[14px] max-w-[330px] text-[17px] leading-[26px] text-white/80 md:mt-[18px] md:max-w-[640px] md:text-[22px] md:leading-[33px]">
-          Wake up and chase it. Vertigo writes your plan for you. Every interval, every easy morning, synced to Intervals.icu and
-          pushed to your watch.
+          Wake up and get it. Pick your race date and your plan, and Vertigo writes it for you, synced straight to Intervals.icu. Then
+          connect Vertigo MCP for daily check-ins and more.
         </p>
       </div>
 

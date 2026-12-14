@@ -3,7 +3,7 @@ import CoachStage from "./CoachStage";
 export function SayHeySection() {
   return (
     <section className="relative overflow-hidden bg-[#08080a] text-white">
-      <div className="flex flex-col items-center px-5 pb-[98px] pt-[88px] text-center md:pb-[36px] md:pt-[130px]">
+      <div className="flex flex-col items-center px-5 pb-[24px] pt-[64px] text-center md:pb-[20px] md:pt-[88px]">
         <div className="font-mono text-[10px] uppercase leading-[12px] tracking-[0.08em] text-white/75 md:text-[11px]">
           Vertigo MCP · lives in AI chat
         </div>
