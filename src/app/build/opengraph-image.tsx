@@ -8,7 +8,7 @@ export default function Image() {
   return renderCard({
     title: "Training Planner",
     subtitle: "Pick your poison. Higdon, Pfitzinger, SWAP or Daniels, synced to Intervals.icu and your watch.",
-    label: "DreamLab",
+    label: "Running plans",
     photo: "1.jpg",
     size: "page",
     titleSize: 86,

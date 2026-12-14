@@ -8,7 +8,7 @@ export default function Image() {
   return renderCard({
     title: "The dream is always the same.",
     subtitle: "Wake up and chase it. Every interval, pushed to your watch.",
-    label: "DreamLab · Running plans",
+    label: "Running plans",
     photo: "2.jpg",
     size: "page",
     titleSize: 78,

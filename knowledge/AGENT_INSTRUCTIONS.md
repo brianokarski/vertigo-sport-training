@@ -1,4 +1,4 @@
-# Agent Instructions — DreamLab Training Plan System
+# Agent Instructions — Vertigo Training Plan System
 
 This document is for AI agents (Claude, Cursor, GPT, etc.) picking up work on this project.
 Read this file first. Then read the files listed in Step 0.
@@ -7,7 +7,7 @@ Read this file first. Then read the files listed in Step 0.
 
 ## Project Overview
 
-**DreamLab** is a web app that generates personalized running training plans using structured methodologies (Pfitzinger, SWAP, Daniels, 80/20). Plans sync to Intervals.icu via API. The app is built with Next.js and deployed on Vercel.
+**Vertigo** is a web app that generates personalized running training plans using structured methodologies (Pfitzinger, SWAP, Daniels, 80/20). Plans sync to Intervals.icu via API. The app is built with Next.js and deployed on Vercel.
 
 - **Live site:** https://vertigo-sport-training.vercel.app
 - **GitHub:** https://github.com/brianokarski/vertigo-sport-training

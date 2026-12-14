@@ -8,7 +8,7 @@
 
 Live at **www.vertigorunning.com** (Vercel, auto-deploys from `main`). Three parts:
 
-- **DreamLab generator** (`/`): Hal Higdon (half + full, all levels), Pfitz base + race-specific, SWAP base + 50mi, Daniels Foundation + 2Q. Syncs to Intervals.icu (cross-training → `Workout`, strength → `WeightTraining`), `.ics` / CSV download.
+- **Vertigo generator** (`/`): Hal Higdon (half + full, all levels), Pfitz base + race-specific, SWAP base + 50mi, Daniels Foundation + 2Q. Syncs to Intervals.icu (cross-training → `Workout`, strength → `WeightTraining`), `.ics` / CSV download.
 - **VertigoMCP** (`/api/mcp`): Claude connector. Owner = full toolset (Intervals.icu + Dropbox coach files + Stronglifts + Cronometer); guests via `/connect` = Intervals.icu + knowledge tools. Server instructions carry the persona; first reply opens with a snapshot + rundown (`get_started`).
 - **Knowledge base** (`knowledge/`, `/knowledge` page): methodologies incl. `HIGDON.md`, skills incl. `build-training-plan`.
 

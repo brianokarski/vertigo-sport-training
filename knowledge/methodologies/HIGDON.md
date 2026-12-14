@@ -1,6 +1,6 @@
 # Hal Higdon — Half & Full Marathon Programs
 
-The most widely used beginner-to-intermediate plans in running. Simple, consistent, built around one weekly long run. Source: halhigdon.com training programs (Novice 1/2, Intermediate 1/2, Advanced). DreamLab encodes the published schedules and generates them as `methodology: "higdon"`.
+The most widely used beginner-to-intermediate plans in running. Simple, consistent, built around one weekly long run. Source: halhigdon.com training programs (Novice 1/2, Intermediate 1/2, Advanced). Vertigo encodes the published schedules and generates them as `methodology: "higdon"`.
 
 ## Philosophy
 
@@ -48,7 +48,7 @@ Picking a level: choose by current weekly mileage and how many days the athlete 
 
 ## Workout definitions → Intervals.icu
 
-| Higdon term | Meaning | DreamLab target |
+| Higdon term | Meaning | Vertigo target |
 |---|---|---|
 | run | Easy, conversational. "If you can't hold a conversation, you're running too fast." | `65-75% HR` (Higdon's number, % max HR) |
 | long run | Comfortable; 30-90 s/mi slower than goal marathon pace. Walk aid stations if you like. | `65-75% HR` |

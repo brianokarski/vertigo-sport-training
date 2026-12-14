@@ -225,7 +225,7 @@ export default function KnowledgePage() {
             Knowledge Base
           </h1>
           <p className="text-neutral-500 text-base md:text-lg max-w-3xl mx-auto mb-8">
-            How DreamLab works + training plans are structured.<br className="hidden md:block" />{" "}
+            How Vertigo works + training plans are structured.<br className="hidden md:block" />{" "}
             Methodologies, workout formats, the Claude coach, and what&apos;s next.
           </p>
           
@@ -443,7 +443,7 @@ Cooldown
         {/* Architecture Overview */}
         <section className="mb-16">
           <h2 className="heading-lg text-2xl mb-2">System Architecture</h2>
-          <p className="text-neutral-500 mb-8">How DreamLab structures, generates, and coaches training plans.</p>
+          <p className="text-neutral-500 mb-8">How Vertigo structures, generates, and coaches training plans.</p>
           
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             <div className="border border-neutral-200 p-5 md:p-6">

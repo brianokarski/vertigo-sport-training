@@ -1,4 +1,4 @@
-# Vertigo Sport — DreamLab + VertigoMCP
+# Vertigo Sport — Vertigo + VertigoMCP
 
 ![Vertigo Sport](preview.jpeg)
 
@@ -10,7 +10,7 @@ Three parts, one codebase:
 
 | | What it is |
 |---|---|
-| **DreamLab** | Web plan generator. Pick a race, a methodology and a level → preview → sync the whole plan to Intervals.icu (or download `.ics` / CSV). |
+| **Vertigo** | Web plan generator. Pick a race, a methodology and a level → preview → sync the whole plan to Intervals.icu (or download `.ics` / CSV). |
 | **VertigoMCP** | An MCP server that plugs Intervals.icu into Claude (web, desktop, phone). Reads your training, coaches from it, builds and edits plans on your calendar. Friends can connect their own account at `/connect`. |
 | **Knowledge base** | `knowledge/` — methodology docs, coaching skills, workout syntax. The single source of truth for both the generator and the coach. |
 
@@ -63,7 +63,7 @@ Then start a chat and say "hey" — VertigoMCP opens with a live snapshot (sleep
 ## Architecture
 
 ```
-DreamLab (/)                          VertigoMCP (/api/mcp)
+Vertigo (/)                          VertigoMCP (/api/mcp)
   form → POST /api/plan/generate        Claude ↔ MCP tools (tools-registry.ts)
           │                                │            │
           ▼                                ▼            ▼
@@ -103,7 +103,7 @@ Cooldown
 ```
 src/
 ├── app/
-│   ├── page.tsx                 DreamLab generator + calendar
+│   ├── page.tsx                 Vertigo generator + calendar
 │   ├── connect/page.tsx         Connect Claude (guest connector links)
 │   ├── knowledge/page.tsx       Knowledge Base
 │   ├── 2026-training-plan/      Sample plan (Pfitz base → Saddles 50)
@@ -154,7 +154,7 @@ npm test                    # vitest
 | `INTERVALS_API_BASE_URL` | Optional, default `https://intervals.icu/api/v1` |
 | `APP_BASE_URL`, `TOKEN_ENCRYPTION_KEY_BASE64`, `INTERVALS_OAUTH_*` | Only for the experimental OAuth routes |
 
-The DreamLab generator itself needs no env vars — users paste their own Intervals.icu athlete ID + API key to sync.
+The Vertigo generator itself needs no env vars — users paste their own Intervals.icu athlete ID + API key to sync.
 
 ### Deploy
 

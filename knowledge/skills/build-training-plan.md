@@ -2,7 +2,7 @@
 
 **Trigger:** "build me a plan" / "I'm doing a half/marathon on <date>" / "put Hal Higdon on my calendar" / "switch my plan" / "my race moved".
 
-Builds a complete plan with the DreamLab engine and writes it to intervals.icu. Works for Hal Higdon (half + full, every level), Pfitzinger race-specific and base, SWAP base and 50-mile.
+Builds a complete plan with the Vertigo engine and writes it to intervals.icu. Works for Hal Higdon (half + full, every level), Pfitzinger race-specific and base, SWAP base and 50-mile.
 
 ## Procedure
 

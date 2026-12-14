@@ -201,7 +201,7 @@ function FallbackPill({ typed, phase }: { typed: string; phase: Phase }) {
       <span className="flex h-[22px] w-[22px] items-center justify-center rounded-md bg-white heading-lg text-[12px] text-neutral-900">V</span>
       <span className="block max-w-[246px] text-left text-[14px] leading-[18px] whitespace-normal md:max-w-none md:whitespace-nowrap">
         {phase === "thinking" ? (
-          <span className="flex items-center gap-2 text-white/70">
+          <span className="inline-flex h-[18px] items-center gap-2 align-top text-white/70">
             <span className="flex gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
               <span className="h-1.5 w-1.5 rounded-full bg-white/60 animate-pulse [animation-delay:150ms]" />
@@ -212,7 +212,7 @@ function FallbackPill({ typed, phase }: { typed: string; phase: Phase }) {
         ) : (
           <>
             {typed}
-            <span className="ml-px inline-block h-4 w-[2px] translate-y-[3px] bg-white animate-pulse" />
+            <span className="ml-px inline-block h-[15px] w-[2px] align-[-2px] bg-white animate-pulse" />
           </>
         )}
       </span>

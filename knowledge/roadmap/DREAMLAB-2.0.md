@@ -1,4 +1,4 @@
-# DreamLab Roadmap
+# Vertigo Roadmap
 
 **Last Updated**: March 2026
 
@@ -10,7 +10,7 @@
 **Trigger**: User says "build the wiki page"
 
 ### Goal
-Create a public-facing page that shows the **entire structure** of DreamLab's training methodology knowledge base. A functional wiki/index so friends can see how the system works.
+Create a public-facing page that shows the **entire structure** of Vertigo's training methodology knowledge base. A functional wiki/index so friends can see how the system works.
 
 ### Features
 
@@ -40,7 +40,7 @@ Create a public-facing page that shows the **entire structure** of DreamLab's tr
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ DreamLab Knowledge Base                                         │
+│ Vertigo Knowledge Base                                         │
 │ How this training plan generator actually works                 │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
@@ -193,7 +193,7 @@ Update the web app's plan generation to use the **current, tested methodologies*
 **Trigger**: User says "build the profile system"
 
 ### Goal
-Transform DreamLab from "generate and forget" to a **personal training companion**.
+Transform Vertigo from "generate and forget" to a **personal training companion**.
 
 ### Phase 3A: Athlete Profile Settings
 

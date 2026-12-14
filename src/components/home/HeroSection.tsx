@@ -42,7 +42,7 @@ export function HeroSection() {
         </h1>
 
         <p className="mt-[14px] max-w-[318px] text-[16px] md:max-w-[600px] leading-[24px] text-neutral-500 md:mt-[22px] md:text-[20px] md:leading-[30px]">
-          Wake up and chase it. DreamLab writes your plan for you. Every interval, every easy morning, synced to Intervals.icu
+          Wake up and chase it. Vertigo writes your plan for you. Every interval, every easy morning, synced to Intervals.icu
           and pushed to your watch.
         </p>
 

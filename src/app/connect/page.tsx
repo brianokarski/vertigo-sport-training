@@ -45,7 +45,7 @@ const capabilities = [
   {
     title: "Knows the methods",
     status: "Knowledge",
-    description: "The same methodology docs and coaching procedures behind DreamLab.",
+    description: "The same methodology docs and coaching procedures behind Vertigo.",
     items: ["Hal Higdon", "Pfitzinger", "SWAP", "Daniels", "80/20", "Runner strength", "Workout syntax", "Weekly review", "Readiness"],
   },
 ];
@@ -114,8 +114,9 @@ export default function ConnectPage() {
         {/* Hero */}
         <div className="py-8 mb-8 md:py-12 md:mb-12 text-center">
           <h1 className="heading-xl text-4xl md:text-5xl lg:text-6xl mb-4">Connect Claude</h1>
-          <p className="heading-lg text-xl md:text-2xl text-neutral-900 mb-3">Connect to the Vertigo MCP</p>
           <p className="text-neutral-500 text-base md:text-lg max-w-2xl mx-auto">
+            Connect to the Vertigo MCP.
+            <br />
             A coach that reads your training and builds workouts on your calendar. Sync straight to Intervals.icu and to your
             Garmin / Coros watch.
           </p>
@@ -252,7 +253,7 @@ export default function ConnectPage() {
         {/* Capabilities */}
         <section className="mb-16">
           <h2 className="heading-lg text-2xl mb-2">What Your Coach Can Do</h2>
-          <p className="text-neutral-500 mb-8">Live access to your intervals.icu, plus the DreamLab knowledge base.</p>
+          <p className="text-neutral-500 mb-8">Live access to your intervals.icu, plus the Vertigo knowledge base.</p>
           <div className="grid md:grid-cols-3 gap-4 md:gap-6">
             {capabilities.map((c) => (
               <div key={c.title} className="flex flex-col border border-neutral-200 hover:border-neutral-400 transition-colors">

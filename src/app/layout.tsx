@@ -6,7 +6,7 @@ const description = "Custom running plans from proven methodologies — Hal Higd
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.vertigorunning.com"),
   title: {
-    default: "DreamLab · Vertigo Sport",
+    default: "Vertigo Sport",
     template: "%s · Vertigo Sport",
   },
   description,
@@ -14,12 +14,12 @@ export const metadata: Metadata = {
     siteName: "Vertigo Sport",
     type: "website",
     locale: "en_US",
-    title: "DreamLab · Vertigo Sport",
+    title: "Vertigo Sport",
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "DreamLab · Vertigo Sport",
+    title: "Vertigo Sport",
     description,
   },
 };

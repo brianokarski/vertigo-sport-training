@@ -295,7 +295,7 @@ export function registerCoachTools(server: McpServer, opts: { guest?: GuestConne
     "generate_training_plan",
     {
       description:
-        "Build a full training plan with the DreamLab plan engine (read-only preview, nothing is written). Returns every week and workout. Set include_descriptions=true to see the exact intervals.icu workout text. Follow the build-training-plan skill: confirm methodology/level/race date with the athlete, preview, then propose_sync_plan.",
+        "Build a full training plan with the Vertigo plan engine (read-only preview, nothing is written). Returns every week and workout. Set include_descriptions=true to see the exact intervals.icu workout text. Follow the build-training-plan skill: confirm methodology/level/race date with the athlete, preview, then propose_sync_plan.",
       inputSchema: {
         methodology: z.enum(COACH_PLAN_METHODS),
         race_type: z.enum(["5k", "10k", "half_marathon", "marathon", "ultra_50k", "ultra_50mi"]),
