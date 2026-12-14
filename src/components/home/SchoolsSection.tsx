@@ -156,6 +156,7 @@ const Icons = {
 const SCHOOLS = [
   {
     name: "Pfitzinger",
+    short: "Heart rate does the talking.",
     icon: Icons.heart,
     desc: "Heart rate does the talking. General aerobic, endurance and threshold runs in exact % of max HR, from the 5K to the 50-miler.",
     photo: "/2.jpg",
@@ -163,6 +164,7 @@ const SCHOOLS = [
   },
   {
     name: "Daniels",
+    short: "Your race times become five paces.",
     icon: Icons.stopwatch,
     desc: "Your race times become five paces. Easy, marathon, threshold, interval, rep. Two quality days a week, nothing wasted.",
     photo: "/4.jpg",
@@ -170,6 +172,7 @@ const SCHOOLS = [
   },
   {
     name: "Hal Higdon",
+    short: "The long run is the whole point.",
     icon: Icons.road,
     desc: "The long run is the whole point. It grows every week, steps back every third, and peaks at 20. Novice to Advanced.",
     photo: "/1.jpg",
@@ -177,6 +180,7 @@ const SCHOOLS = [
   },
   {
     name: "80/20",
+    short: "Mostly easy. Occasionally brutal.",
     icon: Icons.split,
     desc: "Mostly easy. Occasionally brutal. Eighty percent of the week below threshold, twenty percent well above it.",
     photo: "/3.jpg",
@@ -221,13 +225,13 @@ export function SchoolsSection() {
 
   return (
     <LazyMotion features={domAnimation}>
-      <section ref={root} className="bg-white px-5 pb-[80px] pt-[96px] md:px-12 md:pb-[130px] md:pt-[140px]">
+      <section ref={root} className="bg-white px-5 pb-[64px] pt-[56px] md:px-12 md:pb-[130px] md:pt-[140px]">
         <div className="mx-auto max-w-[1344px]">
           <span className="inline-flex border border-neutral-200 bg-neutral-50 px-[10px] py-[6px] font-mono text-[10px] uppercase tracking-[0.08em] text-neutral-600">
             The schools
           </span>
-          <div className="mt-[22px] flex items-end justify-between gap-6 md:mt-[28px]">
-            <h2 className="heading-xl text-[38px] !leading-[0.95] md:text-[64px]">
+          <div className="mt-[16px] flex items-end justify-between gap-6 md:mt-[28px]">
+            <h2 className="heading-xl text-[32px] !leading-[0.95] md:text-[64px]">
               Borrowed from
               <br />
               the greats.
@@ -239,9 +243,9 @@ export function SchoolsSection() {
               Explore <span className="transition-transform group-hover:translate-x-[3px]">→</span>
             </Link>
           </div>
-          <p className="mt-[14px] text-[16px] leading-[24px] text-neutral-500 md:mt-[22px] md:text-[20px] md:leading-[28px]">Pick your poison.</p>
+          <p className="mt-[8px] text-[15px] leading-[22px] text-neutral-500 md:mt-[22px] md:text-[20px] md:leading-[28px]">Pick your poison.</p>
 
-          <div className="mt-[40px] grid grid-cols-1 gap-[28px] md:mt-[64px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-[64px]">
+          <div className="mt-[22px] grid grid-cols-1 gap-[28px] md:mt-[64px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-[64px]">
             {/* list */}
             <div className="flex flex-col gap-[4px]">
               {SCHOOLS.map((x, i) => {
@@ -252,10 +256,10 @@ export function SchoolsSection() {
                       type="button"
                       onClick={() => pick(i)}
                       aria-expanded={on}
-                      className="flex w-full items-center gap-[14px] px-[18px] py-[16px] text-left md:px-[22px] md:py-[20px]"
+                      className="flex w-full items-center gap-[14px] px-[16px] py-[13px] text-left md:px-[22px] md:py-[20px]"
                     >
                       <span className={on ? "text-neutral-900" : "text-neutral-500"}>{x.icon}</span>
-                      <span className={`heading-lg text-[19px] md:text-[22px] ${on ? "text-neutral-900" : "text-neutral-700"}`}>{x.name}</span>
+                      <span className={`heading-lg text-[18px] md:text-[22px] ${on ? "text-neutral-900" : "text-neutral-700"}`}>{x.name}</span>
                     </button>
                     <AnimatePresence initial={false}>
                       {on && (
@@ -267,14 +271,16 @@ export function SchoolsSection() {
                           exit={reduce ? undefined : { height: 0, opacity: 0 }}
                           transition={fade}
                         >
-                          <p className="-mt-[6px] px-[18px] pb-[18px] text-[15px] leading-[23px] text-neutral-600 md:px-[22px] md:pb-[22px] md:pl-[56px] md:text-[16px] md:leading-[25px]">
-                            {x.desc}
+                          <p className="-mt-[4px] px-[16px] pb-[14px] pl-[50px] text-[15px] leading-[22px] text-neutral-600 md:px-[22px] md:pb-[22px] md:pl-[56px] md:text-[16px] md:leading-[25px]">
+                            {/* phone: one line; the card under it does the rest */}
+                            <span className="lg:hidden">{x.short}</span>
+                            <span className="hidden lg:inline">{x.desc}</span>
                           </p>
                           {/* below lg the showcase lives right here, under its school */}
-                          <div className="relative flex h-[300px] items-center justify-center overflow-hidden lg:hidden">
+                          <div className="relative flex h-[236px] items-center justify-center overflow-hidden sm:h-[300px] lg:hidden">
                             <Image src={x.photo} alt="" fill sizes="100vw" className="object-cover" />
                             <div className="absolute inset-0 bg-black/15" />
-                            <div className="relative origin-center scale-[.94] sm:scale-100">
+                            <div className="relative origin-center scale-[.86] sm:scale-100">
                               <x.Card />
                             </div>
                           </div>
@@ -296,7 +302,7 @@ export function SchoolsSection() {
               })}
               <Link
                 href="/knowledge"
-                className="mt-[18px] inline-flex w-fit items-center gap-[8px] border border-neutral-200 px-[16px] py-[11px] heading-lg text-[14px] md:hidden"
+                className="mt-[14px] inline-flex w-fit items-center gap-[8px] border border-neutral-200 px-[16px] py-[11px] heading-lg text-[14px] md:hidden"
               >
                 Explore →
               </Link>

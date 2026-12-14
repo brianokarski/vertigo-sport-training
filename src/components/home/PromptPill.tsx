@@ -32,7 +32,7 @@ export const PROMPT_PILL_RIV = "/rive/prompt-pill.riv";
 
 type Phase = "typing" | "ready" | "sending" | "thinking";
 
-const TIMING = { perChar: 38, hold: 3200, send: 320, think: 1100 } as const;
+const TIMING = { perChar: 38, hold: 3200, send: 320, think: 1500 } as const;
 
 /* Rive artboard geometry (keep in step with rive/prompt-pill/scene.rml). */
 const ARTBOARD_W = 340;
@@ -88,8 +88,8 @@ function usePromptLoop(prompts: string[], still: boolean) {
     return () => clearTimeout(t);
   }, [state, prompt, still]);
 
-  if (still) return { prompt, typed: prompt, phase: "ready" as Phase };
-  return { prompt, typed: prompt.slice(0, state.n), phase: state.phase };
+  if (still) return { prompt, typed: prompt, phase: "ready" as Phase, i: 0 };
+  return { prompt, typed: prompt.slice(0, state.n), phase: state.phase, i: state.i };
 }
 
 /* ---------------------------------------------------------------- measuring */
@@ -195,11 +195,11 @@ class RiveBoundary extends Component<{ onError: () => void; children: ReactNode 
 
 /* ---------------------------------------------------------------- CSS fallback */
 
-function FallbackPill({ typed, phase }: { typed: string; phase: Phase }) {
+function FallbackPill({ typed, phase, i, still }: { typed: string; phase: Phase; i: number; still: boolean }) {
   const dim = phase === "typing";
   return (
     <span className="inline-flex items-center gap-2.5 rounded-[20px] border border-white/20 bg-neutral-950/70 py-[7px] pl-2 pr-[7px] text-white backdrop-blur-sm">
-      <PixelMark state={phase === "thinking" ? "thinking" : phase === "sending" ? "sending" : "idle"} className="ml-[3px] text-white" />
+      <PixelMark phase={phase} variant={i} still={still} className="ml-[3px] text-white" />
       <span className="block max-w-[246px] text-left text-[14px] leading-[18px] whitespace-normal md:max-w-none md:whitespace-nowrap">
         {phase === "thinking" ? (
           <span className="inline-flex h-[18px] items-center gap-2 align-top font-mono text-[11px] uppercase tracking-[0.08em] text-white/70">
@@ -237,7 +237,7 @@ export default function PromptPill({
 }) {
   const list = prompts.length ? prompts : DEFAULT_PROMPTS;
   const reduced = useReducedMotion();
-  const { prompt, typed, phase } = usePromptLoop(list, reduced);
+  const { prompt, typed, phase, i } = usePromptLoop(list, reduced);
 
   const linkRef = useRef<HTMLAnchorElement>(null);
   const [mountRive, setMountRive] = useState(false);
@@ -280,7 +280,7 @@ export default function PromptPill({
       className={`relative inline-flex h-10 items-center justify-center rounded-full align-middle ${className}`}
       style={showRive ? { width: pillW, transition: `width 320ms ${SPRING}` } : undefined}
     >
-      {!showRive && <FallbackPill typed={typed} phase={phase} />}
+      {!showRive && <FallbackPill typed={typed} phase={phase} i={i} still={reduced} />}
       {useRiveNow && (
         <span
           aria-hidden
