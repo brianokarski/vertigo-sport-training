@@ -7,7 +7,7 @@ import { BeginButton, OutlineButton } from "./BeginButton";
 import BuilderMock from "./BuilderMock";
 
 const FADE =
-  "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.06) 42%, rgba(255,255,255,0.9) 78%, #ffffff 100%)";
+  "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.06) 42%, rgba(255,255,255,0.9) 74%, #ffffff 94%, #ffffff 100%)";
 
 // Only load the Rive pill when its .riv has been published into /public (see rive/README.md).
 const HAS_PILL_RIV = existsSync(path.join(process.cwd(), "public", "rive", "prompt-pill.riv"));
@@ -16,7 +16,7 @@ export function HeroSection() {
   return (
     <section className="relative overflow-x-clip bg-white">
       {/* Photo, fading to white */}
-      <div className="absolute inset-x-0 top-0 h-[620px] md:h-[940px]">
+      <div className="absolute inset-x-0 top-0 h-[620px] md:h-[940px] [mask-image:linear-gradient(to_bottom,#000_80%,transparent_98%)]">
         <Image
           src="/2.jpg"
           alt=""

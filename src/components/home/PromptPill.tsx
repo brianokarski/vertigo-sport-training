@@ -29,7 +29,7 @@ export const PROMPT_PILL_RIV = "/rive/prompt-pill.riv";
 
 type Phase = "typing" | "ready" | "sending" | "thinking";
 
-const TIMING = { perChar: 30, hold: 1400, send: 320, think: 900 } as const;
+const TIMING = { perChar: 38, hold: 3200, send: 320, think: 1100 } as const;
 
 /* Rive artboard geometry (keep in step with rive/prompt-pill/scene.rml). */
 const ARTBOARD_W = 340;
