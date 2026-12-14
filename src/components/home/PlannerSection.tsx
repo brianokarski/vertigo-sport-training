@@ -11,7 +11,7 @@ const FADE_MASK =
 export function PlannerSection() {
   return (
     <section
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-x-clip py-[64px] text-white md:py-[72px]"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-x-clip pb-[64px] pt-[120px] text-white md:py-[72px]"
       style={{ background: WARM_BLACK }}
     >
       <div className="flex flex-col items-center px-5 text-center">

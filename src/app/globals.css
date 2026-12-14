@@ -159,3 +159,14 @@ input, select {
   background: var(--foreground);
   color: var(--background);
 }
+
+/* PixelMark (prompt pill): thinking tail + centre blink */
+@keyframes vg-tail {
+  0% { opacity: 1; }
+  32% { opacity: 0.14; }
+  100% { opacity: 0.14; }
+}
+@keyframes vg-blink {
+  0% { opacity: 1; }
+  100% { opacity: 0.2; }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PixelMark from "./PixelMark";
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 /**
@@ -198,15 +199,10 @@ function FallbackPill({ typed, phase }: { typed: string; phase: Phase }) {
   const dim = phase === "typing";
   return (
     <span className="inline-flex items-center gap-2.5 rounded-[20px] border border-white/20 bg-neutral-950/70 py-[7px] pl-2 pr-[7px] text-white backdrop-blur-sm">
-      <span className="flex h-[22px] w-[22px] items-center justify-center rounded-md bg-white heading-lg text-[12px] text-neutral-900">V</span>
+      <PixelMark state={phase === "thinking" ? "thinking" : phase === "sending" ? "sending" : "idle"} className="ml-[3px] text-white" />
       <span className="block max-w-[246px] text-left text-[14px] leading-[18px] whitespace-normal md:max-w-none md:whitespace-nowrap">
         {phase === "thinking" ? (
           <span className="inline-flex h-[18px] items-center gap-2 align-top font-mono text-[11px] uppercase tracking-[0.08em] text-white/70">
-            <span className="flex gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
-              <span className="h-1.5 w-1.5 rounded-full bg-white/60 animate-pulse [animation-delay:150ms]" />
-              <span className="h-1.5 w-1.5 rounded-full bg-white/30 animate-pulse [animation-delay:300ms]" />
-            </span>
             Thinking
           </span>
         ) : (
