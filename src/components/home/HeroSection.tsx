@@ -3,71 +3,36 @@ import path from "node:path";
 import Image from "next/image";
 import { SiteNav } from "@/components/site/SiteNav";
 import PromptPill from "./PromptPill";
-import { BeginButton, OutlineButton } from "./BeginButton";
-import BuilderMock from "./BuilderMock";
 
-const FADE =
-  "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.06) 42%, rgba(255,255,255,0.9) 74%, #ffffff 94%, #ffffff 100%)";
+export const WARM_BLACK = "#14120f";
 
 // Only load the Rive pill when its .riv has been published into /public (see rive/README.md).
 const HAS_PILL_RIV = existsSync(path.join(process.cwd(), "public", "rive", "prompt-pill.riv"));
 
+/** Full-viewport photo. Prompt pill + headline sit at the bottom, fading into the warm-black planner below. */
 export function HeroSection() {
   return (
-    <section className="relative overflow-x-clip bg-white">
-      {/* Photo, fading to white */}
-      <div className="absolute inset-x-0 top-0 h-[620px] md:h-[940px] [mask-image:linear-gradient(to_bottom,#000_80%,transparent_98%)]">
-        <Image
-          src="/2.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[58%_30%] md:object-[50%_35%]"
-        />
-        <div className="absolute inset-0" style={{ background: FADE }} />
-      </div>
+    <section className="relative h-[100svh] min-h-[600px] overflow-hidden" style={{ background: WARM_BLACK }}>
+      <Image src="/2.jpg" alt="" fill priority sizes="100vw" className="object-cover object-[58%_30%] md:object-[50%_35%]" />
+      {/* top: a little shade for the nav · bottom: dissolve into warm black */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(to bottom, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 22%, rgba(20,18,15,0) 45%, rgba(20,18,15,0.72) 74%, ${WARM_BLACK} 96%)`,
+        }}
+      />
 
       <SiteNav variant="overlay" />
 
-      <div className="relative flex flex-col items-center px-5 pt-[272px] text-center md:pt-[396px]">
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-5 pb-[11svh] text-center md:pb-[12svh]">
         <div className="flex h-[36px] items-end md:h-[47px] md:items-center">
           <PromptPill rive={HAS_PILL_RIV} className="origin-bottom scale-[.92] md:origin-center md:scale-[1.15]" />
         </div>
-
-        <h1 className="heading-xl mt-[14px] text-[40px] !leading-[0.95] text-neutral-950 md:mt-[22px] md:text-[80px] lg:text-[104px]">
+        <h1 className="heading-xl mt-[16px] text-[44px] !leading-[0.95] text-white md:mt-[24px] md:text-[80px] lg:text-[104px]">
           The dream is
           <br />
           the easy part.
         </h1>
-
-        <div className="label-uppercase mt-[28px] !text-[11px] text-neutral-600 md:mt-[40px]">The planner</div>
-        <p className="mt-[12px] max-w-[330px] text-[16px] leading-[24px] text-neutral-600 md:mt-[16px] md:max-w-[620px] md:text-[20px] md:leading-[30px]">
-          Wake up and chase it. Vertigo writes your plan for you. Every interval, every easy morning, synced to Intervals.icu
-          and pushed to your watch.
-        </p>
-      </div>
-
-      {/* Product: the builder, rising out of the fade. Native 1120×520, scaled per breakpoint. */}
-      <div className="relative mt-[37px] pb-[40px] md:mt-[73px] md:pb-0">
-        <div className="relative ml-5 h-[260px] w-[560px] md:mx-auto md:overflow-y-clip md:h-[292px] md:w-[694px] lg:h-[400px] lg:w-[952px] xl:h-[468px] xl:w-[1120px]">
-          <div className="absolute left-0 top-0 origin-top-left scale-50 md:scale-[.62] lg:scale-[.85] xl:scale-100" aria-hidden>
-            <BuilderMock />
-          </div>
-        </div>
-        {/* Dissolve the bottom of the browser into white */}
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[60px] md:h-[150px]"
-          style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.35) 45%, #fff 100%)" }}
-        />
-      </div>
-
-      {/* CTAs under the product */}
-      <div className="relative flex justify-center gap-[10px] px-5 pb-[8px] pt-[8px] md:pt-[40px]">
-        <BeginButton className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]" />
-        <OutlineButton href="/connect" className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]">
-          Connect Claude
-        </OutlineButton>
       </div>
     </section>
   );

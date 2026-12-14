@@ -1,0 +1,46 @@
+import { BeginButton, OutlineButton } from "./BeginButton";
+import BuilderMock from "./BuilderMock";
+import { WARM_BLACK } from "./HeroSection";
+
+// Eased (not linear) fade so the white UI melts into warm black without a visible start line.
+const FADE_MASK =
+  "linear-gradient(to bottom, #000 0%, #000 42%, rgba(0,0,0,0.97) 52%, rgba(0,0,0,0.9) 61%, rgba(0,0,0,0.78) 69%, rgba(0,0,0,0.6) 77%, rgba(0,0,0,0.4) 84%, rgba(0,0,0,0.2) 91%, rgba(0,0,0,0.06) 96%, transparent 100%)";
+
+/** Full-viewport, warm black: what Vertigo does, the live builder demo, then the CTAs. */
+export function PlannerSection() {
+  return (
+    <section
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-x-clip py-[72px] text-white md:py-[88px]"
+      style={{ background: WARM_BLACK }}
+    >
+      <div className="flex flex-col items-center px-5 text-center">
+        <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/50">The planner</div>
+        <p className="mt-[14px] max-w-[330px] text-[17px] leading-[26px] text-white/80 md:mt-[18px] md:max-w-[640px] md:text-[22px] md:leading-[33px]">
+          Wake up and chase it. Vertigo writes your plan for you. Every interval, every easy morning, synced to Intervals.icu and
+          pushed to your watch.
+        </p>
+      </div>
+
+      {/* Live builder demo. Native 1120×520, scaled per breakpoint, bottom dissolves into the section. */}
+      <div className="relative mt-[36px] md:mt-[52px]">
+        <div
+          style={{ maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK }}
+          className="relative ml-5 h-[250px] w-[560px] overflow-y-clip md:mx-auto md:h-[285px] md:w-[694px] lg:h-[370px] lg:w-[952px] xl:h-[430px] xl:w-[1120px]">
+          <div className="absolute left-0 top-0 origin-top-left scale-50 md:scale-[.62] lg:scale-[.85] xl:scale-100" aria-hidden>
+            <BuilderMock />
+          </div>
+        </div>
+      </div>
+
+      <div className="relative mt-[8px] flex justify-center gap-[10px] px-5 md:mt-[28px]">
+        <BeginButton className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px] bg-white! text-neutral-950!" />
+        <OutlineButton
+          href="/connect"
+          className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px] border-white/30! bg-transparent! text-white! hover:bg-white! hover:text-neutral-950! hover:border-white!"
+        >
+          Connect Claude
+        </OutlineButton>
+      </div>
+    </section>
+  );
+}
