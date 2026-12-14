@@ -58,7 +58,7 @@ export default function CoachStage() {
     <LazyMotion features={domAnimation}>
       <div
         ref={ref}
-        className="relative h-[600px] overflow-hidden md:h-[382px] lg:h-[462px] xl:h-[548px] min-[90rem]:h-[616px]"
+        className="relative h-[600px] overflow-hidden md:h-[434px] lg:h-[525px] xl:h-[622px] min-[90rem]:h-[700px]"
       >
         {/* Photo, fading in from the section's black and back down at the bottom */}
         <div className="absolute inset-x-0 bottom-0 top-[30px] md:top-[10px] lg:top-[12px] xl:top-[14px] min-[90rem]:top-[16px]">
@@ -73,7 +73,7 @@ export default function CoachStage() {
         </div>
 
         {/* Design canvas */}
-        <div className="absolute left-1/2 top-0 h-[600px] w-[390px] -translate-x-1/2 origin-top md:h-[616px] md:w-[1440px] md:scale-[.62] lg:scale-75 xl:scale-[.889] min-[90rem]:scale-100">
+        <div className="absolute left-1/2 top-0 h-[600px] w-[390px] -translate-x-1/2 origin-top md:h-[700px] md:w-[1440px] md:scale-[.62] lg:scale-75 xl:scale-[.889] min-[90rem]:scale-100">
           <div className="absolute left-[153px] top-0 z-10 origin-top-left scale-[.91] md:left-[170px] md:top-[120px] md:scale-[.82]" aria-hidden>
             <CalendarMock play={play} reduce={reduce} />
           </div>
