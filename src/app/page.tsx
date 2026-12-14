@@ -27,7 +27,7 @@ export default function Home() {
         <SayHeySection />
         <StartTodaySection />
       </main>
-      <SiteFooter />
+      <SiteFooter dark />
     </>
   );
 }

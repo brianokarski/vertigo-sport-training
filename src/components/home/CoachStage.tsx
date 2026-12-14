@@ -67,7 +67,7 @@ export default function CoachStage() {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(to bottom, #08080a 0%, rgba(8,8,10,0.55) 22%, rgba(8,8,10,0.15) 45%, rgba(8,8,10,0.2) 75%, rgba(8,8,10,0.6) 100%)",
+                "linear-gradient(to bottom, #08080a 0%, rgba(8,8,10,0.55) 22%, rgba(8,8,10,0.15) 45%, rgba(20,18,15,0.25) 62%, rgba(20,18,15,0.72) 82%, #14120f 97%, #14120f 100%)",
             }}
           />
         </div>
