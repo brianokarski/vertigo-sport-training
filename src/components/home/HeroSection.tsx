@@ -40,6 +40,12 @@ export function HeroSection() {
           <br />
           the easy part.
         </h1>
+
+        <div className="label-uppercase mt-[28px] !text-[11px] text-neutral-600 md:mt-[40px]">The planner</div>
+        <p className="mt-[12px] max-w-[330px] text-[16px] leading-[24px] text-neutral-600 md:mt-[16px] md:max-w-[620px] md:text-[20px] md:leading-[30px]">
+          Wake up and chase it. Vertigo writes your plan for you. Every interval, every easy morning, synced to Intervals.icu
+          and pushed to your watch.
+        </p>
       </div>
 
       {/* Product: the builder, rising out of the fade. Native 1120×520, scaled per breakpoint. */}
@@ -56,19 +62,12 @@ export function HeroSection() {
         />
       </div>
 
-      {/* What's happening above */}
-      <div className="relative flex flex-col items-center px-5 pb-[8px] pt-[12px] text-center md:pt-[56px]">
-        <div className="label-uppercase !text-[11px] text-neutral-600">The planner</div>
-        <p className="mt-[14px] max-w-[340px] text-[18px] leading-[27px] text-neutral-700 md:mt-[18px] md:max-w-[640px] md:text-[24px] md:leading-[34px]">
-          Wake up and chase it. Vertigo writes your plan for you. Every interval, every easy morning, synced to Intervals.icu
-          and pushed to your watch.
-        </p>
-        <div className="mt-[24px] flex gap-[10px] md:mt-[30px]">
-          <BeginButton className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]" />
-          <OutlineButton href="/connect" className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]">
-            Connect Claude
-          </OutlineButton>
-        </div>
+      {/* CTAs under the product */}
+      <div className="relative flex justify-center gap-[10px] px-5 pb-[8px] pt-[8px] md:pt-[40px]">
+        <BeginButton className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]" />
+        <OutlineButton href="/connect" className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px]">
+          Connect Claude
+        </OutlineButton>
       </div>
     </section>
   );
