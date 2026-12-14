@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-const title = "Connect Claude";
-const description = "Connect to the Vertigo MCP. A coach that reads your training and builds workouts on your calendar, synced to Intervals.icu and your Garmin or Coros.";
+const title = "Connect AI";
+const description = "Bring Vertigo into Claude, ChatGPT or any MCP client. A coach that reads your training and builds workouts on your calendar, synced to Intervals.icu and your Garmin or Coros.";
 
 export const metadata: Metadata = {
   title,

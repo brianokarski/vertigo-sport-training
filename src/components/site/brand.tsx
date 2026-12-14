@@ -3,7 +3,7 @@
 export const NAV_LINKS = [
   { href: "/build", label: "Training Planner" },
   { href: "/knowledge", label: "Methods" },
-  { href: "/connect", label: "Connect Claude" },
+  { href: "/connect", label: "Connect AI" },
 ] as const;
 
 /** Right-hand nav button. */

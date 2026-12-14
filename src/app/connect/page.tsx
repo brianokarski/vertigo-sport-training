@@ -113,9 +113,9 @@ export default function ConnectPage() {
       <main className="max-w-7xl mx-auto px-5 md:px-6 py-8 md:py-12">
         {/* Hero */}
         <div className="py-8 mb-8 md:py-12 md:mb-12 text-center">
-          <h1 className="heading-xl text-4xl md:text-5xl lg:text-6xl mb-4">Connect Claude</h1>
+          <h1 className="heading-xl text-4xl md:text-5xl lg:text-6xl mb-4">Connect AI</h1>
           <p className="text-neutral-500 text-base md:text-lg max-w-2xl mx-auto">
-            Connect to the Vertigo MCP.
+            Bring Vertigo into your AI chat. Claude, ChatGPT, or anything that speaks MCP.
             <br />
             A coach that reads your training and builds workouts on your calendar. Sync straight to Intervals.icu and to your
             Garmin / Coros watch.
@@ -213,8 +213,9 @@ export default function ConnectPage() {
           <section>
             <div className="flex items-center mb-6">
               <StepNumber n="2" />
-              <div className="label-uppercase">Add it to Claude</div>
+              <div className="label-uppercase">Add it to your AI</div>
             </div>
+            <div className="label-uppercase mb-3 text-neutral-500!">Claude</div>
             <div className="border border-neutral-200">
               {[
                 ["Open Claude", <>On the web at <span style={{ fontFamily: "var(--font-mono)" }}>claude.ai</span> or the desktop app.</>],
@@ -231,6 +232,10 @@ export default function ConnectPage() {
                 </div>
               ))}
             </div>
+            <p className="mt-3 text-xs text-neutral-500">
+              Steps shown for Claude. Using something else? Any app that takes a remote MCP server URL works the same way: add a custom
+              connector or MCP server and paste the link.
+            </p>
             <div className="mt-4 p-4 bg-neutral-50 border border-neutral-200">
               <div className="label-uppercase mb-2">Try asking</div>
               <div className="flex flex-wrap gap-2">

@@ -44,7 +44,7 @@ export function PlannerSection() {
           href="/connect"
           className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px] border-white/30! bg-transparent! text-white! hover:bg-white! hover:text-neutral-950! hover:border-white!"
         >
-          Connect Claude
+          Connect AI
         </OutlineButton>
       </div>
     </section>
