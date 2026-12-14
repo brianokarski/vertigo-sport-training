@@ -711,7 +711,7 @@ export default function Home() {
         {/* Hero */}
         <div className="py-8 mb-8 md:py-12 md:mb-12 text-center">
           <h1 className="heading-xl text-4xl md:text-5xl lg:text-6xl mb-4">
-            Vertigo
+            Training Planner
           </h1>
           <p className="text-neutral-500 text-base md:text-lg max-w-4xl mx-auto">
             Custom base-building and race training running plans based on proven methodologies.<br className="hidden md:block" />{" "}

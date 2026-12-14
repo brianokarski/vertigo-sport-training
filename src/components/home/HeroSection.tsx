@@ -40,7 +40,7 @@ export function HeroSection() {
           />
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-5 pb-[5svh] text-center md:pb-[9svh]">
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-5 pb-[3.5svh] text-center md:pb-[6svh]">
           <h1 className="heading-xl text-[40px] !leading-[0.95] text-white md:text-[80px] lg:text-[104px]">
             {/* phone breaks after "just", desktop after "is" */}
             The dream is <br className="hidden md:inline" />

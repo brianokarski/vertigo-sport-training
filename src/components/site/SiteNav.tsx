@@ -33,9 +33,14 @@ export function SiteNav({ variant = "default" }: { variant?: "default" | "overla
           <Wordmark size={20} className="md:text-[22px]" />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-9">
-          {NAV_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className={`whitespace-nowrap text-[15px] ${ink} hover:opacity-60 transition-opacity`}>
+        {/* equal outer columns, so the middle link sits on the page's centre line whatever the labels */}
+        <nav className="hidden lg:grid grid-cols-[1fr_auto_1fr] items-center gap-9">
+          {NAV_LINKS.map((l, i) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={`whitespace-nowrap text-[15px] ${i === 0 ? "justify-self-end" : i === NAV_LINKS.length - 1 ? "justify-self-start" : ""} ${ink} hover:opacity-60 transition-opacity`}
+            >
               {l.label}
             </Link>
           ))}

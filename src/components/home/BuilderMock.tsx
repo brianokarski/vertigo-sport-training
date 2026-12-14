@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserFrame } from "./BrowserFrame";
 
 /**
- * Hero product: the plan builder, as a live demo (real HTML, native 1120×520).
+ * Hero product: the plan builder, as a live demo (real HTML, native 1120×600).
  * Auto-plays through four methodologies — the method highlight slides, level cards and the
  * intensity row swap, the preview bars morph to each plan's shape and "Generate" presses itself.
  * Click a methodology or level to drive it yourself; auto-play resumes after a pause.
@@ -36,7 +36,8 @@ export type Scene = {
   bars: number[]; // 12 weeks
   tuneUps: number[]; // 0-based weeks shown grey
   race: boolean; // last bar red
-  week: [string, string][];
+  week: [string, string][]; // Mon → Sun
+  schedule: [string, string][]; // weeks · long run day · rest day
 };
 
 export const SCENES: Scene[] = [
@@ -56,10 +57,14 @@ export const SCENES: Scene[] = [
     race: true,
     week: [
       ["Mon", "Cross Train · 30 min"],
+      ["Tue", "Easy · 3mi"],
       ["Wed", "Pace Run · 4mi @ 9:05"],
+      ["Thu", "Easy · 3mi"],
+      ["Fri", "Rest"],
       ["Sat", "Pace Run · 3mi @ 9:05"],
       ["Sun", "Long Run · 5mi easy"],
     ],
+    schedule: [["Weeks", "12"], ["Long run", "Sun"], ["Rest", "Fri"]],
   },
   {
     method: 0,
@@ -76,11 +81,15 @@ export const SCENES: Scene[] = [
     tuneUps: [],
     race: true,
     week: [
+      ["Mon", "Rest"],
       ["Tue", "Lactate Threshold · 8mi, 4mi @ LT"],
       ["Wed", "General Aerobic · 7mi"],
       ["Thu", "Recovery · 5mi"],
+      ["Fri", "General Aerobic · 8mi + strides"],
+      ["Sat", "Recovery · 4mi"],
       ["Sun", "Medium-Long · 13mi"],
     ],
+    schedule: [["Weeks", "12"], ["Long run", "Sun"], ["Rest", "Mon"]],
   },
   {
     method: 3,
@@ -97,11 +106,15 @@ export const SCENES: Scene[] = [
     tuneUps: [7],
     race: true,
     week: [
+      ["Mon", "Rest"],
       ["Tue", "Hills Fast · 6×30s"],
+      ["Wed", "Easy · 6mi"],
       ["Thu", "Hill Repeats · 8×90s"],
+      ["Fri", "Easy · 5mi + strides"],
       ["Sat", "Trail Long · 14mi · 2,400ft"],
       ["Sun", "Back-to-back · 8mi easy"],
     ],
+    schedule: [["Weeks", "12"], ["Long run", "Sat"], ["Rest", "Mon"]],
   },
   {
     method: 1,
@@ -118,11 +131,15 @@ export const SCENES: Scene[] = [
     tuneUps: [],
     race: true,
     week: [
+      ["Mon", "E · 5mi"],
       ["Tue", "Q1 · T 3×1mi @ 6:32"],
+      ["Wed", "E · 6mi"],
       ["Thu", "E · 6mi + strides"],
       ["Fri", "Q2 · I 5×1km @ 6:00"],
+      ["Sat", "Rest"],
       ["Sun", "L · 12mi easy"],
     ],
+    schedule: [["Weeks", "12"], ["Long run", "Sun"], ["Rest", "Sat"]],
   },
 ];
 
@@ -212,7 +229,7 @@ export default function BuilderMock() {
     <LazyMotion features={domAnimation}>
       <div ref={root}>
         <BrowserFrame className="shadow-[0_40px_90px_-20px_rgba(0,0,0,0.16),0_8px_24px_rgba(0,0,0,0.04)]">
-          <div className="grid h-[479px] grid-cols-[602px_1fr]">
+          <div className="grid h-[559px] grid-cols-[602px_1fr]">
             {/* ── Left: inputs ── */}
             <div className="px-[29px] pt-[30px]">
               <div className="label-uppercase !text-neutral-600">Training methodology</div>
@@ -320,8 +337,30 @@ export default function BuilderMock() {
                 ))}
               </div>
 
+              <div className="label-uppercase mt-[22px] !text-neutral-600">Race day</div>
+              <div className="mt-[16px] flex gap-[8px]">
+                <div className="flex h-[38px] w-[110px] items-center justify-center border border-dashed border-neutral-300 text-[13px] text-neutral-700">Apr 25, 2027</div>
+                {s.schedule.map(([k, v], i) => (
+                  <div key={k} className="flex h-[38px] w-[77px] flex-col items-center justify-center overflow-hidden border border-neutral-200">
+                    <div className="font-mono text-[7px] uppercase tracking-[0.08em] text-neutral-500">{k}</div>
+                    <AnimatePresence mode="wait" initial={false}>
+                      <m.div
+                        key={`${scene}-${v}`}
+                        className="heading-lg mt-[2px] text-[12px] leading-none"
+                        initial={reduce ? false : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reduce ? undefined : { opacity: 0, y: -6 }}
+                        transition={{ ...swap, delay: reduce ? 0 : 0.1 + i * 0.05 }}
+                      >
+                        {v}
+                      </m.div>
+                    </AnimatePresence>
+                  </div>
+                ))}
+              </div>
+
               <m.div
-                className="mt-[18px] flex h-[45px] items-center justify-center bg-neutral-950 heading-lg text-[14px] text-white"
+                className="mt-[22px] flex h-[45px] items-center justify-center bg-neutral-950 heading-lg text-[14px] text-white"
                 initial={false}
                 animate={{ scale: pressed ? 0.985 : 1, opacity: pressed ? 0.85 : 1 }}
                 transition={{ duration: 0.12 }}
@@ -392,7 +431,7 @@ export default function BuilderMock() {
                 </span>
               </div>
 
-              <div className="mt-[14px] h-[98px] w-[461px] overflow-hidden border border-neutral-200 bg-white px-[12px] pb-[12px] pt-[11px]">
+              <div className="mt-[14px] h-[178px] w-[461px] overflow-hidden border border-neutral-200 bg-white px-[12px] pb-[12px] pt-[11px]">
                 <div className="font-mono text-[8px] uppercase tracking-[0.08em] text-neutral-500">Week 2</div>
                 <AnimatePresence mode="wait" initial={false}>
                   <m.div key={scene} className="mt-[6px] flex flex-col gap-[6px]" initial={false} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.18 }}>
@@ -410,6 +449,11 @@ export default function BuilderMock() {
                     ))}
                   </m.div>
                 </AnimatePresence>
+              </div>
+
+              <div className="mt-[14px] flex items-center gap-[8px] font-mono text-[8px] uppercase tracking-[0.08em] text-neutral-500">
+                <span className="h-[6px] w-[6px] rounded-full bg-[#16a34a]" />
+                Synced · Intervals.icu → Garmin
               </div>
             </div>
           </div>

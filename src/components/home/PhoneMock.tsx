@@ -82,13 +82,20 @@ export default function PhoneMock({ play, reduce }: { play: boolean; reduce: boo
         {/* status bar */}
         <div className="flex items-center justify-between pl-[10px] pr-[4px] pt-[16px]">
           <span className="heading-lg text-[12.5px]">9:41</span>
-          <span className="flex items-center gap-[4px] text-[8px] font-medium">
-            <span className="flex gap-[1.5px]">
-              <span className="h-[4.5px] w-[4.5px] rounded-full bg-neutral-900" />
-              <span className="h-[4.5px] w-[4.5px] rounded-full bg-neutral-900" />
-              <span className="h-[4.5px] w-[4.5px] rounded-full bg-neutral-900" />
+          <span className="flex items-center gap-[5px]">
+            {/* signal bars */}
+            <span className="flex h-[9px] items-end gap-[1.5px]">
+              <span className="h-[3.5px] w-[2.5px] rounded-[0.5px] bg-neutral-900" />
+              <span className="h-[5px] w-[2.5px] rounded-[0.5px] bg-neutral-900" />
+              <span className="h-[7px] w-[2.5px] rounded-[0.5px] bg-neutral-900" />
+              <span className="h-[9px] w-[2.5px] rounded-[0.5px] bg-neutral-900" />
             </span>
-            5G
+            <span className="heading-lg text-[12.5px] leading-none">5G</span>
+            {/* battery */}
+            <span className="relative flex h-[10px] w-[20px] items-center rounded-[3px] border border-neutral-900/40 p-[1.5px]">
+              <span className="h-full w-[70%] rounded-[1.5px] bg-neutral-900" />
+              <span className="absolute -right-[3px] top-1/2 h-[4px] w-[1.5px] -translate-y-1/2 rounded-r-[1px] bg-neutral-900/40" />
+            </span>
           </span>
         </div>
 

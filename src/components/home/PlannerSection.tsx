@@ -5,13 +5,13 @@ import { WARM_BLACK } from "./HeroSection";
 
 // Eased (not linear) fade so the white UI melts into warm black without a visible start line.
 const FADE_MASK =
-  "linear-gradient(to bottom, #000 0%, #000 60%, rgba(0,0,0,0.96) 68%, rgba(0,0,0,0.86) 75%, rgba(0,0,0,0.7) 82%, rgba(0,0,0,0.48) 88%, rgba(0,0,0,0.24) 94%, rgba(0,0,0,0.06) 98%, transparent 100%)";
+  "linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,0.96) 79%, rgba(0,0,0,0.86) 84%, rgba(0,0,0,0.7) 88%, rgba(0,0,0,0.48) 92%, rgba(0,0,0,0.24) 96%, rgba(0,0,0,0.06) 98%, transparent 100%)";
 
 /** Full-viewport, warm black: what Vertigo does, the live builder demo, then the CTAs. */
 export function PlannerSection() {
   return (
     <section
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-x-clip pb-[64px] pt-[120px] text-white md:py-[72px]"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-x-clip pb-[64px] pt-[120px] text-white md:pb-[56px] md:pt-[56px]"
       style={{ background: WARM_BLACK }}
     >
       <div className="flex flex-col items-center px-5 text-center">
@@ -27,11 +27,11 @@ export function PlannerSection() {
         <BuilderMockMobile />
       </div>
 
-      {/* Desktop: live builder demo. Native 1120×520, scaled per breakpoint, bottom dissolves into the section. */}
-      <div className="relative mt-[44px] hidden md:block">
+      {/* Desktop: live builder demo. Native 1120×600, scaled per breakpoint, bottom dissolves into the section. */}
+      <div className="relative mt-[36px] hidden md:block">
         <div
           style={{ maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK }}
-          className="relative mx-auto overflow-y-clip md:h-[322px] md:w-[694px] lg:h-[442px] lg:w-[952px] xl:h-[520px] xl:w-[1120px] 2xl:h-[598px] 2xl:w-[1288px]">
+          className="relative mx-auto overflow-y-clip md:h-[372px] md:w-[694px] lg:h-[510px] lg:w-[952px] xl:h-[600px] xl:w-[1120px] 2xl:h-[690px] 2xl:w-[1288px]">
           <div className="absolute left-0 top-0 origin-top-left md:scale-[.62] lg:scale-[.85] xl:scale-100 2xl:scale-[1.15]" aria-hidden>
             <BuilderMock />
           </div>
