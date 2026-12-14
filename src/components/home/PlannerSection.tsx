@@ -1,5 +1,6 @@
 import { BeginButton, OutlineButton } from "./BeginButton";
 import BuilderMock from "./BuilderMock";
+import BuilderMockMobile from "./BuilderMockMobile";
 import { WARM_BLACK } from "./HeroSection";
 
 // Eased (not linear) fade so the white UI melts into warm black without a visible start line.
@@ -21,18 +22,23 @@ export function PlannerSection() {
         </p>
       </div>
 
-      {/* Live builder demo. Native 1120×520, scaled per breakpoint, bottom dissolves into the section. */}
-      <div className="relative mt-[32px] md:mt-[44px]">
+      {/* Phone: the builder restacked into one column, whole and at real size. */}
+      <div className="mx-auto mt-[32px] w-full max-w-[420px] px-5 md:hidden">
+        <BuilderMockMobile />
+      </div>
+
+      {/* Desktop: live builder demo. Native 1120×520, scaled per breakpoint, bottom dissolves into the section. */}
+      <div className="relative mt-[44px] hidden md:block">
         <div
           style={{ maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK }}
-          className="relative ml-5 h-[312px] w-[672px] overflow-y-clip md:mx-auto md:h-[322px] md:w-[694px] lg:h-[442px] lg:w-[952px] xl:h-[520px] xl:w-[1120px] 2xl:h-[598px] 2xl:w-[1288px]">
-          <div className="absolute left-0 top-0 origin-top-left scale-[.6] md:scale-[.62] lg:scale-[.85] xl:scale-100 2xl:scale-[1.15]" aria-hidden>
+          className="relative mx-auto overflow-y-clip md:h-[322px] md:w-[694px] lg:h-[442px] lg:w-[952px] xl:h-[520px] xl:w-[1120px] 2xl:h-[598px] 2xl:w-[1288px]">
+          <div className="absolute left-0 top-0 origin-top-left md:scale-[.62] lg:scale-[.85] xl:scale-100 2xl:scale-[1.15]" aria-hidden>
             <BuilderMock />
           </div>
         </div>
       </div>
 
-      <div className="relative mt-[4px] flex justify-center gap-[10px] px-5 md:mt-[12px]">
+      <div className="relative mt-[24px] flex justify-center gap-[10px] px-5 md:mt-[12px]">
         <BeginButton className="h-[46px] px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px] bg-white! text-neutral-950!" />
         <OutlineButton
           href="/connect"

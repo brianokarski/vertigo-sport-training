@@ -247,58 +247,63 @@ export function SchoolsSection() {
               {SCHOOLS.map((x, i) => {
                 const on = i === active;
                 return (
-                  <button
-                    key={x.name}
-                    type="button"
-                    onClick={() => pick(i)}
-                    aria-expanded={on}
-                    className={`relative overflow-hidden px-[18px] py-[16px] text-left transition-colors duration-300 md:px-[22px] md:py-[20px] ${
-                      on ? "bg-neutral-100" : "hover:bg-neutral-50"
-                    }`}
-                  >
-                    <span className="flex items-center gap-[14px]">
+                  <div key={x.name} className={`relative overflow-hidden transition-colors duration-300 ${on ? "bg-neutral-100" : "hover:bg-neutral-50"}`}>
+                    <button
+                      type="button"
+                      onClick={() => pick(i)}
+                      aria-expanded={on}
+                      className="flex w-full items-center gap-[14px] px-[18px] py-[16px] text-left md:px-[22px] md:py-[20px]"
+                    >
                       <span className={on ? "text-neutral-900" : "text-neutral-500"}>{x.icon}</span>
                       <span className={`heading-lg text-[19px] md:text-[22px] ${on ? "text-neutral-900" : "text-neutral-700"}`}>{x.name}</span>
-                    </span>
+                    </button>
                     <AnimatePresence initial={false}>
                       {on && (
-                        <m.span
+                        <m.div
                           key="d"
-                          className="block overflow-hidden"
+                          className="overflow-hidden"
                           initial={reduce ? false : { height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={reduce ? undefined : { height: 0, opacity: 0 }}
                           transition={fade}
                         >
-                          <span className="block pt-[10px] text-[15px] leading-[23px] text-neutral-600 md:pl-[34px] md:text-[16px] md:leading-[25px]">
+                          <p className="-mt-[6px] px-[18px] pb-[18px] text-[15px] leading-[23px] text-neutral-600 md:px-[22px] md:pb-[22px] md:pl-[56px] md:text-[16px] md:leading-[25px]">
                             {x.desc}
-                          </span>
-                        </m.span>
+                          </p>
+                          {/* below lg the showcase lives right here, under its school */}
+                          <div className="relative flex h-[300px] items-center justify-center overflow-hidden lg:hidden">
+                            <Image src={x.photo} alt="" fill sizes="100vw" className="object-cover" />
+                            <div className="absolute inset-0 bg-black/15" />
+                            <div className="relative origin-center scale-[.94] sm:scale-100">
+                              <x.Card />
+                            </div>
+                          </div>
+                        </m.div>
                       )}
                     </AnimatePresence>
                     {/* progress line while auto-rotating */}
                     {on && !reduce && (
                       <m.span
                         key={`p-${active}`}
-                        className="absolute bottom-0 left-0 h-[2px] bg-neutral-900"
+                        className="absolute bottom-0 left-0 z-10 h-[2px] bg-neutral-900"
                         initial={{ width: "0%" }}
                         animate={{ width: visible ? "100%" : "0%" }}
                         transition={{ duration: ROTATE_MS / 1000, ease: "linear" }}
                       />
                     )}
-                  </button>
+                  </div>
                 );
               })}
               <Link
                 href="/knowledge"
-                className="mt-[14px] inline-flex w-fit items-center gap-[8px] border border-neutral-200 px-[16px] py-[11px] heading-lg text-[14px] md:hidden"
+                className="mt-[18px] inline-flex w-fit items-center gap-[8px] border border-neutral-200 px-[16px] py-[11px] heading-lg text-[14px] md:hidden"
               >
                 Explore →
               </Link>
             </div>
 
             {/* showcase */}
-            <div className="relative h-[420px] overflow-hidden bg-neutral-100 md:h-[520px]">
+            <div className="relative hidden h-[520px] overflow-hidden bg-neutral-100 lg:block">
               <AnimatePresence initial={false}>
                 <m.div
                   key={s.photo}
@@ -316,7 +321,7 @@ export function SchoolsSection() {
                 <AnimatePresence mode="wait" initial={false}>
                   <m.div
                     key={active}
-                    className="origin-center scale-[1.05] md:scale-[1.3]"
+                    className="origin-center scale-[1.3]"
                     initial={reduce ? false : { opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduce ? undefined : { opacity: 0, y: -12 }}

@@ -12,7 +12,7 @@ import { BrowserFrame } from "./BrowserFrame";
  * Only cycles while on screen. Reduced motion: static, no auto-play, clicks switch instantly.
  */
 
-const METHODS = [
+export const METHODS = [
   { name: "Pfitz", sub: "Heart rate", w: 91 },
   { name: "Daniels", sub: "VDOT pace", w: 85 },
   { name: "Higdon", sub: "Novice → Advanced", w: 134 },
@@ -27,7 +27,7 @@ const LEVEL_POS = [
 ];
 
 type Level = { name: string; meta: string; desc: string; scale: number };
-type Scene = {
+export type Scene = {
   method: number; // index into METHODS
   label: string; // preview eyebrow
   levels: Level[];
@@ -39,7 +39,7 @@ type Scene = {
   week: [string, string][];
 };
 
-const SCENES: Scene[] = [
+export const SCENES: Scene[] = [
   {
     method: 2,
     label: "Hal Higdon · Half",
@@ -127,11 +127,12 @@ const SCENES: Scene[] = [
 ];
 
 const MAX_BAR_PX = 130;
-const ease = [0.2, 0.8, 0.2, 1] as const;
+export const ease = [0.2, 0.8, 0.2, 1] as const;
 const SCENE_MS = 5200;
 const RESUME_MS = 12000;
 
-export default function BuilderMock() {
+/** Shared demo state: auto-play, clicks, the self-pressing Generate button. Used by the desktop and mobile mocks. */
+export function useBuilderDemo() {
   const reduce = useReducedMotion();
   const root = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState(0);
@@ -197,8 +198,13 @@ export default function BuilderMock() {
   // per-plan scale: the biggest level of this plan fills the chart
   const maxMi = Math.max(...s.bars) * Math.max(...s.levels.map((l) => l.scale));
   const totalMi = Math.round(bars.reduce((a, b) => a + b, 0));
-  const color = (i: number) =>
-    s.race && i === 11 ? "#dc2626" : s.tuneUps.includes(i) ? "#a3a3a3" : "#0a0a0a";
+  const color = (i: number) => (s.race && i === 11 ? "#dc2626" : s.tuneUps.includes(i) ? "#a3a3a3" : "#0a0a0a");
+
+  return { reduce, root, scene, level, setLevel, grown, pressed, press, goTo, userPick, s, bars, maxMi, totalMi, color };
+}
+
+export default function BuilderMock() {
+  const { reduce, root, scene, level, setLevel, grown, pressed, press, goTo, userPick, s, bars, maxMi, totalMi, color } = useBuilderDemo();
   const swap = reduce ? { duration: 0 } : { duration: 0.28, ease };
   const fadeKey = `${scene}-${level}`;
 
