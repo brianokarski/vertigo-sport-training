@@ -83,13 +83,13 @@ export default function CoachStage() {
           </div>
 
           <Chip play={play} reduce={reduce} delay={0.55} className="left-[329px] top-[448px] md:left-[146px] md:top-[298px]">
-            Tomorrow should hurt.
+            Tomorrow&apos;s going to hurt
           </Chip>
-          <Chip play={play} reduce={reduce} delay={0.85} className="left-[14px] top-[392px] md:left-[814px] md:top-[534px]">
-            HRV 66 · You&apos;re fine
+          <Chip play={play} reduce={reduce} delay={0.85} className="left-[14px] top-[377px] md:left-[814px] md:top-[519px]">
+            HRV 66 • Looking good
           </Chip>
-          <Chip play={play} reduce={reduce} delay={1.55} amber desktopOnly className="md:left-[734px] md:top-[49px]">
-            Go easy today
+          <Chip play={play} reduce={reduce} delay={1.55} amber desktopOnly className="md:left-[690px] md:top-[49px]">
+            Z2 6mi + strides today
           </Chip>
         </div>
       </div>
