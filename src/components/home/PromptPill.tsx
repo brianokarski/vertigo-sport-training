@@ -16,13 +16,15 @@ import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, us
  */
 export const DEFAULT_PROMPTS = [
   "How did I sleep last night?",
-  "Build me a Higdon half for April 25.",
+  "Can I hit a 1:30 PR for my next half?",
+  "Build me a Pfitz base building plan for the next 16 weeks.",
+  "Why'd I get injured? Can you see anything that was off?",
   "Should tomorrow hurt?",
   "Debrief this morning's run.",
-  "Move my long run to Saturday.",
   "Am I overdoing it?",
+  "Put a Higdon half on my calendar for April.",
   "Legs are cooked. Log it.",
-  "Is 1:59 realistic?",
+  "Move my long run to Saturday.",
 ];
 
 export const PROMPT_PILL_RIV = "/rive/prompt-pill.riv";
@@ -195,9 +197,9 @@ class RiveBoundary extends Component<{ onError: () => void; children: ReactNode 
 function FallbackPill({ typed, phase }: { typed: string; phase: Phase }) {
   const dim = phase === "typing";
   return (
-    <span className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-neutral-950/70 py-[7px] pl-2 pr-[7px] text-white backdrop-blur-sm">
+    <span className="inline-flex items-center gap-2.5 rounded-[20px] border border-white/20 bg-neutral-950/70 py-[7px] pl-2 pr-[7px] text-white backdrop-blur-sm">
       <span className="flex h-[22px] w-[22px] items-center justify-center rounded-md bg-white heading-lg text-[12px] text-neutral-900">V</span>
-      <span className="flex items-center text-[14px] whitespace-nowrap">
+      <span className="block max-w-[246px] text-left text-[14px] leading-[18px] whitespace-normal md:max-w-none md:whitespace-nowrap">
         {phase === "thinking" ? (
           <span className="flex items-center gap-2 text-white/70">
             <span className="flex gap-1">
@@ -210,7 +212,7 @@ function FallbackPill({ typed, phase }: { typed: string; phase: Phase }) {
         ) : (
           <>
             {typed}
-            <span className="ml-px inline-block h-4 w-[2px] bg-white animate-pulse" />
+            <span className="ml-px inline-block h-4 w-[2px] translate-y-[3px] bg-white animate-pulse" />
           </>
         )}
       </span>

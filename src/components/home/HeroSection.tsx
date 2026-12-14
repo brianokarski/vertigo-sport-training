@@ -31,8 +31,8 @@ export function HeroSection() {
       <SiteNav variant="overlay" />
 
       <div className="relative flex flex-col items-center px-5 pt-[272px] text-center md:pt-[396px]">
-        <div className="flex h-[36px] items-center md:h-[47px]">
-          <PromptPill rive={HAS_PILL_RIV} className="origin-center scale-[.92] md:scale-[1.15]" />
+        <div className="flex h-[36px] items-end md:h-[47px] md:items-center">
+          <PromptPill rive={HAS_PILL_RIV} className="origin-bottom scale-[.92] md:origin-center md:scale-[1.15]" />
         </div>
 
         <h1 className="heading-xl mt-[14px] text-[40px] !leading-[0.95] text-neutral-950 md:mt-[22px] md:text-[80px] lg:text-[104px]">
