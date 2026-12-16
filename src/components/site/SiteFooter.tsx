@@ -9,11 +9,11 @@ export function SiteFooter({ dark = false }: { dark?: boolean }) {
   return (
     <footer className={dark ? "border-t border-white/10 bg-[#14120f] text-white" : "border-t border-neutral-200 bg-white"}>
       <div className="mx-auto grid max-w-[1440px] grid-cols-2 items-center gap-y-5 px-5 py-8 md:grid-cols-[1fr_auto_1fr] md:py-10 md:px-12">
-        {/* the scribble from the watch face, drawn in the footer's ink via a mask */}
+        {/* the scribble from the watch face, in the watch face's grey (#6f6f6f) via a mask */}
         <Link
           href="/"
           aria-label="Vertigo Sport home"
-          className={`col-span-2 justify-self-center transition-opacity hover:opacity-70 md:col-span-1 md:col-start-2 md:row-start-1 ${dark ? "text-white" : "text-neutral-900"}`}
+          className={`col-span-2 justify-self-center transition-colors md:col-span-1 md:col-start-2 md:row-start-1 ${dark ? "text-[#6f6f6f] hover:text-white" : "text-[#6f6f6f] hover:text-neutral-900"}`}
         >
           <span
             aria-hidden
