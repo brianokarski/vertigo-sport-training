@@ -1,20 +1,12 @@
 import Image from "next/image";
+import { BeginButton } from "./BeginButton";
 import FadeUp from "./FadeUp";
 import { WARM_BLACK } from "./HeroSection";
-
-const REPO = "https://github.com/brianokarski/vertigo-facemaker";
-
-// What each row on the face shows (matches the face in public/watch/watch.webp).
-const ROWS: [string, string][] = [
-  ["Today", "Today's run. An × once it's done."],
-  ["Tomorrow", "What's coming."],
-  ["Weekly mi.", "Miles so far, against the plan."],
-  ["Load · RHR", "Training load and resting heart rate."],
-  ["HRV", "Last night, with a status."],
-];
+import WatchPicker from "./WatchPicker";
 
 /**
- * Vertigo Face: the plan, on a Garmin. Warm black, so it carries straight on from the planner above.
+ * Vertigo on your wrist: the plan, how you're doing and how you're progressing, live on a Garmin.
+ * Warm black, so it carries straight on from the planner above.
  * Watch render + mountain line art come from the vertigo-facemaker repo (scripts/mockup.py → make_watch).
  */
 export function WatchSection() {
@@ -23,11 +15,11 @@ export function WatchSection() {
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-x-[64px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto]">
         {/* copy */}
         <div className="text-center lg:col-start-1 lg:row-start-1 lg:self-end lg:text-left">
-          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/50 md:text-[11px]">Vertigo Face · Garmin</div>
+          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/50 md:text-[11px]">Vertigo on your wrist</div>
           <h2 className="heading-xl mt-[14px] text-[52px] !leading-[1] md:mt-[18px] md:text-[80px] xl:text-[96px]">Look down.</h2>
           <p className="mx-auto mt-[12px] max-w-[440px] text-[16px] leading-[24px] text-white/75 md:mt-[18px] md:text-[20px] md:leading-[30px] lg:mx-0">
-            Your plan lives on your wrist. Today&apos;s run, tomorrow&apos;s, and how the week is going, pulled from Intervals.icu every
-            few minutes.
+            Everything Vertigo knows, live on your watch. What&apos;s planned, how you&apos;re doing, and how you&apos;re getting faster. You pick
+            what it shows.
           </p>
         </div>
 
@@ -68,27 +60,11 @@ export function WatchSection() {
 
         {/* what's on it + CTA */}
         <div className="mt-[20px] lg:col-start-1 lg:row-start-2 lg:mt-[36px] lg:self-start">
-          <dl className="mx-auto max-w-[440px] border-t border-white/10 lg:mx-0">
-            {ROWS.map(([k, v]) => (
-              <div key={k} className="flex items-baseline gap-[16px] border-b border-white/10 py-[11px]">
-                <dt className="w-[96px] shrink-0 font-mono text-[11px] uppercase tracking-[0.08em] text-white md:w-[110px] md:text-[12px]">
-                  {k}
-                </dt>
-                <dd className="text-[14px] leading-[20px] text-white/65 md:text-[15px]">{v}</dd>
-              </div>
-            ))}
-          </dl>
+          <WatchPicker />
           <div className="mt-[24px] flex flex-col items-center gap-[12px] lg:flex-row lg:items-center lg:gap-[18px]">
-            <a
-              href={REPO}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-[46px] shrink-0 items-center whitespace-nowrap bg-white px-[22px] heading-lg text-[15px] text-neutral-950 transition-opacity hover:opacity-85 md:h-[51px] md:px-[28px] md:text-[17px]"
-            >
-              Make your own
-            </a>
+            <BeginButton className="h-[46px] shrink-0 px-[22px] text-[15px] md:h-[51px] md:px-[28px] md:text-[17px] bg-white! text-neutral-950!" />
             <span className="text-center font-mono text-[10px] uppercase tracking-[0.08em] text-white/45 md:text-[11px] lg:text-left">
-              Forerunner 965 · open source
+              Garmin · Connect IQ soon
             </span>
           </div>
         </div>
