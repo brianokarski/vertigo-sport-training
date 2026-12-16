@@ -303,7 +303,10 @@ export function LiveWatch({ className = "" }: { className?: string }) {
                 color: GREY,
               }}
             >
-              {clock.time}
+              {clock.time.split(":")[0]}
+              {/* colon blinks on/off once a second, like a digital clock */}
+              <span className="[animation:vg-colon_1s_linear_infinite] motion-reduce:[animation:none]">:</span>
+              {clock.time.split(":")[1]}
             </div>
 
             {/* rows */}

@@ -160,3 +160,9 @@ input, select {
   color: var(--background);
 }
 
+
+/* Watch face clock colon (home): on half a second, off half a second */
+@keyframes vg-colon {
+  0%, 49.99% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
