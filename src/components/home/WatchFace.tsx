@@ -23,7 +23,7 @@ import {
 /**
  * The Vertigo face, live. The watch body is a render (public/watch/body.webp, screen left blank) and the screen
  * is real HTML on the face's own 454×454 grid, positions and fonts taken from the Figma frame "Vertigo / fr965".
- * The chips (WatchPicker) and the face share state: switch a field on and its row types in, off and it slides out.
+ * No done ×: on the site it reads as noise. The chips (WatchPicker) and the face share state: switch a field on and its row types in, off and it slides out.
  * The face has room for five rows; switching on a sixth drops the oldest.
  */
 
@@ -232,7 +232,6 @@ export function LiveWatch({ className = "" }: { className?: string }) {
   }, [seen, booted]);
 
   const live = seen || reduce;
-  const doneVisible = live && on.includes("today");
 
   return (
     <LazyMotion features={domAnimation}>
@@ -304,8 +303,8 @@ export function LiveWatch({ className = "" }: { className?: string }) {
               }}
             >
               {clock.time.split(":")[0]}
-              {/* colon blinks on/off once a second, like a digital clock */}
-              <span className="[animation:vg-colon_1s_linear_infinite] motion-reduce:[animation:none]">:</span>
+              {/* colon blinks on/off: one second on, one off, like a digital clock */}
+              <span className="[animation:vg-colon_2s_linear_infinite] motion-reduce:[animation:none]">:</span>
               {clock.time.split(":")[1]}
             </div>
 
@@ -383,24 +382,7 @@ export function LiveWatch({ className = "" }: { className?: string }) {
                           />
                         )}
                       </span>
-                      {row.id === "today" && (
-                        <m.span
-                          className="absolute left-[101px]"
-                          style={{ ...mono, color: "#f09360" }}
-                          initial={false}
-                          animate={{
-                            opacity: doneVisible ? 1 : 0,
-                            scale: doneVisible ? 1 : 1.8,
-                          }}
-                          transition={{
-                            duration: 0.3,
-                            delay: reduce ? 0 : booted ? 0.3 : 1.9,
-                            ease: [0.34, 1.5, 0.64, 1],
-                          }}
-                        >
-                          ×
-                        </m.span>
-                      )}
+                      
                       <span className="absolute right-0" style={mono}>
                         {live && (
                           <Typed
