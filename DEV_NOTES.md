@@ -10,6 +10,7 @@ Live at **www.vertigorunning.com** (Vercel, auto-deploys from `main`). Three par
 
 - **Vertigo generator** (`/`): Hal Higdon (half + full, all levels), Pfitz base + race-specific, SWAP base + 50mi, Daniels Foundation + 2Q. Syncs to Intervals.icu (cross-training → `Workout`, strength → `WeightTraining`), `.ics` / CSV download.
 - **VertigoMCP** (`/api/mcp`): Claude connector. Owner = full toolset (Intervals.icu + Dropbox coach files + Stronglifts + Cronometer); guests via `/connect` = Intervals.icu + knowledge tools. Server instructions carry the persona; first reply opens with a snapshot + rundown (`get_started`).
+- **Watch endpoint** (`/api/watch`): tiny JSON for the Vertigo Garmin watch face (`Random/vertigo-watchface`): weekly run miles vs plan, tomorrow's workout, RHR, HRV + our status, ATL. Logic in `src/lib/watch/summary.ts` (tested). Auth token = HMAC-SHA256(MCP_SHARED_SECRET, "vertigo-watch-v1")[:32]; rotating the MCP secret means rebuilding the watch face.
 - **Knowledge base** (`knowledge/`, `/knowledge` page): methodologies incl. `HIGDON.md`, skills incl. `build-training-plan`.
 
 ### 🔄 Not implemented yet
