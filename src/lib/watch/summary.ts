@@ -6,7 +6,9 @@ import type { IntervalsActivity, IntervalsEvent, IntervalsWellness } from "@/lib
 export type WatchSummary = {
   d: string; // athlete-local date the summary is for (YYYY-MM-DD)
   wk: string; // "3.0/29"  run miles done this week (Mon-Sun) / planned run miles
-  tm: string; // "6MI GA"  tomorrow's planned workout, "REST" if nothing
+  ty: string; // "6mi END" today's planned workout, "REST" if nothing
+  td: 0 | 1; // 1 = a run was recorded today
+  tm: string; // "6mi GA"  tomorrow's planned workout, "REST" if nothing
   rhr: number | null; // resting HR (latest)
   hrv: number | null; // last night's HRV
   hs: "BAL" | "LOW" | "HIGH" | "--"; // our HRV status: 7-day avg vs personal baseline
@@ -72,13 +74,14 @@ function tagFor(name: string): string {
   return firstWord(name).slice(0, 5);
 }
 
-/** "6MI GA". Runs win; otherwise the first real workout ("CLIMB", "LIFT"); else "REST". */
-export function tomorrowLabel(events: IntervalsEvent[]): string {
+/** "6mi GA". Runs win; otherwise the first real workout ("CLIMB", "LIFT"); else "REST".
+ * Lowercase "mi" on purpose: an ALL CAPS placeholder on the watch face uppercases it. */
+export function workoutLabel(events: IntervalsEvent[]): string {
   const workouts = events.filter((e) => (e.category ?? "WORKOUT") === "WORKOUT");
   const run = workouts.find((e) => isRun(e.type));
   if (run) {
     const mi = plannedMiles(run);
-    const dist = mi > 0 ? `${Number.isInteger(Math.round(mi * 2) / 2) ? Math.round(mi) : (Math.round(mi * 2) / 2).toFixed(1)}MI` : "";
+    const dist = mi > 0 ? `${Number.isInteger(Math.round(mi * 2) / 2) ? Math.round(mi) : (Math.round(mi * 2) / 2).toFixed(1)}mi` : "";
     return [dist, tagFor(run.name ?? "")].filter(Boolean).join(" ").slice(0, 10) || "RUN";
   }
   // Ignore tiny habit entries (e.g. a 5 min lamp session).
@@ -86,6 +89,13 @@ export function tomorrowLabel(events: IntervalsEvent[]): string {
   if (!other) return "REST";
   if (other.type === "WeightTraining") return "LIFT";
   return firstWord(other.name ?? "").slice(0, 10) || "XT";
+}
+
+export const tomorrowLabel = workoutLabel;
+
+/** True if a run was recorded on `day` (YYYY-MM-DD). */
+export function ranOn(activities: IntervalsActivity[], day: string): boolean {
+  return activities.some((a) => isRun(a.type) && a.start_date_local.slice(0, 10) === day);
 }
 
 /** "3.0/29" */
@@ -126,6 +136,7 @@ export function buildWatchSummary(args: {
 }): WatchSummary {
   const tomorrow = addDays(args.today, 1);
   const tomorrowEvents = args.weekEvents.filter((e) => e.start_date_local.slice(0, 10) === tomorrow);
+  const todayEvents = args.weekEvents.filter((e) => e.start_date_local.slice(0, 10) === args.today);
   const weekEnd = addDays(mondayOf(args.today), 6);
   const thisWeek = args.weekEvents.filter((e) => e.start_date_local.slice(0, 10) <= weekEnd);
   const latest = (k: "restingHR" | "hrv" | "atl") => {
@@ -139,7 +150,9 @@ export function buildWatchSummary(args: {
   return {
     d: args.today,
     wk: weeklyLabel(args.weekActivities, thisWeek),
-    tm: tomorrowLabel(tomorrowEvents),
+    ty: workoutLabel(todayEvents),
+    td: ranOn(args.weekActivities, args.today) ? 1 : 0,
+    tm: workoutLabel(tomorrowEvents),
     rhr: latest("restingHR"),
     hrv: typeof today?.hrv === "number" ? Math.round(today.hrv) : null,
     hs: hrvStatus(args.wellness),

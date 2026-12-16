@@ -19,10 +19,10 @@ describe("dates", () => {
 
 describe("tomorrowLabel", () => {
   it("prefers the run and abbreviates it", () => {
-    expect(tomorrowLabel([ev("2026-12-16", "☀️ Sperti Vit D (5min)", "Workout"), ev("2026-12-16", "GA Run (6mi)", "Run", 9656.04)])).toBe("6MI GA");
-    expect(tomorrowLabel([ev("2026-12-20", "Long Run (10mi)", "Run", 16093.4)])).toBe("10MI LONG");
-    expect(tomorrowLabel([ev("2026-12-17", "Endurance Run (6mi)", "Run", 9656.04)])).toBe("6MI END");
-    expect(tomorrowLabel([ev("2026-12-17", "Easy Run (5mi)", "Run")])).toBe("5MI EZ");
+    expect(tomorrowLabel([ev("2026-12-16", "☀️ Sperti Vit D (5min)", "Workout"), ev("2026-12-16", "GA Run (6mi)", "Run", 9656.04)])).toBe("6mi GA");
+    expect(tomorrowLabel([ev("2026-12-20", "Long Run (10mi)", "Run", 16093.4)])).toBe("10mi LONG");
+    expect(tomorrowLabel([ev("2026-12-17", "Endurance Run (6mi)", "Run", 9656.04)])).toBe("6mi END");
+    expect(tomorrowLabel([ev("2026-12-17", "Easy Run (5mi)", "Run")])).toBe("5mi EZ");
   });
   it("falls back to other workouts, then REST", () => {
     expect(tomorrowLabel([ev("2026-12-18", "Climb (easy)", "Workout"), ev("2026-12-18", "Single-Leg Accessory (B)", "WeightTraining")])).toBe("CLIMB");
@@ -51,6 +51,18 @@ describe("hrvStatus", () => {
   });
 });
 
+describe("today", () => {
+  it("is not done until a run is recorded", () => {
+    const s = buildWatchSummary({
+      today: "2026-12-16",
+      weekActivities: [act("2026-12-15", "Run", 4866.9), act("2026-12-16", "Ride", 20000)],
+      weekEvents: [ev("2026-12-16", "Endurance Run (6mi)", "Run", 9656.04)],
+      wellness: [],
+    });
+    expect([s.ty, s.td]).toEqual(["6mi END", 0]);
+  });
+});
+
 describe("buildWatchSummary", () => {
   it("assembles the payload", () => {
     const s = buildWatchSummary({
@@ -59,6 +71,6 @@ describe("buildWatchSummary", () => {
       weekEvents: [ev("2026-12-15", "GA Run (3mi)", "Run", 4828.02), ev("2026-12-16", "GA Run (6mi)", "Run", 9656.04), ev("2026-12-21", "GA Run (5mi)", "Run", 8046.7)],
       wellness: [well("2026-12-14", 66, { restingHR: 51, atl: 30 }), well("2026-12-15", 58.4, { restingHR: 50, atl: 29.04 })],
     });
-    expect(s).toEqual({ d: "2026-12-15", wk: "3.0/9", tm: "6MI GA", rhr: 50, hrv: 58, hs: "--", atl: 29 });
+    expect(s).toEqual({ d: "2026-12-15", wk: "3.0/9", ty: "3mi GA", td: 1, tm: "6mi GA", rhr: 50, hrv: 58, hs: "--", atl: 29 });
   });
 });
