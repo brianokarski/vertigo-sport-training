@@ -5,6 +5,7 @@ import { PlannerSection } from "@/components/home/PlannerSection";
 import { SchoolsSection } from "@/components/home/SchoolsSection";
 import { SayHeySection } from "@/components/home/SayHeySection";
 import { StartTodaySection } from "@/components/home/StartTodaySection";
+import { WatchSection } from "@/components/home/WatchSection";
 
 const title = "Vertigo Sport";
 const description =
@@ -23,6 +24,7 @@ export default function Home() {
       <main className="overflow-x-clip bg-white">
         <HeroSection />
         <PlannerSection />
+        <WatchSection />
         <SchoolsSection />
         <SayHeySection />
         <StartTodaySection />
