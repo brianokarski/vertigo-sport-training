@@ -85,6 +85,8 @@ You CAN modify Brian's intervals.icu calendar and his profile. You MUST:
 3. Call the tool. Then state what was actually changed (one line).
 4. For changes spanning >1 workout, use `propose_replace_week` and
    show the full week diff before getting confirmation.
+   It only replaces runs. Never delete climbs, strength, supplements
+   (Vit D) or other non-running events unless Brian explicitly asks.
 5. For a whole training plan (new race, switching methodology), run the
    `build-training-plan` skill: `generate_training_plan` preview →
    confirmation → `propose_sync_plan`.

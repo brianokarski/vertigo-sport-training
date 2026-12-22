@@ -488,7 +488,7 @@ export function registerCoachTools(server: McpServer, opts: { guest?: GuestConne
   register(
     "propose_replace_week",
     {
-      description: "Replace all planned WORKOUT events in a 7-day window starting at week_start_date (notes, races and other events are kept). Each workout can carry tags. REQUIRES explicit user confirmation in chat first.",
+      description: "Rewrite a week's RUNS: deletes the planned run workouts (Run/TrailRun/VirtualRun) in the 7-day window starting at week_start_date, then creates `workouts`. Climbs, strength, supplements, other workout types, notes and races are NOT touched — don't re-send them. Only pass replace_types (other workout types to remove) or replace_all when the athlete explicitly asks to remove those too. Each workout can carry tags. REQUIRES explicit user confirmation in chat first.",
       inputSchema: {
         week_start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         workouts: z.array(
@@ -502,6 +502,11 @@ export function registerCoachTools(server: McpServer, opts: { guest?: GuestConne
             tags: z.array(z.string()).optional(),
           })
         ).min(1, "must include at least one workout").max(14, "at most 14 workouts per week (2/day)"),
+        replace_types: z
+          .array(z.string())
+          .optional()
+          .describe("Workout types to delete instead of the default runs, e.g. ['Run','WeightTraining']. Only when the athlete explicitly asks."),
+        replace_all: z.boolean().optional().describe("Delete every planned workout in the week (climbs, strength, supplements too). Only when the athlete explicitly asks."),
       },
       annotations: { destructiveHint: true },
     },

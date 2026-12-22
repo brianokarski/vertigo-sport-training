@@ -136,6 +136,49 @@ describe("calendar write tools", () => {
     expect(result).toMatchObject({ deleted: 1, kept_other_events: 2, created: 1 });
   });
 
+  it("propose_replace_week only replaces runs by default; climbs, strength and supplements stay", async () => {
+    const getEvents = vi.fn().mockResolvedValue([
+      { id: 1, start_date_local: "2026-12-29T08:00:00", name: "GA Run (6mi)", category: "WORKOUT", type: "Run" },
+      { id: 2, start_date_local: "2026-12-29T18:00:00", name: "Climb (easy)", category: "WORKOUT", type: "Workout" },
+      { id: 3, start_date_local: "2026-12-29T19:00:00", name: "Single-Leg Accessory (A)", category: "WORKOUT", type: "WeightTraining" },
+      { id: 4, start_date_local: "2026-12-30T07:00:00", name: "☀️ Sperti Vit D (5min)", category: "WORKOUT", type: "Workout" },
+      { id: 5, start_date_local: "2026-12-31T08:00:00", name: "Trail long", category: "WORKOUT", type: "TrailRun" },
+    ]);
+    const deleteEvent = vi.fn().mockResolvedValue(undefined);
+    const createEvent = vi.fn().mockResolvedValue({ id: 99, start_date_local: "2026-12-29T08:00:00", name: "NS" });
+    const client = fakeClient({ getEvents, deleteEvent, createEvent });
+    const tools = makeCalendarWriteTools({ client, dbx: fakeDbx(), athleteId: "i1" });
+    const res = await tools.propose_replace_week({
+      week_start_date: "2026-12-28",
+      workouts: [{ date: "2026-12-29", name: "NS · Long reps 2×10m", type: "Run", description: "Run\n- 50m 60-70% HR" }],
+    });
+    expect(deleteEvent.mock.calls.map((c) => c[0].eventId)).toEqual([1, 5]);
+    expect(res).toMatchObject({ deleted: 2, kept_other_events: 3, created: 1 });
+    expect(res.kept_names).toEqual(["Climb (easy)", "Single-Leg Accessory (A)", "☀️ Sperti Vit D (5min)"]);
+  });
+
+  it("propose_replace_week removes other types only when explicitly asked", async () => {
+    const events = [
+      { id: 1, start_date_local: "2026-12-29T08:00:00", name: "GA Run", category: "WORKOUT", type: "Run" },
+      { id: 2, start_date_local: "2026-12-29T18:00:00", name: "Climb", category: "WORKOUT", type: "Workout" },
+      { id: 3, start_date_local: "2026-12-29T19:00:00", name: "Strength", category: "WORKOUT", type: "WeightTraining" },
+      { id: 4, start_date_local: "2026-12-29T00:00:00", name: "Note", category: "NOTE" },
+    ];
+    const run = async (extra: { replace_types?: string[]; replace_all?: boolean }) => {
+      const deleteEvent = vi.fn().mockResolvedValue(undefined);
+      const client = fakeClient({
+        getEvents: vi.fn().mockResolvedValue(events),
+        deleteEvent,
+        createEvent: vi.fn().mockResolvedValue({ id: 9, start_date_local: "x" }),
+      });
+      const tools = makeCalendarWriteTools({ client, dbx: fakeDbx(), athleteId: "i1" });
+      await tools.propose_replace_week({ week_start_date: "2026-12-28", workouts: [{ date: "2026-12-29", name: "x", description: "Run\n- 5m Z1 HR" }], ...extra });
+      return deleteEvent.mock.calls.map((c) => c[0].eventId);
+    };
+    expect(await run({ replace_types: ["Run", "WeightTraining"] })).toEqual([1, 3]);
+    expect(await run({ replace_all: true })).toEqual([1, 2, 3]);
+  });
+
   it("propose_match_activity auto-picks the day's unmatched run workout", async () => {
     const getActivity = vi.fn().mockResolvedValue({ id: "i9", start_date_local: "2026-12-13T09:33:48", type: "Run", name: "swag back" });
     const getEvents = vi.fn().mockResolvedValue([

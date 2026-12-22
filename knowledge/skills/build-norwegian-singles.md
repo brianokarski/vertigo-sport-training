@@ -13,7 +13,7 @@ Pull, don't ask, whatever the tools can tell you:
 - `get_recent_activities(days: 28)` → current hard sessions (they get *replaced*), long-run duration, and the **average HR of easy and long runs**. If easy runs average above the 70% cap, say so plainly: it's the most common reason the method fails.
 - `get_best_efforts` (90 days) and any race in recent activities → a **current 5K** for pace. If the only data is a best effort inside a training run, treat it as an estimate and offer a 5K time trial in week 1.
 - `get_fitness_form` / `get_wellness` (last 2-4 weeks) → CTL trend, sleep, HRV, resting HR. Low or falling CTL, poor sleep or an injury flag → start with two sessions and keep it short.
-- `get_planned_workouts` over the next 4-8 weeks → what's on the calendar now: the old plan's runs **and** non-running events (climbing, strength, mobility, supplements, notes). You must preserve the non-running ones (see step 5).
+- `get_planned_workouts` over the next 4-8 weeks → what's on the calendar now: the old plan's runs (these get replaced) and non-running events like climbing, strength and supplements (these stay; plan the runs around them, e.g. no hard climbing the day before a quality session).
 
 Ask only what the data can't answer: goals or races in the next few months, days they can't run, injuries/pain, whether they're willing to slow their easy runs down.
 
@@ -33,7 +33,7 @@ Show the athlete:
 - The weekly template: day → session → duration (and miles if they think in miles), weekly total time, quality minutes and %.
 - Their three rep paces and the easy HR cap, and where each number came from.
 - One full workout exactly as it will appear on the watch (warmup / reps / cooldown + the notes line).
-- What happens to the current calendar: which runs are removed, that climbs/strength/other events stay.
+- What happens to the current calendar: which runs are replaced; climbs, strength and other events stay untouched.
 - The expectation: weeks 3-8 often feel like nothing is happening; the payoff usually comes around weeks 6-12.
 
 Offer a **5K time trial** in week 1 (it replaces Thursday's reps, never adds a hard day) when the pace source is shaky.
@@ -44,17 +44,11 @@ Calendar writes need an explicit "yes". Confirm the start date (a Monday), how m
 
 ## 5. Write it, one week at a time
 
-Use `propose_replace_week(week_start_date: <Monday>, workouts: [...])` per week.
+Use `propose_replace_week(week_start_date: <Monday>, workouts: [...runs only])` per week. It deletes only that week's planned **run** workouts and creates the new ones. Climbs, strength, supplements (e.g. Vit D), other workout types, notes and races are left exactly as they are, so don't re-send them.
 
-**Gotcha:** `propose_replace_week` deletes **every planned WORKOUT event** in that 7-day window, including climbing, strength, mobility and supplement/"Vit D"-type entries, not just runs. Notes and races are kept. So for each week:
+**Never remove climbs, strength, supplements or other non-running events unless the athlete explicitly asks.** Only then pass `replace_types` (e.g. `["Run","WeightTraining"]`) or `replace_all: true`. If a new run lands on the same day as a climb or strength session, keep both and mention it (move the run's time with `time_local` if useful); don't delete the other one.
 
-1. Take that week's events from `get_planned_workouts` (step 1).
-2. Build the new run workouts.
-3. **Copy every non-running workout event across unchanged** (same date, name, type, description, time_local, tags, color) into the same `workouts` array.
-4. Call `propose_replace_week` (max 14 workouts per week).
-5. Re-read the week with `get_planned_workouts` and check counts: new runs + carried-over events = what's there.
-
-If a week has more than 14 events, or you'd rather not touch the extras, delete the old runs one by one with `propose_delete_workout` and add the new ones with `propose_create_workout` instead.
+After each week, check the tool's response: `deleted_names` should only be runs, `kept_names` should list the climbs/strength/etc. Then report what was created and kept.
 
 Each run workout:
 - `type: "Run"`, a clear name (`NS · Long reps 2×10m`, `NS · Medium reps 4×6m`, `NS · Short reps 5×3m`, `Easy 50m`, `Long run 80m`, `5K time trial`), `tags: ["norwegian-singles"]`.

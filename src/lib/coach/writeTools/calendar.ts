@@ -24,6 +24,9 @@ function isoLocal(date: string, time: string): string {
   return `${date}T${time}`;
 }
 
+/** Workout types propose_replace_week replaces by default. */
+const RUN_TYPES = ["Run", "TrailRun", "VirtualRun"];
+
 export function makeCalendarWriteTools({
   client,
   dbx,
@@ -150,9 +153,17 @@ export function makeCalendarWriteTools({
       }
     },
 
+    /**
+     * Rewrite a week's runs. By default ONLY run workouts (Run / TrailRun / VirtualRun) are deleted:
+     * climbs, strength, supplements and every other planned workout stay put, as do notes and races.
+     * Other types are removed only when listed in `replace_types`, or everything with `replace_all`
+     * (both only when the athlete explicitly asks for it).
+     */
     async propose_replace_week(args: {
       week_start_date: string;
       workouts: { date: string; name: string; type?: string; description: string; time_local?: string; color?: string; tags?: string[] }[];
+      replace_types?: string[];
+      replace_all?: boolean;
     }) {
       const weekEnd = new Date(args.week_start_date);
       weekEnd.setUTCDate(weekEnd.getUTCDate() + 6);
@@ -163,8 +174,11 @@ export function makeCalendarWriteTools({
           oldest: args.week_start_date,
           newest: weekEndStr,
         });
-        // Only planned workouts are replaced — notes, races and other events stay
-        const workouts = existing.filter((e) => (e.category ?? "WORKOUT") === "WORKOUT");
+        // Only planned run workouts are replaced (unless told otherwise) — everything else stays
+        const types = new Set((args.replace_types?.length ? args.replace_types : RUN_TYPES).map((t) => t.toLowerCase()));
+        const workouts = existing.filter(
+          (e) => (e.category ?? "WORKOUT") === "WORKOUT" && (args.replace_all || types.has((e.type ?? "Run").toLowerCase()))
+        );
         for (const e of workouts) {
           await client.deleteEvent({ athleteId, eventId: e.id });
         }
@@ -187,12 +201,23 @@ export function makeCalendarWriteTools({
           dbx,
           audit(
             "propose_replace_week",
-            { week_start_date: args.week_start_date, workouts_count: args.workouts.length } as Record<string, unknown>,
+            {
+              week_start_date: args.week_start_date,
+              workouts_count: args.workouts.length,
+              replaced: args.replace_all ? "all" : [...types],
+              deleted: workouts.map((e) => e.name),
+            } as Record<string, unknown>,
             "ok"
           ),
           now()
         );
-        return { deleted: workouts.length, kept_other_events: existing.length - workouts.length, created };
+        return {
+          deleted: workouts.length,
+          deleted_names: workouts.map((e) => e.name),
+          kept_other_events: existing.length - workouts.length,
+          kept_names: existing.filter((e) => !workouts.includes(e)).map((e) => e.name),
+          created,
+        };
       } catch (err: unknown) {
         const msg = (err as Error).message ?? String(err);
         await writeAuditEntry(
