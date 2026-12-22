@@ -14,11 +14,13 @@ knowledge/
 │   ├── SWAP.md                 # SWAP Ultra (vert, time-on-feet)
 │   ├── DANIELS.md              # Jack Daniels (VDOT/pace)
 │   ├── 80-20.md                # 80/20 Polarized
+│   ├── NORWEGIAN-SINGLES.md    # Sub-threshold singles, rolling (no race needed)
 │   └── plans/                  # Specific plan templates
 │       ├── PFITZ-BASE-60.md    # Pfitz Base Building 60mpw
 │       └── SWAP-BASE-12.md     # SWAP 12-week base
 ├── skills/                      # Coaching procedures (get_skill) — see skills/README.md
 │   ├── build-training-plan.md  # Methodology/level → preview → sync
+│   ├── build-norwegian-singles.md # Rolling Singles weeks, written by hand to intervals.icu
 │   ├── daily-readiness-action.md, compute-readiness.md, spiral-detection.md
 │   └── weekly-review.md, workout-debrief.md, training-load-analysis.md, plan-reconciliation.md
 ├── persona/

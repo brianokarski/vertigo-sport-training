@@ -15,4 +15,5 @@ live in `../methodologies/` and are loaded on demand.
 | [workout-debrief](workout-debrief.md) | "Just did X" |
 | [training-load-analysis](training-load-analysis.md) | "How's my form" / "am I overreaching" |
 | [build-training-plan](build-training-plan.md) | "Build me a plan" / "put Hal Higdon on my calendar" / race moved |
+| [build-norwegian-singles](build-norwegian-singles.md) | "Switch me to Norwegian Singles" / extend Singles weeks / new time trial paces |
 | [plan-reconciliation](plan-reconciliation.md) | "Change the plan" / "should I keep going" / first conversation |

@@ -52,4 +52,5 @@ Get an explicit "yes" (it's a calendar write). Then `propose_sync_plan` with **t
 
 - `max_hr` defaults to the athlete's intervals.icu running max HR. Easy targets are `% HR`, so intervals.icu applies them against the athlete's own max HR.
 - Daniels and 80/20 aren't available here yet; build those by hand with `propose_create_workout`.
+- Norwegian Singles is a rolling, race-optional schedule with no generator: follow the `build-norwegian-singles` skill instead.
 - Never sync without step 4's confirmation.

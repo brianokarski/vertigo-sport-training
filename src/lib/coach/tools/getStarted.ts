@@ -55,6 +55,7 @@ export async function getStarted({ guest, format = "full", hasNutrition, listSki
   lines.push(`- **Pfitzinger race-specific:** 5K → 50 mile, 8-24 weeks, HR-based`);
   lines.push(`- **Pfitzinger base building:** 10 weeks to 60 mpw`);
   lines.push(`- **SWAP:** 12-week trail base, 12-week 50-mile ultra`);
+  lines.push(`- **Norwegian Singles:** rolling sub-threshold weeks (no race needed), built from your recent training and written a few weeks at a time`);
   lines.push(`Give me the race, date, and (optionally) a goal time — I'll suggest a level from your recent mileage, preview it, and sync after you say yes.`, ``);
 
   if (methods.length) {
@@ -75,6 +76,7 @@ export async function getStarted({ guest, format = "full", hasNutrition, listSki
   lines.push(`- "Review my week."`);
   lines.push(`- "What are my zones and best efforts?"`);
   lines.push(`- "Build me a Higdon Intermediate 1 half for <date>, goal 1:59."`);
+  lines.push(`- "Switch me to Norwegian Singles from Monday."`);
   lines.push(`- "Legs are sore and I slept badly — log it."`);
   lines.push(`- "My race moved to <date> — shift the plan."`);
   return lines.join("\n");
@@ -88,7 +90,7 @@ function brief(guest: boolean, hasNutrition: boolean): string {
     `- **Check readiness:** sleep, HRV, resting HR, form → go hard, go easy, or rest`,
     `- **Debrief runs:** laps, pace vs. GAP, time in zones, HR drift`,
     `- **Track fitness:** CTL/ATL/TSB, weekly totals, best efforts, zones, shoe mileage`,
-    `- **Build plans onto your calendar:** Hal Higdon half + marathon (Novice → Advanced), Pfitzinger, SWAP ultra`,
+    `- **Build plans onto your calendar:** Hal Higdon half + marathon (Novice → Advanced), Pfitzinger, SWAP ultra, Norwegian Singles`,
     `- **Adjust the plan:** move, swap or rewrite workouts and weeks (always asks first)`,
     `- **Log how you feel:** soreness, fatigue, sleep quality, weight`,
     ...(guest ? [] : [`- **Strength + fuel:** Stronglifts PRs${hasNutrition ? ", Cronometer macros and micros" : ""}`]),
