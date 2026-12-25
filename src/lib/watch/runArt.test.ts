@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildRunArt, decodeLevels, encodeLevels, fitRoute, gpsRunsNewestFirst, parseBox, parseCircle, projectRoute, runArtId } from "./runArt";
+import { buildRunArt, decodeArt, decodeLevels, encodeCropped, encodeLevels, fitRoute, gpsRunsNewestFirst, parseBox, parseCircle, projectRoute, runArtId } from "./runArt";
 
 // A ~1 km loop around a block (lat/lng), plus a few GPS dropouts.
 function loop(): { lat: (number | null)[]; lng: (number | null)[] } {
@@ -28,6 +28,20 @@ describe("encodeLevels", () => {
     const lv = new Uint8Array(500);
     lv.fill(3, 10, 12); lv.fill(1, 200, 330); lv[499] = 2;
     expect(Array.from(decodeLevels(encodeLevels(lv), lv.length))).toEqual(Array.from(lv));
+  });
+});
+
+describe("encodeCropped", () => {
+  it("crops to the ink, keeps runs inside rows, round-trips", () => {
+    const w = 100, h = 20, lv = new Uint8Array(w * h);
+    lv.fill(3, 5 * w + 10, 5 * w + 90); lv.fill(1, 6 * w + 10, 6 * w + 12); lv[9 * w + 50] = 2;
+    const e = encodeCropped(lv, w, h)!;
+    expect([e.x, e.y, e.cw, e.ch]).toEqual([10, 5, 80, 5]);
+    const bytes = Buffer.from(e.b, "base64");
+    let col = 0;
+    for (const b of bytes) { col += (b & 63) + 1; expect(col).toBeLessThanOrEqual(80); if (col === 80) col = 0; }
+    expect(Array.from(decodeArt({ id: "x", w, h, ...e }))).toEqual(Array.from(lv));
+    expect(encodeCropped(new Uint8Array(10), 5, 2)).toBeNull();
   });
 });
 
@@ -67,7 +81,7 @@ describe("buildRunArt", () => {
     const b = buildRunArt({ activityId: "i1", lat, lng, w: 282, h: 82 })!;
     expect(a.b).toBe(b.b);
     expect(a.b!.length).toBeLessThan(6000);
-    const lv = decodeLevels(a.b!, 282 * 82);
+    const lv = decodeArt(a);
     const inked = lv.filter((v) => v > 0).length;
     expect(inked).toBeGreaterThan(300);
     expect(inked).toBeLessThan(282 * 82 * 0.3); // a line, not a blob

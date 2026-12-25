@@ -7,10 +7,11 @@
 // Rendered 3x oversized, averaged down to 4 grey levels, run-length encoded and base64'd so the
 // whole drawing fits the watch's ~8 KB background-data limit (typically 1-3 KB).
 //
-// Wire format (`b`): bytes, row-major over w*h pixels, each byte = (level << 6) | (runLength - 1),
-// level 0 = empty, 1..3 = 1/3, 2/3, full ink. Runs may cross row ends.
+// Wire format: the drawing is cropped to its lines: `x`,`y` = crop offset inside the box, `cw`x`ch` = crop size.
+// `b` = bytes, row-major over the crop, each byte = (level << 6) | (runLength - 1), level 0 = empty,
+// 1..3 = 1/3, 2/3, full ink. Runs never cross a row end (so the watch draws each lit run as one rectangle).
 
-export type RunArt = { id: string; w: number; h: number; b?: string };
+export type RunArt = { id: string; w: number; h: number; x?: number; y?: number; cw?: number; ch?: number; b?: string };
 
 export type EtchedParams = {
   brushSize: number; // stroke width, in box widths (Distortion: "doc units", 1 = canvas width)
@@ -42,7 +43,7 @@ export const ETCHED: EtchedParams = {
   outline: 0.0095,
 };
 
-export const RUN_ART_VERSION = 2; // bump when the look changes so watches re-download
+export const RUN_ART_VERSION = 3; // bump when the look changes so watches re-download
 const SS = 3; // oversampling
 export const MAX_B64 = 6500; // leaves room for the rest of /api/watch under the watch's ~8 KB background limit
 
@@ -341,6 +342,36 @@ function dilate(src: Float32Array, W: number, H: number, r: number): Uint8Array 
 }
 
 /* ------------------------------ encode ------------------------------ */
+/** Crop w*h levels to the inked area and encode it (rows never share a run). null if nothing is inked. */
+export function encodeCropped(levels: Uint8Array, w: number, h: number): { x: number; y: number; cw: number; ch: number; b: string } | null {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (levels[y * w + x]) {
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  if (x1 < 0) return null;
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, bytes: number[] = [];
+  for (let y = y0; y <= y1; y++) {
+    let x = x0;
+    while (x <= x1) {
+      const v = levels[y * w + x] & 3;
+      let n = 1;
+      while (n < 64 && x + n <= x1 && levels[y * w + x + n] === v) n++;
+      bytes.push((v << 6) | (n - 1));
+      x += n;
+    }
+  }
+  return { x: x0, y: y0, cw, ch, b: Buffer.from(bytes).toString("base64") };
+}
+
+/** Back to w*h levels (tests, previews). */
+export function decodeArt(a: RunArt): Uint8Array {
+  const out = new Uint8Array(a.w * a.h);
+  if (!a.b || a.cw == null || a.ch == null) return out;
+  const crop = decodeLevels(a.b, a.cw * a.ch);
+  for (let y = 0; y < a.ch; y++) out.set(crop.subarray(y * a.cw, (y + 1) * a.cw), (y + (a.y ?? 0)) * a.w + (a.x ?? 0));
+  return out;
+}
+
 export function encodeLevels(levels: Uint8Array): string {
   const bytes: number[] = [];
   let i = 0;
@@ -418,8 +449,8 @@ export function buildRunArt(args: {
   const poly = fitRoute(projectRoute(args.lat, args.lng), args.w, args.h, margin, args.circle);
   if (poly.length < 2) return null;
   const levels = renderEtched(poly, args.w, args.h, hashStr(args.activityId), P);
-  const b = encodeLevels(levels);
+  const enc = encodeCropped(levels, args.w, args.h);
   // The watch's background task can hand over ~8 KB in total; a very knotty route at a big size could pass that.
-  if (b.length > MAX_B64) return null;
-  return { id, w: args.w, h: args.h, b };
+  if (!enc || enc.b.length > MAX_B64) return null;
+  return { id, w: args.w, h: args.h, ...enc };
 }
