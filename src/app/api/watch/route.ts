@@ -8,11 +8,12 @@
 //
 // `?ra=282x82` also returns `ra`: the last outdoor run's route drawn in the Etched style at that
 // size (see lib/watch/runArt.ts), or null if there's no GPS run in the last 30 days.
+// `&rc=cx,cy,r` = the round screen relative to the box (px): the route is fitted inside it.
 // `&rid=<id>` = the drawing the watch already has; if it's still current, `ra` comes back without
 // the image (`b`). Only the drawn shape leaves the server, never coordinates.
 import { timingSafeEqual } from "node:crypto";
 import { IntervalsClient } from "@/lib/intervals/client";
-import { buildRunArt, gpsRunsNewestFirst, parseBox, type RunArt } from "@/lib/watch/runArt";
+import { buildRunArt, gpsRunsNewestFirst, parseBox, parseCircle, type RunArt } from "@/lib/watch/runArt";
 import { addDays, buildWatchSummary, localDate, mondayOf } from "@/lib/watch/summary";
 import { watchToken } from "@/lib/watch/token";
 
@@ -61,7 +62,7 @@ export async function GET(req: Request): Promise<Response> {
         const streams = await client.getActivityStreams({ activityId: run.id, types: ["latlng"] });
         const ll = streams.find((s) => s.type === "latlng") as { data?: (number | null)[] | null; data2?: (number | null)[] | null } | undefined;
         if (!ll?.data?.length || !ll.data2?.length) continue;
-        ra = buildRunArt({ activityId: run.id, lat: ll.data, lng: ll.data2, w: box.w, h: box.h, have: params.get("rid") });
+        ra = buildRunArt({ activityId: run.id, lat: ll.data, lng: ll.data2, w: box.w, h: box.h, have: params.get("rid"), circle: parseCircle(params.get("rc")) });
         if (ra) break;
       }
     } catch (err) {

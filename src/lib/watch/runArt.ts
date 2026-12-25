@@ -42,8 +42,9 @@ export const ETCHED: EtchedParams = {
   outline: 0.0095,
 };
 
-export const RUN_ART_VERSION = 1; // bump when the look changes so watches re-download
+export const RUN_ART_VERSION = 2; // bump when the look changes so watches re-download
 const SS = 3; // oversampling
+export const MAX_B64 = 6500; // leaves room for the rest of /api/watch under the watch's ~8 KB background limit
 
 /* ------------------------------ noise (GLSL port) ------------------------------ */
 const fract = (x: number) => x - Math.floor(x);
@@ -115,11 +116,15 @@ export function simplify(pts: Pt[], tol: number): Pt[] {
   return pts.filter((_, i) => keep[i]);
 }
 
+/** The round screen, in px relative to the box's top-left corner. */
+export type Circle = { cx: number; cy: number; r: number };
+
 /**
- * Fit a route into a w x h box (doc units: x 0..1, y 0..h/w), leaving `margin` all round.
+ * Fit a route into a w x h box (doc units: x 0..1, y 0..h/w), leaving `margin` all round, and inside
+ * `circle` (the watch's round screen) when given: as big as fits, as close to the box centre as it can.
  * Turned to its long axis when that makes it noticeably bigger (out-and-backs, point-to-points).
  */
-export function fitRoute(route: Pt[], w: number, h: number, margin: number): Pt[] {
+export function fitRoute(route: Pt[], w: number, h: number, margin: number, circle?: Circle | null): Pt[] {
   if (route.length < 2) return [];
   const bounds = (ps: Pt[]) => {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -142,12 +147,40 @@ export function fitRoute(route: Pt[], w: number, h: number, margin: number): Pt[
   const c = Math.cos(-th), s = Math.sin(-th);
   let rot = pts.map((p) => ({ x: (p.x - mx) * c - (p.y - my) * s, y: (p.x - mx) * s + (p.y - my) * c }));
   if (rot[0].x > rot[rot.length - 1].x + 1e-9) rot = rot.map((p) => ({ x: -p.x, y: -p.y })); // start on the left
-  let use = pts, b = bounds(pts);
-  const rb = bounds(rot);
-  if (scaleOf(rb) > scaleOf(b) * 1.25) { use = rot; b = rb; }
-  const k = scaleOf(b);
-  const ox = margin + (aw - b.bw * k) / 2, oy = margin + (ah - b.bh * k) / 2;
-  return use.map((p) => ({ x: ox + (p.x - b.x0) * k, y: oy + (p.y - b.y0) * k }));
+  type Place = { k: number; ox: number; oy: number };
+  const C = circle ? { x: circle.cx / w, y: circle.cy / w, r: circle.r / w - margin } : null;
+  const place = (ps: Pt[]): Place => {
+    const b = bounds(ps), kBox = scaleOf(b);
+    const centred = (k: number) => ({ k, ox: margin + (aw - b.bw * k) / 2, oy: margin + (ah - b.bh * k) / 2 });
+    if (!C || C.r <= 0) return centred(kBox);
+    const step = Math.max(1, Math.floor(ps.length / 400)); // check a subset on long routes
+    const fits = (k: number): Place | null => {
+      const sx = aw - b.bw * k, sy = ah - b.bh * k, cands: Place[] = [];
+      for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) cands.push({ k, ox: margin + (sx * i) / 10, oy: margin + (sy * j) / 10 });
+      const c0 = centred(k);
+      cands.sort((p, q) => Math.hypot(p.ox - c0.ox, p.oy - c0.oy) - Math.hypot(q.ox - c0.ox, q.oy - c0.oy));
+      for (const c of cands) {
+        let ok = true;
+        for (let i = 0; i < ps.length && ok; i += step) {
+          const x = c.ox + (ps[i].x - b.x0) * k - C.x, y = c.oy + (ps[i].y - b.y0) * k - C.y;
+          if (x * x + y * y > C.r * C.r) ok = false;
+        }
+        if (ok) return c;
+      }
+      return null;
+    };
+    let lo = 0, hi = kBox, best: Place | null = fits(kBox);
+    if (best) return best;
+    for (let it = 0; it < 18; it++) {
+      const mid = (lo + hi) / 2, f = fits(mid);
+      if (f) { lo = mid; best = f; } else hi = mid;
+    }
+    return best ?? centred(0);
+  };
+  const pRaw = place(pts), pRot = place(rot);
+  const [use, pl] = pRot.k > pRaw.k * 1.25 ? [rot, pRot] : [pts, pRaw];
+  const b = bounds(use);
+  return use.map((p) => ({ x: pl.ox + (p.x - b.x0) * pl.k, y: pl.oy + (p.y - b.y0) * pl.k }));
 }
 
 /** Even spacing so the brush wobble has points to work with. */
@@ -339,8 +372,17 @@ export function hashStr(s: string): number {
   return h >>> 0;
 }
 
-export function runArtId(activityId: string, w: number, h: number): string {
-  return hashStr(`${activityId}:${w}x${h}:v${RUN_ART_VERSION}`).toString(36);
+export function runArtId(activityId: string, w: number, h: number, circle?: Circle | null): string {
+  const c = circle ? `:${circle.cx},${circle.cy},${circle.r}` : "";
+  return hashStr(`${activityId}:${w}x${h}${c}:v${RUN_ART_VERSION}`).toString(36);
+}
+
+/** "190,-40,227" -> circle centre (relative to the box) and radius, or null. */
+export function parseCircle(v: string | null): Circle | null {
+  const m = (v ?? "").match(/^(-?\d{1,4}),(-?\d{1,4}),(\d{1,4})$/);
+  if (!m) return null;
+  const r = +m[3];
+  return r >= 8 ? { cx: +m[1], cy: +m[2], r } : null;
 }
 
 /** "280x80" -> {w, h}, or null if missing/out of range. */
@@ -367,13 +409,17 @@ export function buildRunArt(args: {
   h: number;
   have?: string | null;
   params?: EtchedParams;
+  circle?: Circle | null; // the round screen relative to the box: the route stays inside it
 }): RunArt | null {
-  const id = runArtId(args.activityId, args.w, args.h);
+  const id = runArtId(args.activityId, args.w, args.h, args.circle);
   if (args.have && args.have === id) return { id, w: args.w, h: args.h };
   const P = args.params ?? ETCHED;
   const margin = P.brushSize * 1.1 + P.warp * 1.4 + P.outline;
-  const poly = fitRoute(projectRoute(args.lat, args.lng), args.w, args.h, margin);
+  const poly = fitRoute(projectRoute(args.lat, args.lng), args.w, args.h, margin, args.circle);
   if (poly.length < 2) return null;
   const levels = renderEtched(poly, args.w, args.h, hashStr(args.activityId), P);
-  return { id, w: args.w, h: args.h, b: encodeLevels(levels) };
+  const b = encodeLevels(levels);
+  // The watch's background task can hand over ~8 KB in total; a very knotty route at a big size could pass that.
+  if (b.length > MAX_B64) return null;
+  return { id, w: args.w, h: args.h, b };
 }

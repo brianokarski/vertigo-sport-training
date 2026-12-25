@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildRunArt, decodeLevels, encodeLevels, fitRoute, gpsRunsNewestFirst, parseBox, projectRoute, runArtId } from "./runArt";
+import { buildRunArt, decodeLevels, encodeLevels, fitRoute, gpsRunsNewestFirst, parseBox, parseCircle, projectRoute, runArtId } from "./runArt";
 
 // A ~1 km loop around a block (lat/lng), plus a few GPS dropouts.
 function loop(): { lat: (number | null)[]; lng: (number | null)[] } {
@@ -42,6 +42,18 @@ describe("fitRoute", () => {
       expect(p.y).toBeGreaterThanOrEqual(0.05 - 1e-9);
       expect(p.y).toBeLessThanOrEqual(82 / 282 - 0.05 + 1e-9);
     }
+  });
+  it("stays inside the round screen when given", () => {
+    const { lat, lng } = loop();
+    // box 420x150 at (17, 290) on a 454 screen: centre (210, -63) relative to the box
+    const c = parseCircle("210,-63,227")!;
+    const pts = fitRoute(projectRoute(lat, lng), 420, 150, 0.02, c);
+    expect(pts.length).toBeGreaterThan(10);
+    for (const p of pts) expect(Math.hypot(p.x * 420 - 210, p.y * 420 + 63)).toBeLessThanOrEqual(227 - 0.02 * 420 + 1e-6);
+    const free = fitRoute(projectRoute(lat, lng), 420, 150, 0.02);
+    const span = (ps: { x: number }[]) => Math.max(...ps.map((p) => p.x)) - Math.min(...ps.map((p) => p.x));
+    expect(span(pts)).toBeLessThan(span(free) + 1e-9);
+    expect(span(pts)).toBeGreaterThan(0.3);
   });
   it("ignores a GPS blob that isn't a route", () => {
     expect(fitRoute(projectRoute([34.1, 34.10001], [-118.1, -118.10001]), 282, 82, 0.05)).toEqual([]);
